@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import logo from '../../assets/logo.png';
 import { MEDIA } from '../../data/kitwosd';
 import { buildSettleKeyframes, CIN, COUT, QOUT } from '../../utils/embers';
 import { UpRightArrow } from '../Primitives';
-
-const LOGO_TAG_CHARS = ['<', 'k', 'w', '/', '>'];
-const WORD_LETTERS = ['K', 'I', 'T', 'W', 'O', 'S', 'D'];
-const LETTER_DELAYS = [20, 80, 140, 100, 170, 0, 65, 165, 145, 120, 220, 185];
 
 const HERO_CAPTIONS = [
   { num: '01', leftDesktop: '2.6%', lines: ['Custom web builds,', 'engineered right.'] },
@@ -90,7 +87,7 @@ export default function Hero({ onSelectSection }) {
   const plateS2Ref = useRef(null);
   const fgRef = useRef(null);
   const wordRef = useRef(null);
-  const letterRefs = useRef([]);
+  const logoMarkRef = useRef(null);
   const flankLRef = useRef(null);
   const flankRRef = useRef(null);
   const glyphRef = useRef(null);
@@ -238,20 +235,18 @@ export default function Hero({ onSelectSection }) {
         { delay: baseOffset + 560, duration: 240, easing: 'ease-out' }
       );
 
-      letterRefs.current.forEach((el, idx) => {
-        trackAnim(
-          el,
-          [
-            { opacity: 0, transform: 'translate3d(0, 0.08em, 0)' },
-            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-          ],
-          {
-            delay: baseOffset + 340 + (LETTER_DELAYS[idx] ?? idx * 45),
-            duration: 420,
-            easing: COUT,
-          }
-        );
-      });
+      trackAnim(
+        logoMarkRef.current,
+        [
+          { opacity: 0, transform: 'translate3d(0, 32px, 0) scale(0.9)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        ],
+        {
+          delay: baseOffset + 300,
+          duration: 620,
+          easing: COUT,
+        }
+      );
 
       const captionDelays = [460, 540, 610, 660];
       captionRefs.current.forEach((el, idx) => {
@@ -318,16 +313,14 @@ export default function Hero({ onSelectSection }) {
       [{ opacity: 1 }, { opacity: 0 }],
       { delay: 120, duration: 220, easing: 'ease-out' }
     );
-    letterRefs.current.forEach((el, idx) => {
-      trackAnim(
-        el,
-        [
-          { transform: 'translate3d(0, 0, 0)', opacity: 1 },
-          { transform: `translate3d(0, ${dropPx.toFixed(1)}px, 0)`, opacity: 0 },
-        ],
-        { delay: idx * 24, duration: 420, easing: CIN }
-      );
-    });
+    trackAnim(
+      logoMarkRef.current,
+      [
+        { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+        { transform: `translate3d(0, ${dropPx.toFixed(1)}px, 0) scale(0.94)`, opacity: 0 },
+      ],
+      { delay: 40, duration: 440, easing: CIN }
+    );
     trackAnim(
       flankLRef.current,
       [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(-52%, 0, 0)' }],
@@ -454,14 +447,46 @@ export default function Hero({ onSelectSection }) {
     };
   }, [cancelAllAnims, clearTimers, playHeroIn, schedule]);
 
-  // Forgiving, trackpad-friendly wheel, swipe & keyboard switcher
+  // Scoped wheel & touch switcher: active inside the Hero stage ABOVE the V-split envelope flaps
   useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
     const isBlockedByOverlay = () => document.body.style.overflow === 'hidden';
+
+    /**
+     * Returns true only when (clientX, clientY) is inside the Hero section
+     * and strictly ABOVE the white V-split envelope flaps (never inside the bottom triangles).
+     * Mirrors the exact SVG polygon edges: (0,35) -> (720,395) -> (1440,35) in viewBox 1440x420.
+     */
+    const isInHeroScrollZone = (clientX, clientY) => {
+      const stageRect = stage.getBoundingClientRect();
+      if (
+        clientX < stageRect.left ||
+        clientX > stageRect.right ||
+        clientY < stageRect.top ||
+        clientY > stageRect.bottom
+      ) {
+        return false;
+      }
+
+      const fgRect = fgRef.current?.getBoundingClientRect() || stageRect;
+      const flankHeight = fgRect.height * 0.56;
+      const flankTop = fgRect.bottom - flankHeight;
+
+      const nx = Math.min(1, Math.max(0, (clientX - fgRect.left) / (fgRect.width || 1)));
+      const distFromCenter = Math.abs(nx - 0.5) * 2;
+      const ySvg = 395 - distFromCenter * 360; // 395 at bottom-center tip, 35 at left/right edges
+      const diagonalY = flankTop + (ySvg / 420) * flankHeight;
+
+      // Exclude the white envelope triangles (clientY >= diagonalY)
+      return clientY < diagonalY;
+    };
 
     const onWheel = (e) => {
       if (isBlockedByOverlay()) return;
+      if (window.scrollY > 24 || !isInHeroScrollZone(e.clientX, e.clientY)) return;
 
-      const y = window.scrollY;
       const dy = e.deltaY;
       if (Math.abs(dy) < 0.5) return;
 
@@ -469,19 +494,14 @@ export default function Hero({ onSelectSection }) {
       const normalized =
         e.deltaMode === 1 ? dy * 28 : e.deltaMode === 2 ? dy * 320 : dy;
 
-      // Absorb active transition & brief post-transition tail inertia near top
-      if (lockedRef.current && y < 180) {
+      // Absorb active transition & brief post-transition tail inertia
+      if (lockedRef.current || performance.now() < inertiaUntilRef.current) {
         e.preventDefault();
         return;
       }
 
-      if (performance.now() < inertiaUntilRef.current && y < 120) {
-        e.preventDefault();
-        return;
-      }
-
-      // State 1 -> State 2: triggers reliably anywhere near top of Hero (y < 160)
-      if (stateRef.current === 'h1' && y < 160 && normalized > 0) {
+      // State 1 -> State 2
+      if (stateRef.current === 'h1' && normalized > 0) {
         e.preventDefault();
         wheelAccRef.current = wheelAccRef.current < 0 ? normalized : wheelAccRef.current + normalized;
         clearTimeout(wheelResetTimerRef.current);
@@ -496,8 +516,8 @@ export default function Hero({ onSelectSection }) {
         return;
       }
 
-      // State 2 -> State 1: triggers cleanly when wheeling up near the top (y <= 48)
-      if (stateRef.current === 's2' && y <= 48 && normalized < 0) {
+      // State 2 -> State 1
+      if (stateRef.current === 's2' && normalized < 0) {
         e.preventDefault();
         wheelAccRef.current = wheelAccRef.current > 0 ? normalized : wheelAccRef.current + normalized;
         clearTimeout(wheelResetTimerRef.current);
@@ -513,60 +533,66 @@ export default function Hero({ onSelectSection }) {
     };
 
     const onKeyDown = (e) => {
-      if (isBlockedByOverlay()) return;
+      if (isBlockedByOverlay() || window.scrollY > 24) return;
+      if (!stage.contains(document.activeElement)) return;
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-      const y = window.scrollY;
       if (
         (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') &&
-        stateRef.current === 'h1' &&
-        y < 160
+        stateRef.current === 'h1'
       ) {
         e.preventDefault();
         goS2();
-      } else if ((e.key === 'ArrowUp' || e.key === 'PageUp') && stateRef.current === 's2' && y <= 48) {
+      } else if ((e.key === 'ArrowUp' || e.key === 'PageUp') && stateRef.current === 's2') {
         e.preventDefault();
         goH1();
       }
     };
 
     const onTouchStart = (e) => {
-      if (isBlockedByOverlay()) return;
-      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+      if (isBlockedByOverlay() || window.scrollY > 24) {
+        touchStartYRef.current = null;
+        return;
+      }
+      const touch = e.touches[0];
+      if (!touch || !isInHeroScrollZone(touch.clientX, touch.clientY)) {
+        touchStartYRef.current = null;
+        return;
+      }
+      touchStartYRef.current = touch.clientY;
     };
 
     const onTouchMove = (e) => {
-      if (touchStartYRef.current === null || isBlockedByOverlay()) return;
-      const y = window.scrollY;
+      if (touchStartYRef.current === null || isBlockedByOverlay() || window.scrollY > 24) return;
       const dy = touchStartYRef.current - (e.touches[0]?.clientY ?? touchStartYRef.current);
 
-      if (lockedRef.current && y < 180) {
+      if (lockedRef.current) {
         e.preventDefault();
         return;
       }
-      if (stateRef.current === 'h1' && y < 160 && dy > 18) {
+      if (stateRef.current === 'h1' && dy > 18) {
         e.preventDefault();
         touchStartYRef.current = null;
         goS2();
-      } else if (stateRef.current === 's2' && y <= 48 && dy < -18) {
+      } else if (stateRef.current === 's2' && dy < -18) {
         e.preventDefault();
         touchStartYRef.current = null;
         goH1();
       }
     };
 
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    stage.addEventListener('keydown', onKeyDown);
+    stage.addEventListener('touchstart', onTouchStart, { passive: true });
+    stage.addEventListener('touchmove', onTouchMove, { passive: false });
 
     return () => {
       clearTimeout(wheelResetTimerRef.current);
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
+      stage.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('keydown', onKeyDown);
+      stage.removeEventListener('touchstart', onTouchStart);
+      stage.removeEventListener('touchmove', onTouchMove);
     };
   }, [goH1, goS2]);
 
@@ -615,54 +641,26 @@ export default function Hero({ onSelectSection }) {
         }}
       />
 
-      {/* Layer 4: Foreground Box (Giant Edge-to-Edge KITWOSD Word + V-Split Flanks) */}
+      {/* Layer 4: Foreground Box (Kitwosd Logo Emblem + V-Split Flanks) */}
       <div
         ref={fgRef}
         className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[min(100%,calc(720*var(--s)))] overflow-hidden"
       >
         <div
           ref={wordRef}
-          aria-hidden="true"
-          className="kw-stage-archivo absolute inset-x-0 bottom-[21%] flex flex-col items-center justify-center whitespace-nowrap text-[#22409A] sm:bottom-[19%]"
+          className="absolute inset-x-0 bottom-[16%] flex items-center justify-center sm:bottom-[15%]"
         >
-          <span
-            className="inline-block font-bold leading-[0.88] tracking-[-0.03em]"
+          <img
+            ref={logoMarkRef}
+            src={logo}
+            alt="Kitwosd emblem"
+            decoding="async"
+            className="rounded-full object-contain shadow-[0_28px_72px_-16px_rgba(34,64,154,0.42)] ring-4 ring-white/85"
             style={{
-              fontSize: 'clamp(42px, 9.6vw, 142px)',
-              fontStretch: '108%',
+              width: 'clamp(170px, 24vw, 310px)',
+              height: 'clamp(170px, 24vw, 310px)',
             }}
-          >
-            {LOGO_TAG_CHARS.map((ch, idx) => (
-              <i
-                key={`tag-${ch}-${idx}`}
-                ref={(el) => {
-                  letterRefs.current[idx] = el;
-                }}
-                className="inline-block not-italic drop-shadow-[0_10px_28px_rgba(34,64,154,0.18)]"
-              >
-                {ch}
-              </i>
-            ))}
-          </span>
-          <span
-            className="mt-1 inline-block font-semibold uppercase leading-[0.94] tracking-[0.08em]"
-            style={{
-              fontSize: 'clamp(40px, 11.2vw, 162px)',
-              fontStretch: '112%',
-            }}
-          >
-            {WORD_LETTERS.map((ch, idx) => (
-              <i
-                key={`word-${ch}-${idx}`}
-                ref={(el) => {
-                  letterRefs.current[LOGO_TAG_CHARS.length + idx] = el;
-                }}
-                className="inline-block not-italic drop-shadow-[0_12px_32px_rgba(34,64,154,0.2)]"
-              >
-                {ch}
-              </i>
-            ))}
-          </span>
+          />
         </div>
 
         {/* Left V-Split Frosted Architectural Flank */}
