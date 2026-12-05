@@ -16,10 +16,10 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
     >
       <div className="h-[2px] w-full bg-gradient-to-r from-[#22409A] via-[#2563EB] to-[#0EA5E9]" />
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 pt-16 pb-10 sm:px-6 lg:px-10">
-        <div className="grid gap-10 md:grid-cols-12">
+      <div className="relative z-10 mx-auto max-w-[1340px] px-4 pb-8 pt-12 sm:px-6 sm:pb-10 sm:pt-16 lg:px-10">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12 md:gap-10">
           {/* Brand Column */}
-          <div className="md:col-span-5">
+          <div className="sm:col-span-2 md:col-span-5">
             <a
               href="#home"
               onClick={(e) => {
@@ -124,7 +124,7 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
       <div
         aria-hidden="true"
         className="kw-stage-archivo pointer-events-none select-none overflow-hidden pt-2 text-center font-semibold uppercase leading-[0.82] tracking-[-0.04em] text-[#22409A]/[0.06]"
-        style={{ fontSize: 'clamp(72px, 19vw, 290px)', fontStretch: '125%' }}
+        style={{ fontSize: 'clamp(52px, 18.5vw, 290px)', fontStretch: '125%' }}
       >
         <div className="translate-y-[12%]">
           <span data-embers="body" className="block">

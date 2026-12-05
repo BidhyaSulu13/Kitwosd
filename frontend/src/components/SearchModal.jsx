@@ -290,7 +290,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-start justify-center px-4 pt-16 sm:pt-24"
+      className="fixed inset-0 z-[90] flex items-start justify-center px-3 pt-4 sm:px-4 sm:pt-20"
       role="dialog"
       aria-modal="true"
       aria-label={`Search ${siteInfo.brand}`}
@@ -409,7 +409,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
 
         {/* Split Results + Contextual Spec Preview */}
         {filteredEntries.length > 0 ? (
-          <div className="grid max-h-[min(60vh,430px)] grid-cols-12">
+          <div className="grid max-h-[min(56svh,430px)] grid-cols-12">
             {/* Left: Scrollable Results */}
             <div
               className="col-span-12 space-y-1 overflow-y-auto p-3 md:col-span-7"
@@ -540,11 +540,14 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
 
         {/* Footer Keyboard Legend */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] bg-white px-5 py-2.5 text-[11.5px] text-[#64748B]">
-          <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-4 sm:flex">
             <span>↑↓ Navigate</span>
             <span>Enter Open</span>
             <span>Esc Close</span>
           </div>
+          <span className="text-[11.5px] font-medium tabular-nums text-[#64748B] sm:hidden">
+            {filteredEntries.length} {filteredEntries.length === 1 ? 'result' : 'results'}
+          </span>
           <span className="font-medium text-[#0F172A]">{siteInfo.brand}</span>
         </div>
       </motion.div>

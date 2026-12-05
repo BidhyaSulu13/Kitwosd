@@ -20,7 +20,7 @@ export default function Projects({ onSelectSection }) {
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/65 py-20 sm:py-24 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/65 py-14 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
@@ -104,7 +104,7 @@ export default function Projects({ onSelectSection }) {
             <div className="kw-stage-card relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_28px_64px_-24px_rgba(15,23,42,0.16)]">
               <CornerBrackets className="z-20 !opacity-70" topOnly />
 
-              <div className="relative h-56 overflow-hidden bg-[#E2E8F0] sm:h-64">
+              <div className="relative h-48 overflow-hidden bg-[#E2E8F0] sm:h-64">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.img
                     key={activeProject.id}
@@ -122,12 +122,12 @@ export default function Projects({ onSelectSection }) {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/60 via-transparent to-transparent"
                 />
-                <span className="absolute bottom-4 left-5 rounded-md bg-white/92 px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#22409A] backdrop-blur-md">
+                <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-md bg-white/92 px-3 py-1 font-display text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#22409A] backdrop-blur-md sm:bottom-4 sm:left-5 sm:max-w-none sm:text-[11px] sm:tracking-[0.14em]">
                   {activeProject.outcome}
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+              <div className="flex flex-1 flex-col justify-between p-5 sm:p-8">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={activeProject.id}

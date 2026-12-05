@@ -61,9 +61,9 @@ export function SectionHeader({
 
       <h2
         id={headingId}
-        className="kw-stage-archivo mt-4 overflow-hidden pb-1 font-normal uppercase tracking-[-0.02em] text-[#0F172A]"
+        className="kw-stage-archivo mt-3.5 overflow-hidden pb-1 font-normal uppercase tracking-[-0.02em] text-[#0F172A] sm:mt-4"
         style={{
-          fontSize: compact ? 'clamp(2rem, 3.6vw, 2.95rem)' : 'clamp(2rem, 3.8vw, 3.1rem)',
+          fontSize: compact ? 'clamp(1.65rem, 5.2vw, 2.95rem)' : 'clamp(1.7rem, 5.4vw, 3.1rem)',
           lineHeight: 1.08,
           fontStretch: '96%',
         }}
@@ -115,7 +115,7 @@ export function SectionHeader({
         <div
           data-embers="line"
           aria-hidden="true"
-          className={`mt-10 h-px w-full origin-left bg-gradient-to-r ${ruleClassName}`}
+          className={`mt-7 h-px w-full origin-left bg-gradient-to-r sm:mt-10 ${ruleClassName}`}
         />
       )}
     </>

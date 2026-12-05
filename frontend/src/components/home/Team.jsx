@@ -55,7 +55,7 @@ export default function Team() {
       id="about"
       ref={sectionRef}
       aria-labelledby="team-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-20 sm:py-24 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-14 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
@@ -68,7 +68,7 @@ export default function Team() {
         />
 
         {/* 3 Team Cards settling on the 55-keyframe curve */}
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {TEAM_MEMBERS.map((member, idx) => (
             <article
               key={member.id}
@@ -105,21 +105,21 @@ export default function Team() {
         </div>
 
         {/* Embers Caption-Styled Milestones Strip */}
-        <div className="mt-14 grid grid-cols-2 gap-6 border-t border-[#E2E8F0] pt-10 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-2 gap-4 border-t border-[#E2E8F0] pt-8 sm:mt-14 sm:gap-6 sm:pt-10 lg:grid-cols-4">
           {MILESTONES.map((stat, idx) => (
             <div key={stat.id} className="overflow-hidden">
               <div
                 data-embers="caption"
                 data-lag={idx * 80}
-                className="flex items-center gap-4"
+                className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4"
               >
                 <span
                   className="kw-stage-archivo font-light leading-none text-[#22409A]"
-                  style={{ fontSize: 'clamp(28px, 3vw, 40px)', fontStretch: '104%' }}
+                  style={{ fontSize: 'clamp(26px, 3vw, 40px)', fontStretch: '104%' }}
                 >
                   <AnimatedStat target={stat.target} suffix={stat.suffix} />
                 </span>
-                <span className="border-l border-[#22409A]/35 pl-3 text-[12.5px] font-semibold leading-snug text-[#334155]">
+                <span className="border-l border-[#22409A]/35 pl-2.5 text-[12px] font-semibold leading-snug text-[#334155] sm:pl-3 sm:text-[12.5px]">
                   {stat.label}
                 </span>
               </div>

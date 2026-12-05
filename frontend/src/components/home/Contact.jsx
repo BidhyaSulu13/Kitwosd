@@ -35,7 +35,7 @@ export default function Contact({ siteInfo = SITE_INFO }) {
       id="contact"
       ref={sectionRef}
       aria-labelledby="contact-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/55 py-20 sm:py-24 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/55 py-14 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
@@ -101,7 +101,7 @@ export default function Contact({ siteInfo = SITE_INFO }) {
                   data-dist="70"
                   onClick={() => copyEmail(siteInfo.email)}
                   aria-label={copiedEmail ? `${siteInfo.email} copied` : `Copy ${siteInfo.email}`}
-                  className="rounded-xl border border-[#CBD5E1] bg-white px-4 py-3.5 text-left transition-colors hover:border-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+                  className="min-w-0 rounded-xl border border-[#CBD5E1] bg-white px-4 py-3.5 text-left transition-colors hover:border-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
                 >
                   <span
                     aria-live="polite"
@@ -109,7 +109,7 @@ export default function Contact({ siteInfo = SITE_INFO }) {
                   >
                     {copiedEmail ? 'Copied!' : 'Copy Email'}
                   </span>
-                  <span className="mt-1 block text-[14px] font-bold text-[#0F172A]">
+                  <span className="mt-1 block break-all text-[13.5px] font-bold text-[#0F172A] sm:text-[14px]">
                     {siteInfo.email}
                   </span>
                 </button>
@@ -119,7 +119,7 @@ export default function Contact({ siteInfo = SITE_INFO }) {
 
           {/* Right 7 Cols: Interactive Inquiry Card */}
           <div data-embers="settle" data-lag="160" data-dist="108" className="lg:col-span-7">
-            <div className="relative overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-[0_28px_66px_-24px_rgba(15,23,42,0.14)] sm:p-9">
+            <div className="relative overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_28px_66px_-24px_rgba(15,23,42,0.14)] sm:p-8 lg:p-9">
               <CornerBrackets />
 
               {submitted ? (

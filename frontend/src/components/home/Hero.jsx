@@ -17,7 +17,7 @@ const S2_CARDS = [
   { id: 'academy', label: 'IT Academy', sectionId: 'courses', image: MEDIA.cohortLab },
 ];
 
-const GLYPH_SIZE = 'h-[max(12px,calc(17*var(--u)))] w-[max(12px,calc(17*var(--u)))]';
+const GLYPH_SIZE = 'h-3.5 w-3.5 lg:h-[max(12px,calc(17*var(--u)))] lg:w-[max(12px,calc(17*var(--u)))]';
 
 /** Smooth GPU-composited settle curve using translate3d for 60/120fps fluidity. */
 function buildSmoothSettle(distancePx, reverse = false) {
@@ -41,7 +41,7 @@ function GlyphColumn({ glyphRef }) {
     <div
       ref={glyphRef}
       aria-hidden="true"
-      className="kw-glyphs pointer-events-none absolute left-4 top-6 z-20 hidden flex-row items-center gap-3 text-[#22409A]/75 sm:flex lg:left-[calc(32*var(--u))] lg:top-[calc(146*var(--u))] lg:flex-col lg:gap-[calc(13.8*var(--u))]"
+      className="kw-glyphs pointer-events-none hidden items-center gap-3 text-[#22409A]/75 sm:flex lg:absolute lg:left-[calc(32*var(--u))] lg:top-[calc(146*var(--u))] lg:z-20 lg:flex-col lg:gap-[calc(13.8*var(--u))]"
     >
       <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="none" stroke="currentColor" strokeWidth="1.4">
         <path d="M8 1.5v13M4.5 5h7" />
@@ -75,10 +75,10 @@ function GlyphColumn({ glyphRef }) {
 /**
  * Two-state Embers-choreographed Kitwosd Hero stage:
  * - Fully GPU-composited WAAPI transitions (camera pan, masks, 55-keyframe settle)
- * - Accumulated wheel/trackpad delta + forgiving top-zone detection so activation works every try
- * - Seamless handoff between State 1, State 2, and normal page scroll
+ * - Scoped scroll/swipe inside Hero strictly above the V-split envelope flaps
+ * - Responsive flow layout on mobile/tablet (<lg) with zero overlap, preserving exact lg+ coordinates
  */
-export default function Hero({ onSelectSection }) {
+function Hero({ onSelectSection }) {
   // 'pre' | 'h1' | 'transitioning' | 's2'
   const [phase, setPhase] = useState('pre');
 
@@ -136,7 +136,6 @@ export default function Hero({ onSelectSection }) {
 
   /**
    * GPU-composited camera arc panning & cross-dissolving between plate-h1 and plate-s2.
-   * Runs off the main thread via WAAPI so there is zero rAF jank.
    */
   const runCamera = useCallback(
     (forward, delay, duration) => {
@@ -290,7 +289,6 @@ export default function Hero({ onSelectSection }) {
       dropPx = Math.max(220, fgRect.bottom - wRect.top + 8);
     }
 
-    // Hero Out (crisp & fluid)
     trackAnim(
       titleInnerRef.current,
       [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, -106%, 0)' }],
@@ -332,7 +330,6 @@ export default function Hero({ onSelectSection }) {
       { delay: 70, duration: 450, easing: CIN }
     );
 
-    // Section 2 In on GPU-composited 55-keyframe smooth-scroll settle curve
     const stageH = Math.min(stageRef.current?.clientHeight || window.innerHeight, 680);
     const s2Frames = buildSmoothSettle(stageH * 0.62, false);
     const s2Entries = [
@@ -456,7 +453,7 @@ export default function Hero({ onSelectSection }) {
 
     /**
      * Returns true only when (clientX, clientY) is inside the Hero section
-     * and strictly ABOVE the white V-split envelope flaps (never inside the bottom triangles).
+     * and strictly ABOVE the white V-split envelope flaps at any breakpoint.
      * Mirrors the exact SVG polygon edges: (0,35) -> (720,395) -> (1440,35) in viewBox 1440x420.
      */
     const isInHeroScrollZone = (clientX, clientY) => {
@@ -470,16 +467,16 @@ export default function Hero({ onSelectSection }) {
         return false;
       }
 
+      const flankRect = flankLRef.current?.getBoundingClientRect();
       const fgRect = fgRef.current?.getBoundingClientRect() || stageRect;
-      const flankHeight = fgRect.height * 0.56;
-      const flankTop = fgRect.bottom - flankHeight;
+      const flankHeight = flankRect?.height || fgRect.height * 0.56;
+      const flankTop = flankRect?.top ?? fgRect.bottom - flankHeight;
 
       const nx = Math.min(1, Math.max(0, (clientX - fgRect.left) / (fgRect.width || 1)));
       const distFromCenter = Math.abs(nx - 0.5) * 2;
-      const ySvg = 395 - distFromCenter * 360; // 395 at bottom-center tip, 35 at left/right edges
+      const ySvg = 395 - distFromCenter * 360;
       const diagonalY = flankTop + (ySvg / 420) * flankHeight;
 
-      // Exclude the white envelope triangles (clientY >= diagonalY)
       return clientY < diagonalY;
     };
 
@@ -490,17 +487,14 @@ export default function Hero({ onSelectSection }) {
       const dy = e.deltaY;
       if (Math.abs(dy) < 0.5) return;
 
-      // Normalize line/page wheel modes to pixel-like deltas
       const normalized =
         e.deltaMode === 1 ? dy * 28 : e.deltaMode === 2 ? dy * 320 : dy;
 
-      // Absorb active transition & brief post-transition tail inertia
       if (lockedRef.current || performance.now() < inertiaUntilRef.current) {
         e.preventDefault();
         return;
       }
 
-      // State 1 -> State 2
       if (stateRef.current === 'h1' && normalized > 0) {
         e.preventDefault();
         wheelAccRef.current = wheelAccRef.current < 0 ? normalized : wheelAccRef.current + normalized;
@@ -516,7 +510,6 @@ export default function Hero({ onSelectSection }) {
         return;
       }
 
-      // State 2 -> State 1
       if (stateRef.current === 's2' && normalized < 0) {
         e.preventDefault();
         wheelAccRef.current = wheelAccRef.current > 0 ? normalized : wheelAccRef.current + normalized;
@@ -610,7 +603,7 @@ export default function Hero({ onSelectSection }) {
       id="home"
       ref={stageRef}
       aria-label="Kitwosd showcase"
-      className={`kw-stage relative h-[calc(100svh-var(--header-h))] min-h-[560px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] ${stageStateClass}`}
+      className={`kw-stage relative h-[calc(100svh-var(--header-h))] min-h-[580px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:min-h-[640px] lg:min-h-[560px] ${stageStateClass}`}
     >
       {/* Layer 1: Hero Plate */}
       <img
@@ -644,22 +637,18 @@ export default function Hero({ onSelectSection }) {
       {/* Layer 4: Foreground Box (Kitwosd Logo Emblem + V-Split Flanks) */}
       <div
         ref={fgRef}
-        className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[min(100%,calc(720*var(--s)))] overflow-hidden"
+        className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[58%] overflow-hidden sm:h-[54%] lg:h-[min(100%,calc(720*var(--s)))]"
       >
         <div
           ref={wordRef}
-          className="absolute inset-x-0 bottom-[16%] flex items-center justify-center sm:bottom-[15%]"
+          className="absolute inset-x-0 bottom-[38%] flex items-center justify-center sm:bottom-[34%] lg:bottom-[15%]"
         >
           <img
             ref={logoMarkRef}
             src={logo}
             alt="Kitwosd emblem"
             decoding="async"
-            className="rounded-full object-contain shadow-[0_28px_72px_-16px_rgba(34,64,154,0.42)] ring-4 ring-white/85"
-            style={{
-              width: 'clamp(170px, 24vw, 310px)',
-              height: 'clamp(170px, 24vw, 310px)',
-            }}
+            className="h-[clamp(112px,30vw,172px)] w-[clamp(112px,30vw,172px)] rounded-full object-contain shadow-[0_24px_60px_-14px_rgba(34,64,154,0.42)] ring-4 ring-white/85 sm:h-[clamp(150px,22vw,208px)] sm:w-[clamp(150px,22vw,208px)] lg:h-[clamp(170px,24vw,310px)] lg:w-[clamp(170px,24vw,310px)]"
           />
         </div>
 
@@ -704,63 +693,75 @@ export default function Hero({ onSelectSection }) {
         </div>
       </div>
 
-      {/* Layer 5: Persistent 7-Glyph Architectural Column */}
-      <GlyphColumn glyphRef={glyphRef} />
+      {/* Layer 5: Desktop Persistent 7-Glyph Column (rendered inline on <lg inside Hero UI) */}
+      <div className="hidden lg:block">
+        <GlyphColumn glyphRef={glyphRef} />
+      </div>
 
-      {/* Layer 6: State 1 (Hero) UI */}
-      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20">
-        <h1
-          className="kw-stage-archivo absolute left-4 right-4 top-6 overflow-hidden pb-[0.08em] font-normal uppercase tracking-[-0.015em] text-[#0F172A] sm:top-14 lg:left-[calc(38*var(--u))] lg:right-auto lg:top-[calc(34*var(--u))] lg:whitespace-nowrap"
-          style={{
-            fontSize: 'clamp(20px, calc(42 * var(--u)), 48px)',
-            lineHeight: 1.16,
-          }}
-        >
-          <span ref={titleInnerRef} className="block">
-            Shaping digital craft into{' '}
-            <span className="font-semibold text-[#22409A]">lasting work.</span>
-          </span>
-        </h1>
+      {/* Layer 6: State 1 (Hero) UI — fluid column on mobile/tablet, exact Embers coordinates on lg+ */}
+      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-6 lg:block lg:p-0">
+        {/* Top Content Cluster (flows naturally below lg, absolute on lg+) */}
+        <div className="flex flex-col gap-3 sm:gap-4 lg:contents">
+          <div className="lg:hidden">
+            <GlyphColumn />
+          </div>
 
-        <p className="absolute left-4 top-[104px] w-[min(280px,60vw)] overflow-hidden text-[max(12px,calc(12.6*var(--u)))] leading-[1.38] text-[#334155] sm:top-[136px] lg:left-[calc(1205*var(--u))] lg:top-[calc(38*var(--u))] lg:w-[calc(198*var(--u))]">
-          <span ref={bodyInnerRef} className="block">
-            Custom web platforms, mobile apps, and hands-on IT cohorts engineered from our studio
-            in Lalitpur.
-          </span>
-        </p>
-
-        <button
-          ref={videoCardRef}
-          type="button"
-          onClick={goS2}
-          aria-label="Explore Kitwosd showcase"
-          className="pointer-events-auto group absolute right-4 top-[110px] h-[min(86px,20vw)] w-[min(126px,30vw)] overflow-hidden rounded-lg border border-[#22409A]/25 bg-white shadow-[0_14px_34px_-12px_rgba(15,23,42,0.22)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:top-[136px] lg:left-[calc(92*var(--u))] lg:right-auto lg:top-[calc(146*var(--u))] lg:h-[calc(114*var(--u))] lg:w-[calc(164*var(--u))]"
-        >
-          <img
-            src={MEDIA.tableCollab}
-            alt=""
-            aria-hidden="true"
-            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 bg-[#0F172A]/25 transition-colors group-hover:bg-[#22409A]/35"
-          />
-          <svg
-            ref={playTriRef}
-            viewBox="0 0 24 24"
-            className="absolute left-1/2 top-1/2 h-[max(18px,calc(26*var(--u)))] w-[max(18px,calc(26*var(--u)))] -translate-x-1/2 -translate-y-1/2"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="1.6"
-            aria-hidden="true"
+          <h1
+            className="kw-stage-archivo overflow-hidden pb-[0.06em] font-normal uppercase tracking-[-0.015em] text-[#0F172A] lg:absolute lg:left-[calc(38*var(--u))] lg:top-[calc(34*var(--u))] lg:whitespace-nowrap"
+            style={{
+              fontSize: 'clamp(22px, 5.2vw, 46px)',
+              lineHeight: 1.14,
+            }}
           >
-            <path d="M7 4 L19 12 L7 20 Z" />
-          </svg>
-        </button>
+            <span ref={titleInnerRef} className="block lg:text-[clamp(20px,calc(42*var(--u)),48px)]">
+              Shaping digital craft into{' '}
+              <span className="font-semibold text-[#22409A]">lasting work.</span>
+            </span>
+          </h1>
 
-        {/* Bottom 4 Numbered Captions */}
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 grid grid-cols-2 gap-3 lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:block lg:h-[calc(44*var(--u))]">
+          {/* Description + Preview Card row on mobile/tablet (zero overlap), split absolute on lg+ */}
+          <div className="flex items-start justify-between gap-4 lg:contents">
+            <p className="max-w-[270px] overflow-hidden text-[12.5px] leading-[1.42] text-[#334155] sm:max-w-[320px] sm:text-[13.5px] lg:absolute lg:left-[calc(1205*var(--u))] lg:top-[calc(38*var(--u))] lg:w-[calc(198*var(--u))] lg:max-w-none lg:text-[max(12px,calc(12.6*var(--u)))] lg:leading-[1.38]">
+              <span ref={bodyInnerRef} className="block">
+                Custom web platforms, mobile apps, and hands-on IT cohorts engineered from our
+                studio in Lalitpur.
+              </span>
+            </p>
+
+            <button
+              ref={videoCardRef}
+              type="button"
+              onClick={goS2}
+              aria-label="Explore Kitwosd showcase"
+              className="pointer-events-auto group relative h-[68px] w-[104px] shrink-0 overflow-hidden rounded-lg border border-[#22409A]/25 bg-white shadow-[0_14px_34px_-12px_rgba(15,23,42,0.22)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:h-[86px] sm:w-[132px] lg:absolute lg:left-[calc(92*var(--u))] lg:top-[calc(146*var(--u))] lg:h-[calc(114*var(--u))] lg:w-[calc(164*var(--u))]"
+            >
+              <img
+                src={MEDIA.tableCollab}
+                alt=""
+                aria-hidden="true"
+                className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-[#0F172A]/25 transition-colors group-hover:bg-[#22409A]/35"
+              />
+              <svg
+                ref={playTriRef}
+                viewBox="0 0 24 24"
+                className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 sm:h-6 sm:w-6 lg:h-[max(18px,calc(26*var(--u)))] lg:w-[max(18px,calc(26*var(--u)))]"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="1.6"
+                aria-hidden="true"
+              >
+                <path d="M7 4 L19 12 L7 20 Z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom 4 Numbered Captions — crisp 2x2 grid below lg, exact Embers bar on lg+ */}
+        <div className="pointer-events-none grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-6 sm:gap-y-3 lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:block lg:h-[calc(44*var(--u))]">
           {HERO_CAPTIONS.map((cap, idx) => (
             <div
               key={cap.num}
@@ -771,18 +772,15 @@ export default function Hero({ onSelectSection }) {
                 ref={(el) => {
                   captionRefs.current[idx] = el;
                 }}
-                className="flex items-center gap-2.5 lg:gap-[calc(14*var(--u))]"
+                className="flex items-center gap-2 sm:gap-3 lg:gap-[calc(14*var(--u))]"
               >
                 <span
-                  className="kw-stage-archivo font-light leading-none text-[#22409A]"
-                  style={{
-                    fontSize: 'clamp(20px, calc(33 * var(--u)), 36px)',
-                    fontStretch: '104%',
-                  }}
+                  className="kw-stage-archivo shrink-0 text-[20px] font-light leading-none text-[#22409A] sm:text-[26px] lg:text-[clamp(20px,calc(33*var(--u)),36px)]"
+                  style={{ fontStretch: '104%' }}
                 >
                   {cap.num}
                 </span>
-                <span className="border-l border-[#22409A]/35 pl-2.5 text-[max(11px,calc(11.6*var(--u)))] leading-[1.3] font-medium text-[#1E293B]">
+                <span className="border-l border-[#22409A]/35 pl-2 text-[10.5px] leading-[1.28] font-medium text-[#1E293B] sm:pl-2.5 sm:text-[12px] lg:text-[max(11px,calc(11.6*var(--u)))] lg:leading-[1.3]">
                   {cap.lines[0]}
                   <br />
                   {cap.lines[1]}
@@ -793,58 +791,63 @@ export default function Hero({ onSelectSection }) {
         </div>
       </div>
 
-      {/* Layer 7: State 2 (Showcase) UI */}
-      <div className="pointer-events-none absolute inset-0 z-30">
-        <h2
-          ref={s2TitleRef}
-          className="kw-s2-ui kw-stage-archivo absolute left-4 top-6 font-normal uppercase text-[#0F172A] sm:top-12 lg:left-[calc(74*var(--u))] lg:top-[calc(64*var(--u))]"
-          style={{
-            fontSize: 'clamp(22px, calc(37.7 * var(--u)), 44px)',
-            lineHeight: 1.14,
-            fontStretch: '90%',
-          }}
-        >
-          Shaping
-          <br />
-          modern tech
-          <br />
-          <span className="font-semibold text-[#22409A]">in Lalitpur.</span>
-        </h2>
-
-        <p
-          ref={s2BodyRef}
-          className="kw-s2-ui absolute left-4 top-[132px] w-[min(320px,calc(100vw-32px))] text-[max(12.5px,calc(14.2*var(--u)))] leading-[1.52] text-[#334155] sm:top-[168px] lg:left-[calc(74*var(--u))] lg:top-[calc(236*var(--u))] lg:w-[calc(285*var(--u))]"
-        >
-          Step inside Kitwosd, where clean software engineering and mentor-led training work
-          together. Every web platform, mobile app, and student cohort is crafted for real
-          production reliability.
-        </p>
-
-        <div
-          ref={s2ArrowRef}
-          className="kw-s2-ui absolute left-4 top-[256px] flex items-center gap-4 sm:top-[290px] lg:left-[calc(73*var(--u))] lg:top-[calc(424*var(--u))]"
-        >
-          <button
-            type="button"
-            onClick={() => onSelectSection?.('services')}
-            aria-label="Explore Kitwosd services"
-            className="kw-cta-sheen group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-4 py-2 font-display text-[13px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.5)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+      {/* Layer 7: State 2 (Showcase) UI — fluid column on mobile/tablet, exact Embers coordinates on lg+ */}
+      <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between px-4 pb-5 pt-6 sm:px-6 sm:pb-6 sm:pt-8 lg:block lg:p-0">
+        {/* Top Copy & Actions */}
+        <div className="flex flex-col items-start gap-3.5 sm:gap-4 lg:contents">
+          <h2
+            ref={s2TitleRef}
+            className="kw-s2-ui kw-stage-archivo font-normal uppercase text-[#0F172A] lg:absolute lg:left-[calc(74*var(--u))] lg:top-[calc(64*var(--u))]"
+            style={{
+              fontSize: 'clamp(24px, 5.5vw, 44px)',
+              lineHeight: 1.12,
+              fontStretch: '90%',
+            }}
           >
-            <span className="relative z-10">Explore Services</span>
-            <UpRightArrow className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </button>
+            <span className="lg:text-[clamp(22px,calc(37.7*var(--u)),44px)]">
+              Shaping
+              <br />
+              modern tech
+              <br />
+              <span className="font-semibold text-[#22409A]">in Lalitpur.</span>
+            </span>
+          </h2>
 
-          <button
-            type="button"
-            onClick={goH1}
-            className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A] underline underline-offset-4 hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+          <p
+            ref={s2BodyRef}
+            className="kw-s2-ui max-w-[360px] text-[13px] leading-[1.52] text-[#334155] sm:text-[14px] lg:absolute lg:left-[calc(74*var(--u))] lg:top-[calc(236*var(--u))] lg:w-[calc(285*var(--u))] lg:max-w-none lg:text-[max(12.5px,calc(14.2*var(--u)))]"
           >
-            Replay Intro
-          </button>
+            Step inside Kitwosd, where clean software engineering and mentor-led training work
+            together. Every web platform, mobile app, and student cohort is crafted for real
+            production reliability.
+          </p>
+
+          <div
+            ref={s2ArrowRef}
+            className="kw-s2-ui flex flex-wrap items-center gap-3.5 sm:gap-4 lg:absolute lg:left-[calc(73*var(--u))] lg:top-[calc(424*var(--u))]"
+          >
+            <button
+              type="button"
+              onClick={() => onSelectSection?.('services')}
+              aria-label="Explore Kitwosd services"
+              className="kw-cta-sheen group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-4 py-2 font-display text-[12.5px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.5)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:text-[13px]"
+            >
+              <span className="relative z-10">Explore Services</span>
+              <UpRightArrow className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={goH1}
+              className="font-display text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#22409A] underline underline-offset-4 hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:text-[12px]"
+            >
+              Replay Intro
+            </button>
+          </div>
         </div>
 
         {/* Section 2 Three Interactive Photography Cards */}
-        <div className="absolute inset-x-4 bottom-5 grid grid-cols-3 gap-2.5 sm:gap-4 lg:inset-x-auto lg:bottom-[calc(44*var(--u))] lg:right-[calc(44*var(--u))] lg:flex lg:gap-[calc(19*var(--u))]">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:absolute lg:bottom-[calc(44*var(--u))] lg:right-[calc(44*var(--u))] lg:flex lg:gap-[calc(19*var(--u))]">
           {S2_CARDS.map((card, idx) => (
             <a
               key={card.id}
@@ -856,7 +859,7 @@ export default function Hero({ onSelectSection }) {
                 e.preventDefault();
                 onSelectSection?.(card.sectionId);
               }}
-              className="kw-s2-ui kw-stage-card relative block aspect-[216/246] overflow-hidden rounded-xl border border-[#22409A]/20 bg-white shadow-[0_22px_50px_-18px_rgba(15,23,42,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] lg:aspect-auto lg:h-[calc(246*var(--u))] lg:w-[calc(216*var(--u))]"
+              className="kw-s2-ui kw-stage-card relative block aspect-[4/4.6] overflow-hidden rounded-xl border border-[#22409A]/20 bg-white shadow-[0_22px_50px_-18px_rgba(15,23,42,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:aspect-[216/246] lg:aspect-auto lg:h-[calc(246*var(--u))] lg:w-[calc(216*var(--u))]"
             >
               <img
                 src={card.image}
@@ -869,10 +872,10 @@ export default function Hero({ onSelectSection }) {
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(to bottom, rgba(15,23,42,0) 50%, rgba(15,23,42,0.72) 100%)',
+                    'linear-gradient(to bottom, rgba(15,23,42,0) 45%, rgba(15,23,42,0.74) 100%)',
                 }}
               />
-              <span className="absolute bottom-3 left-3 font-display text-[max(11px,calc(15*var(--u)))] font-semibold uppercase tracking-[0.04em] text-white lg:bottom-[calc(14*var(--u))] lg:left-[calc(16*var(--u))]">
+              <span className="absolute bottom-2.5 left-2.5 right-2 font-display text-[10.5px] font-semibold uppercase leading-tight tracking-[0.04em] text-white sm:bottom-3 sm:left-3 sm:text-[13px] lg:bottom-[calc(14*var(--u))] lg:left-[calc(16*var(--u))] lg:right-auto lg:text-[max(11px,calc(15*var(--u)))]">
                 {card.label}
               </span>
             </a>
@@ -882,3 +885,5 @@ export default function Hero({ onSelectSection }) {
     </section>
   );
 }
+
+export default Hero;

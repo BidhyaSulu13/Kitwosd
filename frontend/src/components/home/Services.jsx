@@ -15,7 +15,7 @@ export default function Services({ onSelectSection }) {
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-20 sm:py-24 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-14 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
@@ -85,8 +85,8 @@ export default function Services({ onSelectSection }) {
         </div>
 
         {/* Embers Caption-Styled Clients Strip */}
-        <div className="mt-16 border-t border-[#E2E8F0] pt-10">
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-12 border-t border-[#E2E8F0] pt-8 sm:mt-16 sm:pt-10">
+          <div className="grid grid-cols-1 gap-5 min-[440px]:grid-cols-2 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
             {CLIENTS.map((client, idx) => (
               <div key={client.id} className="overflow-hidden">
                 <div

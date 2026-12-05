@@ -20,7 +20,7 @@ export default function Courses({ onSelectSection }) {
       id="courses"
       ref={sectionRef}
       aria-labelledby="courses-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/55 py-20 sm:py-24 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/55 py-14 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
@@ -70,7 +70,7 @@ export default function Courses({ onSelectSection }) {
                     )}
 
                     <span
-                      className={`kw-stage-archivo relative z-10 pl-1 text-[15px] font-semibold uppercase tracking-[-0.01em] transition-colors ${
+                      className={`kw-stage-archivo relative z-10 pl-1 text-[13.5px] font-semibold uppercase tracking-[-0.01em] transition-colors sm:text-[15px] ${
                         isSelected ? 'text-[#22409A]' : 'text-[#0F172A]'
                       }`}
                     >
@@ -92,7 +92,7 @@ export default function Courses({ onSelectSection }) {
           {/* Right 7 Cols: Curriculum Card */}
           <div data-embers="settle" data-lag="160" data-dist="108" className="lg:col-span-7">
             {activeCourse && (
-              <div className="relative overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white p-7 shadow-[0_28px_66px_-24px_rgba(15,23,42,0.15)] sm:p-10">
+              <div className="relative overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_28px_66px_-24px_rgba(15,23,42,0.15)] sm:p-8 lg:p-10">
                 <CornerBrackets />
 
                 <AnimatePresence mode="wait" initial={false}>
@@ -147,7 +147,7 @@ export default function Courses({ onSelectSection }) {
                       <button
                         type="button"
                         onClick={() => onSelectSection?.('contact')}
-                        className="kw-cta-sheen group relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-6 font-display text-[13.5px] font-bold uppercase tracking-[0.06em] text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.48)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+                        className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-6 font-display text-[13.5px] font-bold uppercase tracking-[0.06em] text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.48)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:w-auto"
                       >
                         <span className="relative z-10">Inquire for Syllabus</span>
                         <UpRightArrow className="relative z-10 h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

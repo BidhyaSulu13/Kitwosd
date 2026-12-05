@@ -187,7 +187,7 @@ export default function Header({
             >
               <div className="kw-topbar-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
 
-              <div className="relative z-10 flex items-center justify-between gap-4 border-b border-[#E2E8F0]/85 py-2 text-[12.5px] text-[#64748B]">
+              <div className="relative z-10 flex items-center justify-between gap-2.5 border-b border-[#E2E8F0]/85 py-2 text-[11.5px] text-[#64748B] lg:gap-4 lg:text-[12.5px]">
                 {/* Left: Lalitpur Office Location with zero-truncation grid slide */}
                 <a
                   href={siteInfo.mapUrl || SITE_INFO.mapUrl}
@@ -217,7 +217,7 @@ export default function Header({
                 </a>
 
                 {/* Right: Copyable Email & Copyable Support Number */}
-                <div className="flex items-center gap-4">
+                <div className="flex shrink-0 items-center gap-2.5 lg:gap-4">
                   <button
                     type="button"
                     onClick={() => copyEmail(email)}

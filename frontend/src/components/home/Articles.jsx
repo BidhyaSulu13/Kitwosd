@@ -29,7 +29,7 @@ function ArticleDialog({ article, onClose, onSelectSection }) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.97 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-[560px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_32px_80px_-20px_rgba(15,23,42,0.28)]"
+        className="relative z-10 max-h-[90svh] w-full max-w-[560px] overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_32px_80px_-20px_rgba(15,23,42,0.28)]"
       >
         <CornerBrackets className="z-20 !opacity-65" />
 
@@ -104,7 +104,7 @@ export default function Articles({ onSelectSection }) {
       id="blog"
       ref={sectionRef}
       aria-labelledby="articles-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-20 sm:py-24 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-14 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
@@ -116,7 +116,7 @@ export default function Articles({ onSelectSection }) {
           description="Field notes on software architecture, digital strategy, and developer careers in Nepal."
         />
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {ARTICLES.map((article, idx) => (
             <article
               key={article.id}

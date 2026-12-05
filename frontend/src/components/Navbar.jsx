@@ -342,10 +342,10 @@ export default function Navbar({
                 src={logo}
                 alt={`${siteInfo.brand} logo`}
                 className={`shrink-0 rounded-full object-contain shadow-[0_2px_10px_rgba(15,23,42,0.1)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  scrolled ? 'h-11 w-11' : 'h-14 w-14'
+                  scrolled ? 'h-10 w-10 sm:h-11 sm:w-11' : 'h-11 w-11 sm:h-14 sm:w-14'
                 }`}
               />
-              <span className="font-display text-[19px] font-bold tracking-[-0.03em] text-[#0F172A]">
+              <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[19px]">
                 {siteInfo.brand}
               </span>
               <span className="kw-trace" aria-hidden="true" />
@@ -629,7 +629,7 @@ export default function Navbar({
               exit={{ x: '105%' }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               aria-label="Mobile navigation"
-              className="fixed right-0 top-0 z-[80] flex h-[100svh] w-[min(92vw,380px)] flex-col border-l border-[#E2E8F0] bg-white px-6 pb-7 pt-5 shadow-[-20px_0_50px_rgba(15,23,42,0.16)] lg:hidden"
+              className="fixed right-0 top-0 z-[80] flex h-[100svh] w-[min(92vw,380px)] flex-col overscroll-contain border-l border-[#E2E8F0] bg-white px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-5 shadow-[-20px_0_50px_rgba(15,23,42,0.16)] sm:px-6 lg:hidden"
             >
               <div className="mb-5 flex items-center justify-between border-b border-[#E2E8F0] pb-4">
                 <span className="flex items-center gap-2.5">
