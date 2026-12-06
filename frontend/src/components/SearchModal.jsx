@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ARTICLES, NAV_ITEMS, PROJECTS, SITE_INFO, TEAM_MEMBERS } from '../data/kitwosd';
+import { EASE_OUT, SPRING_SNAPPY } from '../utils/embers';
 import { copyToClipboard, useDialogBehavior } from '../utils/hooks';
-import { CornerBrackets } from './Primitives';
 
 const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -12,8 +12,6 @@ const CATEGORIES = [
   { id: 'pages', label: 'Navigation' },
   { id: 'direct', label: 'Direct' },
 ];
-
-const ROW_SPRING = { type: 'spring', stiffness: 460, damping: 34, mass: 0.65 };
 
 function HighlightMatch({ text, query }) {
   const q = query.trim();
@@ -97,18 +95,19 @@ function buildSearchIndex(navItems, siteInfo) {
   });
 
   TEAM_MEMBERS.forEach((member) => {
+    const focusLine = member.skills.join(' · ');
     entries.push({
       id: `team:${member.id}`,
       sectionId: 'about',
       category: 'work',
       categoryLabel: 'Team',
       label: member.name,
-      desc: `${member.role} · ${member.focus}`,
+      desc: `${member.role} · ${focusLine}`,
       specLabel: 'Engineering Team',
       specValue: member.role,
-      tags: member.focus.split(' · '),
-      note: member.bio,
-      href: '#about',
+      tags: member.skills,
+      note: `${member.role} at ${siteInfo.brand} · ${focusLine}`,
+      href: '/about',
       actionType: 'section',
       actionLabel: 'Meet Team',
     });
@@ -169,11 +168,11 @@ function buildSearchIndex(navItems, siteInfo) {
       category: 'direct',
       categoryLabel: 'Direct',
       label: 'Office Location · Lalitpur',
-      desc: siteInfo.address || siteInfo.location,
+      desc: siteInfo.address,
       specLabel: 'Directions',
       specValue: 'Google Maps',
       tags: ['Lalitpur', 'Bagmati Province 44700', 'Maps'],
-      note: siteInfo.address || siteInfo.location,
+      note: siteInfo.address,
       href: siteInfo.mapUrl,
       actionType: 'external',
       actionLabel: 'Open Maps',
@@ -290,7 +289,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-start justify-center px-4 pt-16 sm:pt-24"
+      className="fixed inset-0 z-[90] flex items-start justify-center px-3 pt-4 sm:px-4 sm:pt-20"
       role="dialog"
       aria-modal="true"
       aria-label={`Search ${siteInfo.brand}`}
@@ -315,8 +314,6 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
         transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.74 }}
         className="relative z-10 w-full max-w-[820px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_34px_84px_-22px_rgba(15,23,42,0.28)]"
       >
-        <CornerBrackets className="!opacity-60" />
-
         {/* Search Input Row */}
         <div className="flex items-center gap-3 border-b border-[#E2E8F0] px-5 py-3.5">
           <svg
@@ -346,7 +343,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
               setSelectedIndex(0);
             }}
             placeholder="Search services, courses, projects, team, or Lalitpur office..."
-            className="w-full bg-transparent font-sans text-[15px] text-[#0F172A] placeholder:text-[#64748B]/75 focus:outline-none"
+            className="w-full bg-transparent font-sans text-[16px] text-[#0F172A] placeholder:text-[#64748B]/75 focus:outline-none sm:text-[15px]"
           />
 
           {query && (
@@ -392,7 +389,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
                 {isActive && (
                   <motion.span
                     layoutId="kw-search-tab"
-                    transition={ROW_SPRING}
+                    transition={SPRING_SNAPPY}
                     className="absolute inset-0 rounded-lg bg-[#22409A]"
                     aria-hidden="true"
                   />
@@ -409,7 +406,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
 
         {/* Split Results + Contextual Spec Preview */}
         {filteredEntries.length > 0 ? (
-          <div className="grid max-h-[min(60vh,430px)] grid-cols-12">
+          <div className="grid max-h-[min(56svh,430px)] grid-cols-12">
             {/* Left: Scrollable Results */}
             <div
               className="col-span-12 space-y-1 overflow-y-auto p-3 md:col-span-7"
@@ -435,7 +432,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
                     {isSelected && (
                       <motion.span
                         layoutId="kw-search-row"
-                        transition={ROW_SPRING}
+                        transition={SPRING_SNAPPY}
                         className="pointer-events-none absolute inset-0 rounded-xl bg-[#F8FAFC]"
                         aria-hidden="true"
                       />
@@ -443,7 +440,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
                     {isSelected && (
                       <motion.span
                         layoutId="kw-search-accent"
-                        transition={ROW_SPRING}
+                        transition={SPRING_SNAPPY}
                         className="pointer-events-none absolute bottom-2.5 left-1 top-2.5 w-[2px] rounded-full bg-[#22409A]"
                         aria-hidden="true"
                       />
@@ -485,7 +482,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.16, ease: EASE_OUT }}
                     className="flex h-full flex-col justify-between"
                   >
                     <div>
@@ -540,11 +537,14 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
 
         {/* Footer Keyboard Legend */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] bg-white px-5 py-2.5 text-[11.5px] text-[#64748B]">
-          <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-4 sm:flex">
             <span>↑↓ Navigate</span>
             <span>Enter Open</span>
             <span>Esc Close</span>
           </div>
+          <span className="text-[11.5px] font-medium tabular-nums text-[#64748B] sm:hidden">
+            {filteredEntries.length} {filteredEntries.length === 1 ? 'result' : 'results'}
+          </span>
           <span className="font-medium text-[#0F172A]">{siteInfo.brand}</span>
         </div>
       </motion.div>

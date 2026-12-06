@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
+    chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -17,6 +18,10 @@ export default defineConfig({
             {
               name: 'motion-vendor',
               test: /[\\/]node_modules[\\/](motion|framer-motion)[\\/]/,
+            },
+            {
+              name: 'three-vendor',
+              test: /[\\/]node_modules[\\/]three[\\/]/,
             },
           ],
         },

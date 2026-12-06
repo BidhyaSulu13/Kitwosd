@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
-import logo from '../assets/logo.png';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
-import { usePointerSpotlight, useScrolled } from '../utils/hooks';
-import { CornerBrackets } from './Primitives';
+import { EASE_OUT, SPRING_SNAPPY } from '../utils/embers';
+import { usePointerSpotlight } from '../utils/hooks';
 
-const BEAM_SPRING = { type: 'spring', stiffness: 460, damping: 34, mass: 0.65 };
 const PANEL_SPRING = { type: 'spring', stiffness: 360, damping: 32, mass: 0.78 };
 const MAGNETIC_SPRING = { stiffness: 350, damping: 24, mass: 0.4 };
 
@@ -48,7 +46,7 @@ function MagneticNavTrigger({
       onFocus={onFocus}
       onClick={onClick}
       onKeyDown={onKeyDown}
-      aria-current={isActive ? 'location' : undefined}
+      aria-current={isActive ? 'page' : undefined}
       aria-expanded={item.panel ? isOpen : undefined}
       aria-haspopup={item.panel ? 'true' : undefined}
       className={`kw-nav-link relative z-10 inline-flex h-9 items-center justify-center rounded-lg px-3.5 font-display text-[14.5px] font-bold tracking-[-0.01em] whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] ${
@@ -73,7 +71,7 @@ function SearchTrigger({ onClick, className = '' }) {
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.94 }}
       onClick={onClick}
-      title="Search (⌘K)"
+      title="Search (Ctrl+K)"
       aria-label="Search"
       className={`group grid h-9 w-9 place-items-center rounded-[9px] border border-[#E2E8F0] bg-white/85 text-[#0F172A] transition-colors duration-200 hover:border-[#22409A] hover:text-[#22409A] lg:border-transparent lg:bg-transparent lg:hover:border-transparent lg:hover:bg-[#22409A]/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] ${className}`}
     >
@@ -107,13 +105,11 @@ function BurgerIcon() {
 export default function Navbar({
   navItems = NAV_ITEMS,
   siteInfo = SITE_INFO,
-  activeSection: controlledActive,
+  activeSection = 'home',
   onSelectSection,
   onOpenSearch,
-  scrolled: controlledScrolled,
-  embedded = false,
+  scrolled = false,
 }) {
-  const [internalActive, setInternalActive] = useState('home');
   const [hoveredId, setHoveredId] = useState(null);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [panelDirection, setPanelDirection] = useState(1);
@@ -133,10 +129,8 @@ export default function Navbar({
   const openMenuIdRef = useRef(null);
   const prevPanelIndexRef = useRef(-1);
 
-  const internalScrolled = useScrolled({ enabled: controlledScrolled === undefined });
-  const scrolled = controlledScrolled ?? internalScrolled;
-  const activeId = controlledActive ?? internalActive;
-  const targetId = hoveredId || activeId || 'home';
+  const activeId = activeSection || 'home';
+  const targetId = hoveredId || activeId;
   const openPanelItem = navItems.find((item) => item.id === openMenuId && item.panel);
 
   useEffect(() => {
@@ -150,7 +144,6 @@ export default function Navbar({
 
   const selectSection = (id, e) => {
     if (onSelectSection) e?.preventDefault();
-    setInternalActive(id);
     onSelectSection?.(id);
   };
 
@@ -278,13 +271,6 @@ export default function Navbar({
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [shellRef]);
 
-  const ShellWrap = embedded ? 'div' : 'header';
-  const wrapClassName = embedded
-    ? 'relative z-50 px-4 py-2 sm:px-6 lg:px-10'
-    : `kw-header kw-header-enter fixed inset-x-0 top-0 z-50 px-4 py-3 sm:px-6 lg:px-10 ${
-        scrolled ? 'is-scrolled' : ''
-      }`;
-
   return (
     <>
       {/* Subtle page scrim behind floating dropdown for depth */}
@@ -296,29 +282,25 @@ export default function Navbar({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setOpenMenuId(null)}
-            className="fixed inset-0 z-40 hidden bg-[#0B1224]/10 backdrop-blur-[1.5px] lg:block"
+            className="fixed inset-0 z-40 hidden bg-[#0F172A]/10 backdrop-blur-[1.5px] lg:block"
             aria-hidden="true"
           />
         )}
       </AnimatePresence>
 
-      <ShellWrap className={wrapClassName}>
+      <div className="relative z-50 px-4 py-2 sm:px-6 lg:px-10">
         <div
           ref={shellRef}
           onPointerMove={handleShellPointerMove}
           onPointerLeave={handleShellPointerLeave}
           className="kw-shell relative mx-auto grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]"
         >
-          {/* Clipped chrome layer: spotlight sheen, corner brackets & progress bar */}
+          {/* Clipped chrome layer: spotlight sheen & progress bar */}
           <div
             className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
             aria-hidden="true"
           >
             <div className="kw-spotlight absolute inset-0" />
-            <span className="kw-corner kw-corner-tl" />
-            <span className="kw-corner kw-corner-tr" />
-            <span className="kw-corner kw-corner-bl" />
-            <span className="kw-corner kw-corner-br" />
 
             <div className="kw-nav-progress absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden bg-[#E2E8F0]/60">
               <div
@@ -332,20 +314,23 @@ export default function Navbar({
           {/* Left: Official Logo + Trace Underline */}
           <div className="relative z-10 justify-self-start">
             <motion.a
-              href="#home"
+              href="/"
               whileTap={{ scale: 0.97 }}
               onClick={(e) => selectSection('home', e)}
               aria-label={siteInfo.brand}
               className="kw-trace-host relative inline-flex items-center gap-3 rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-4"
             >
               <img
-                src={logo}
+                src={siteInfo.logo}
                 alt={`${siteInfo.brand} logo`}
+                width="56"
+                height="56"
+                decoding="async"
                 className={`shrink-0 rounded-full object-contain shadow-[0_2px_10px_rgba(15,23,42,0.1)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  scrolled ? 'h-11 w-11' : 'h-14 w-14'
+                  scrolled ? 'h-10 w-10 sm:h-11 sm:w-11' : 'h-11 w-11 sm:h-14 sm:w-14'
                 }`}
               />
-              <span className="font-display text-[19px] font-bold tracking-[-0.03em] text-[#0F172A]">
+              <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[19px]">
                 {siteInfo.brand}
               </span>
               <span className="kw-trace" aria-hidden="true" />
@@ -385,7 +370,7 @@ export default function Navbar({
                   {isHighlighted && (
                     <motion.span
                       layoutId="kw-nav-beam"
-                      transition={BEAM_SPRING}
+                      transition={SPRING_SNAPPY}
                       className="kw-nav-beam z-0"
                       aria-hidden="true"
                     />
@@ -459,15 +444,13 @@ export default function Navbar({
                 className="absolute left-0 right-0 top-full z-50 hidden pt-3 lg:block"
               >
                 <div className="relative mx-auto max-w-[840px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
-                  <CornerBrackets className="!opacity-55" />
-
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={openPanelItem.id}
                       initial={{ opacity: 0, x: panelDirection * 18 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: panelDirection * -18 }}
-                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.2, ease: EASE_OUT }}
                       className="grid grid-cols-12"
                     >
                       {/* Left 7 Columns: Interactive Item List */}
@@ -501,14 +484,14 @@ export default function Navbar({
                                 transition={{
                                   delay: subIdx * 0.026,
                                   duration: 0.22,
-                                  ease: [0.16, 1, 0.3, 1],
+                                  ease: EASE_OUT,
                                 }}
                                 className="relative block rounded-xl px-3.5 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
                               >
                                 {isSubActive && (
                                   <motion.span
                                     layoutId={`kw-panel-row-${openPanelItem.id}`}
-                                    transition={BEAM_SPRING}
+                                    transition={SPRING_SNAPPY}
                                     className="pointer-events-none absolute inset-0 rounded-xl bg-[#F8FAFC]"
                                     aria-hidden="true"
                                   />
@@ -516,7 +499,7 @@ export default function Navbar({
                                 {isSubActive && (
                                   <motion.span
                                     layoutId={`kw-panel-accent-${openPanelItem.id}`}
-                                    transition={BEAM_SPRING}
+                                    transition={SPRING_SNAPPY}
                                     className="pointer-events-none absolute bottom-2.5 left-1 top-2.5 w-[2px] rounded-full bg-[#22409A]"
                                     aria-hidden="true"
                                   />
@@ -556,7 +539,7 @@ export default function Navbar({
                                 initial={{ opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -4 }}
-                                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                                transition={{ duration: 0.18, ease: EASE_OUT }}
                               >
                                 <span className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#64748B]">
                                   {previewItem.specLabel}
@@ -574,7 +557,7 @@ export default function Navbar({
                                       transition={{
                                         delay: tagIdx * 0.025,
                                         duration: 0.18,
-                                        ease: [0.16, 1, 0.3, 1],
+                                        ease: EASE_OUT,
                                       }}
                                       className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#0F172A]"
                                     >
@@ -592,7 +575,7 @@ export default function Navbar({
                         </div>
 
                         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#E2E8F0] pt-3.5 text-[11.5px] text-[#64748B]">
-                          <span>{siteInfo.location}</span>
+                          <span>{siteInfo.address}</span>
                           <a
                             href={`mailto:${siteInfo.email}`}
                             className="font-semibold text-[#22409A] hover:underline"
@@ -608,7 +591,7 @@ export default function Navbar({
             )}
           </AnimatePresence>
         </div>
-      </ShellWrap>
+      </div>
 
       {/* Mobile Backdrop & Right Slide-In Drawer */}
       <AnimatePresence>
@@ -620,22 +603,25 @@ export default function Navbar({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-[70] bg-[#0B1224]/40 backdrop-blur-[6px] lg:hidden"
+              className="fixed inset-0 z-[70] bg-[#0F172A]/40 backdrop-blur-[6px] lg:hidden"
               aria-hidden="true"
             />
             <motion.aside
               initial={{ x: '105%' }}
               animate={{ x: 0 }}
               exit={{ x: '105%' }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, ease: EASE_OUT }}
               aria-label="Mobile navigation"
-              className="fixed right-0 top-0 z-[80] flex h-[100svh] w-[min(92vw,380px)] flex-col border-l border-[#E2E8F0] bg-white px-6 pb-7 pt-5 shadow-[-20px_0_50px_rgba(15,23,42,0.16)] lg:hidden"
+              className="fixed right-0 top-0 z-[80] flex h-[100svh] w-[min(92vw,380px)] flex-col overscroll-contain border-l border-[#E2E8F0] bg-white px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-5 shadow-[-20px_0_50px_rgba(15,23,42,0.16)] sm:px-6 lg:hidden"
             >
               <div className="mb-5 flex items-center justify-between border-b border-[#E2E8F0] pb-4">
                 <span className="flex items-center gap-2.5">
                   <img
-                    src={logo}
+                    src={siteInfo.logo}
                     alt={`${siteInfo.brand} logo`}
+                    width="40"
+                    height="40"
+                    decoding="async"
                     className="h-10 w-10 rounded-full object-contain"
                   />
                   <span className="font-display text-base font-bold text-[#0F172A]">
@@ -665,7 +651,7 @@ export default function Navbar({
                       transition={{
                         delay: 0.04 + idx * 0.035,
                         duration: 0.35,
-                        ease: [0.16, 1, 0.3, 1],
+                        ease: EASE_OUT,
                       }}
                       className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]"
                     >
@@ -700,7 +686,7 @@ export default function Navbar({
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                            transition={{ duration: 0.24, ease: EASE_OUT }}
                             className="overflow-hidden"
                           >
                             <div className="grid gap-1.5 px-4 pb-3.5">
@@ -732,7 +718,7 @@ export default function Navbar({
               </div>
 
               <div className="mt-auto border-t border-[#E2E8F0] pt-5 text-xs leading-relaxed text-[#64748B]">
-                <p>{siteInfo.location}</p>
+                <p>{siteInfo.address}</p>
                 <a
                   href={siteInfo.phoneHref}
                   className="mt-1.5 block font-display text-base font-bold tabular-nums text-[#0F172A]"

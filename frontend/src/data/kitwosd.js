@@ -1,15 +1,24 @@
 export const SITE_INFO = {
   brand: 'Kitwosd',
-  address: 'Near Nabil Bank, ललितपुर, Bagmati Province 44700',
+  logo: '/logo.png',
+  address: 'Kitwosd IT Support Center, near NMB Bank, Lalitpur 44700',
   addressHover: 'Open Kitwosd Location in Google Maps',
   mapUrl: 'https://maps.google.com/?q=Kitwosd+IT+Support+Center+Lalitpur',
   email: 'info@kitwosd.com',
   phoneDisplay: '+977 9801095004',
   phoneHref: 'tel:+9779801095004',
-  location: 'Near Nabil Bank, ललितपुर, Bagmati Province 44700',
 };
 
-/** Verified studio & cohort photography shared across Hero, Projects, and Articles. */
+export const ABOUT_SUMMARIES = {
+  company:
+    'Kitwosd IT Support Center partners closely with businesses across Nepal to deliver custom websites, mobile apps, and digital marketing that solve real problems.',
+  edukit:
+    'Edu-kit: The Educational Hub offers hands-on IT courses alongside resume building, interview preparation, and job placement support to help students launch real careers in tech.',
+};
+
+export const SECTION_ROUTES = ['services', 'courses', 'blog', 'contact', 'about'];
+
+/** Studio & cohort photography used by Hero.jsx. */
 export const MEDIA = {
   studioWide:
     'https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600',
@@ -21,239 +30,264 @@ export const MEDIA = {
     'https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200',
 };
 
+export const SERVICES = [
+  {
+    id: 'web-development',
+    label: 'Web Development',
+    desc: 'Dynamic, responsive, user-friendly websites built from scratch or modernized for your brand.',
+    specLabel: 'What we build',
+    specValue: 'Custom & Responsive Web',
+    tags: ['Custom Websites', 'Responsive UI', 'MERN & Django', 'E-Commerce'],
+    note: 'We work closely with you to reflect your brand identity and deliver a fast experience across desktop, tablet, and mobile.',
+    image:
+      'https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg',
+    href: '/services',
+  },
+  {
+    id: 'digital-marketing',
+    label: 'Digital Marketing',
+    desc: 'Search engine optimization (SEO) and targeted PPC campaigns to reach customers and generate leads.',
+    specLabel: 'Channels',
+    specValue: 'SEO & Paid Search',
+    tags: ['SEO', 'Google Ads', 'Social Media', 'Lead Generation'],
+    note: 'From ranking higher organically to managing targeted search ads, we help businesses of every size grow their online reach.',
+    image:
+      'https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg',
+    href: '/services',
+  },
+  {
+    id: 'app-development',
+    label: 'App Development',
+    desc: 'User-friendly Android and iOS mobile apps built for startups and established businesses alike.',
+    specLabel: 'Platforms',
+    specValue: 'Android & iOS Apps',
+    tags: ['Flutter', 'Android', 'iOS', 'REST APIs'],
+    note: 'Whether launching your first mobile app or upgrading an existing one, we combine thoughtful design with reliable engineering.',
+    image:
+      'https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg',
+    href: '/services',
+  },
+];
+
+export const COURSES = [
+  {
+    id: 'mern-stack',
+    label: 'MERN Stack Development',
+    desc: 'Build full-stack web apps using JavaScript across MongoDB, Express.js, React.js, and Node.js.',
+    specLabel: 'What you will learn',
+    specValue: 'Full-Stack JavaScript',
+    tags: ['MongoDB', 'Express.js', 'React.js', 'Node.js'],
+    note: 'Master database design, backend APIs, and modern frontends using one language so you can build and deploy real-world apps.',
+    image:
+      'https://kitwosd.com/storage/Gallery/course/6ogAa7RXocj81CZZsgipPym26XbYT3Oki6acUoMg.jpg',
+    href: '/courses',
+  },
+  {
+    id: 'python-django',
+    label: 'Web Development With Python & Django',
+    desc: 'Create scalable web applications with Django models, views, templates, authentication, and deployment.',
+    specLabel: 'What you will learn',
+    specValue: 'Backend & Full-Stack',
+    tags: ['Python', 'Django', 'Authentication', 'Deployment'],
+    note: 'Go from setting up Python to managing databases, integrating frontend templates, and shipping production Django apps.',
+    image:
+      'https://kitwosd.com/storage/Gallery/course/JBxuMe4HTO2CmDFnnVvcPifbKOwVcXAnuGZI4L5B.png',
+    href: '/courses',
+  },
+  {
+    id: 'web-frontend',
+    label: 'Web Development Frontend',
+    desc: 'Learn HTML, CSS, JavaScript, Bootstrap, and React to build responsive sites and web apps.',
+    specLabel: 'What you will learn',
+    specValue: 'Frontend Engineering',
+    tags: ['HTML', 'CSS', 'JavaScript', 'Bootstrap', 'React'],
+    note: 'Start from core web fundamentals and finish with fully functional, responsive single-page applications ready to publish online.',
+    image:
+      'https://kitwosd.com/storage/Gallery/course/vQvibFNRpjMLhbUt66lTQsOA5tfgZuYAzjXukXCW.png',
+    href: '/courses',
+  },
+  {
+    id: 'flutter-training',
+    label: 'Flutter Framework Training',
+    desc: 'Build cross-platform Android and iOS interfaces from a single Dart codebase with Google Flutter.',
+    specLabel: 'What you will learn',
+    specValue: 'Mobile Development',
+    tags: ['Dart', 'Flutter SDK', 'Android', 'iOS'],
+    note: 'Learn how to create smooth, reusable mobile interfaces and integrate Flutter cleanly into real mobile workflows.',
+    image:
+      'https://kitwosd.com/storage/Gallery/course/gZjplXf4hH28mWNZ8YrsJxZFRg4KUKT3DVtzE4Yn.png',
+    href: '/courses',
+  },
+  {
+    id: 'graphics-design',
+    label: 'Graphics Design',
+    desc: 'Master Adobe Photoshop, Illustrator, InDesign, and Figma for branding, print layouts, and UI.',
+    specLabel: 'What you will learn',
+    specValue: 'Visual & Brand Design',
+    tags: ['Photoshop', 'Illustrator', 'InDesign', 'Figma'],
+    note: 'Build a strong foundation in color, typography, brand identity, and print/digital design from concept to finished portfolio pieces.',
+    image:
+      'https://kitwosd.com/storage/Gallery/course/dkthJwqIAMaqzCu2TFz4PyFWGZeR2tyffbmdG1bT.png',
+    href: '/courses',
+  },
+  {
+    id: 'digital-marketing-course',
+    label: 'Digital Marketing',
+    desc: 'Hands-on training covering SEO, SEM, content marketing, social media, and e-commerce campaigns.',
+    specLabel: 'What you will learn',
+    specValue: 'Online Marketing',
+    tags: ['SEO', 'SEM', 'Social Media', 'Content & Analytics'],
+    note: 'Practice data-driven marketing strategies built for real campaigns and measurable business growth.',
+    image:
+      'https://kitwosd.com/storage/Gallery/course/o7zBsolPhH5iBefGhRn5emj3hTwPmSgKyK68wEMK.png',
+    href: '/courses',
+  },
+];
+
 export const NAV_ITEMS = [
-  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'home', label: 'Home', href: '/' },
   {
     id: 'services',
     label: 'Services',
-    href: '#services',
+    href: '/services',
     panel: {
-      heading: 'Engineering & Digital Services',
-      summary: 'Custom software, scalable web builds, and digital strategy delivered from Lalitpur.',
-      items: [
-        {
-          id: 'web-dev',
-          label: 'Web Development',
-          desc: 'Custom websites, responsive UI, e-commerce & CMS platforms.',
-          specLabel: 'Stack & Deliverables',
-          specValue: 'Custom Web Platforms',
-          tags: ['React', 'Laravel', 'E-Commerce', 'CMS'],
-          note: 'Performance-tuned builds tailored to business workflows.',
-          href: '#services',
-        },
-        {
-          id: 'app-dev',
-          label: 'App Development',
-          desc: 'Android & iOS mobile products built for daily reliability.',
-          specLabel: 'Platforms',
-          specValue: 'Mobile Engineering',
-          tags: ['Android', 'iOS', 'Flutter', 'REST APIs'],
-          note: 'End-to-end architecture from design through store release.',
-          href: '#services',
-        },
-        {
-          id: 'digital-marketing',
-          label: 'Digital Marketing',
-          desc: 'Technical SEO, search campaigns & measurable growth.',
-          specLabel: 'Channels',
-          specValue: 'Search & Acquisition',
-          tags: ['Technical SEO', 'SEM', 'Content', 'Analytics'],
-          note: 'Clear reporting focused on qualified local & global reach.',
-          href: '#services',
-        },
-        {
-          id: 'cloud-support',
-          label: 'Cloud & IT Support',
-          desc: 'System automation, cloud setup & ongoing maintenance.',
-          specLabel: 'Operations',
-          specValue: 'Managed Infrastructure',
-          tags: ['Cloud Setup', 'Automation', 'Monitoring', 'Support'],
-          note: 'Proactive infrastructure monitoring and technical assistance.',
-          href: '#services',
-        },
-      ],
+      heading: 'Services we provide',
+      summary: 'Custom websites, digital marketing, and mobile apps tailored to your business goals.',
+      items: SERVICES,
     },
   },
   {
     id: 'courses',
     label: 'Courses',
-    href: '#courses',
+    href: '/courses',
     panel: {
-      heading: 'Professional IT Training',
-      summary: 'Hands-on developer and design tracks guided by practicing engineers.',
-      items: [
-        {
-          id: 'mern',
-          label: 'MERN Stack',
-          desc: 'Full-stack JavaScript apps from database design to deployment.',
-          specLabel: 'Core Curriculum',
-          specValue: 'Full-Stack JavaScript',
-          tags: ['MongoDB', 'Express', 'React', 'Node.js'],
-          note: 'Project-based mentorship building real full-stack applications.',
-          href: '#courses',
-        },
-        {
-          id: 'frontend',
-          label: 'Frontend Web Development',
-          desc: 'Semantic markup, modern styling & interactive React UIs.',
-          specLabel: 'Core Curriculum',
-          specValue: 'UI Engineering',
-          tags: ['HTML5', 'Tailwind CSS', 'JavaScript', 'React'],
-          note: 'Responsive layout craft and component-driven architecture.',
-          href: '#courses',
-        },
-        {
-          id: 'flutter',
-          label: 'Flutter Framework',
-          desc: 'Cross-platform mobile apps compiled from a single codebase.',
-          specLabel: 'Core Curriculum',
-          specValue: 'Cross-Platform Mobile',
-          tags: ['Dart', 'Flutter UI', 'State Mgmt', 'APIs'],
-          note: 'Build smooth Android and iOS interfaces with live device testing.',
-          href: '#courses',
-        },
-        {
-          id: 'design',
-          label: 'Graphic Design',
-          desc: 'Visual systems, brand identity & digital communication.',
-          specLabel: 'Core Curriculum',
-          specValue: 'Visual & Brand Craft',
-          tags: ['Typography', 'Layout', 'Brand Systems', 'Print & Web'],
-          note: 'Practical studio briefs for print, web, and social campaigns.',
-          href: '#courses',
-        },
-        {
-          id: 'marketing-track',
-          label: 'Digital Marketing',
-          desc: 'Search optimization, paid acquisition & campaign analytics.',
-          specLabel: 'Core Curriculum',
-          specValue: 'Growth & Analytics',
-          tags: ['SEO', 'Paid Media', 'Copy', 'Conversion'],
-          note: 'Real campaign workflows measured by conversion metrics.',
-          href: '#courses',
-        },
-      ],
+      heading: 'Edu-kit IT Training',
+      summary: 'Practical developer and design courses in Lalitpur with career and interview support.',
+      items: COURSES,
     },
   },
-  { id: 'blog', label: 'Blog', href: '#blog' },
-  { id: 'contact', label: 'Contact', href: '#contact' },
-  { id: 'about', label: 'About us', href: '#about' },
-];
-
-export const CLIENTS = [
-  { id: 'engineering', name: 'XEngineering', sector: 'Industrial Engineering' },
-  { id: 'ready2task', name: 'Ready2Task', sector: 'Workforce Platforms' },
-  { id: 'nepal-recycle', name: 'Nepal Recycle', sector: 'Sustainability Tech' },
-  { id: 'sb', name: 'SB Holdings', sector: 'Enterprise Commerce' },
-  { id: 'toronto', name: 'Toronto Study Hub', sector: 'Global Education' },
+  { id: 'blog', label: 'Blog', href: '/blog' },
+  { id: 'contact', label: 'Contact', href: '/contact' },
+  { id: 'about', label: 'About us', href: '/about' },
 ];
 
 export const PROJECTS = [
   {
     id: 'nepal-recycle',
-    category: 'Mobile & Web Platform',
+    category: 'Web & Mobile Application',
     title: 'Nepal Recycle Mobile App & Web',
     summary:
-      'End-to-end pickup scheduling mobile application paired with a logistics dispatch web dashboard built for urban recycling routes.',
-    stack: ['Flutter', 'Laravel', 'REST APIs', 'Admin Web'],
-    outcome: 'Live collection routing across Kathmandu Valley',
-    image: MEDIA.tableCollab,
+      'A waste management and recycling platform featuring real-time GPS bin tracking, fill-level monitoring, and smart collection route optimization to help teams reduce fuel usage and streamline daily pickups.',
+    stack: ['Mobile App', 'Web Dashboard', 'GPS Bin Tracking', 'Route Optimization'],
+    outcome: 'Live at nepalrecyclebank.com',
+    liveUrl: 'https://nepalrecyclebank.com/',
+    image:
+      'https://kitwosd.com/storage/Gallery/projectimage/yHgLY7ksvRycDt1Xeg2vPtqkCn1nyxGUJDwKJxlP.jpg',
   },
   {
     id: 'arya-travels',
-    category: 'Hospitality & Booking',
-    title: 'Arya Travels Digital Portal',
+    category: 'Web Development',
+    title: 'Arya Travels',
     summary:
-      'Custom tour discovery website and inquiry booking workflow engineered for fast international loading and search visibility.',
-    stack: ['React', 'Laravel', 'Technical SEO', 'CMS'],
-    outcome: 'Unified destination showcase & instant lead capture',
-    image: MEDIA.dualLaptops,
-  },
-  {
-    id: 'ready2task-ops',
-    category: 'SaaS Workflow',
-    title: 'Ready2Task Service Operations',
-    summary:
-      'Role-based client portal streamlining service requests, status updates, and automated notifications for distributed teams.',
-    stack: ['React', 'Node.js', 'MongoDB', 'Cloud Ops'],
-    outcome: 'Centralized client ticketing & SLA visibility',
-    image: MEDIA.studioWide,
-  },
-  {
-    id: 'kitwosd-lms',
-    category: 'EdTech Portal',
-    title: 'Kitwosd Cohort Workspace',
-    summary:
-      'Internal training tracker supporting project reviews, syllabus modules, and hands-on lab submissions across student cohorts.',
-    stack: ['React', 'Express', 'MongoDB', 'Tailwind CSS'],
-    outcome: 'Structured milestone tracking for academy learners',
-    image: MEDIA.cohortLab,
+      'A custom travel and tour website built for fast international browsing, clear destination packages, and direct booking inquiries.',
+    stack: ['Web Development', 'Responsive UI', 'Travel Portal', 'SEO'],
+    outcome: 'Custom travel showcase & inquiry flow',
+    liveUrl: null,
+    image:
+      'https://kitwosd.com/storage/Gallery/projectimage/BhY4THQQjsoPpx4FBOmRWQ72MJ5jfouWt81PV2ka.jpg',
   },
 ];
 
 export const TEAM_MEMBERS = [
   {
-    id: 'sachin',
-    initials: 'SM',
-    name: 'Sachin Maharjan',
-    role: 'Backend Developer',
-    focus: 'Laravel · Node.js · API Architecture',
-    bio: 'Designs reliable server architectures, database schemas, and high-throughput business integrations.',
+    id: 'aashish',
+    name: 'Aashish Kumar Jha',
+    role: 'Executive Director',
+    skills: ['Leadership', 'Strategy', 'IT Consulting'],
+    image:
+      'https://kitwosd.com/storage/Gallery/members/B1VvHuj0oa9gFRfMr7KH2bbEoxTGAqxEk6mdASrW.jpg',
   },
   {
-    id: 'biplov',
-    initials: 'BS',
-    name: 'Biplov Sitaula',
-    role: 'Full-Stack Web Developer',
-    focus: 'React · Next.js · UI Systems',
-    bio: 'Leads responsive frontend engineering, motion choreography, and end-to-end production web builds.',
+    id: 'nita',
+    name: 'Nita Jha',
+    role: 'Managing Director',
+    skills: ['Operations', 'Edu-kit Hub', 'Client Success'],
+    image:
+      'https://kitwosd.com/storage/Gallery/members/iZQnMUJ4xBxlRx3czEw1ByCvPRGvaPwLkojdzfOX.jpg',
+  },
+  {
+    id: 'bibek',
+    name: 'Bibek Dhimal',
+    role: 'Project Manager',
+    skills: ['Delivery', 'Planning', 'Team Coordination'],
+    image:
+      'https://kitwosd.com/storage/Gallery/members/iJhHJaWyWE99bHpOYiYKLMfi9EGl0leza2cbWhf5.webp',
+  },
+  {
+    id: 'sachin',
+    name: 'Sachin Maharjan',
+    role: 'Django Developer',
+    skills: ['Python', 'Django', 'Backend APIs'],
+    image:
+      'https://kitwosd.com/storage/Gallery/members/l9zWmg7z01AXIExmPAm8tean5zs8Dmx5gH6K5yZK.webp',
+  },
+  {
+    id: 'biplav',
+    name: 'Biplav Sitaula',
+    role: 'MERN Developer',
+    skills: ['MongoDB', 'Express', 'React', 'Node.js'],
+    image:
+      'https://kitwosd.com/storage/Gallery/members/NgMMgAf74fmLbGMQcRTAmME4mgHdaLEj27MGc1zE.webp',
   },
   {
     id: 'dev',
-    initials: 'DS',
     name: 'Dev Subedi',
     role: 'Flutter Developer',
-    focus: 'Flutter · Dart · Android & iOS',
-    bio: 'Builds smooth cross-platform mobile experiences from state architecture through store deployment.',
+    skills: ['Flutter', 'Dart', 'Android & iOS'],
+    image:
+      'https://kitwosd.com/storage/Gallery/members/tGsgpSESVW8Txqdo3P1cavyntCtCwNvAXNjM6C5c.webp',
   },
 ];
 
 export const MILESTONES = [
-  { id: 'exp', target: 6, suffix: '+', label: 'Years of Experience' },
-  { id: 'projects', target: 156, suffix: '', label: 'Projects Completed' },
-  { id: 'clients', target: 106, suffix: '', label: 'Happy Clients' },
-  { id: 'students', target: 33, suffix: '', label: 'Active Cohorts & Teams' },
+  { id: 'exp', target: 6, suffix: '+', label: 'Years of experience' },
+  { id: 'solved', target: 156, suffix: '', label: 'IT problems solved' },
+  { id: 'clients', target: 106, suffix: '', label: 'Satisfied clients' },
+  { id: 'team', target: 33, suffix: '', label: 'Pro team members' },
 ];
 
 export const ARTICLES = [
   {
-    id: 'why-it-partner',
-    category: 'Business Strategy',
-    date: 'Tech Insights',
+    id: 'why-every-business-needs-it',
+    category: 'Business & IT',
+    date: '12 August 2026',
     title: 'Why Every Business Needs an IT Company in Nepal',
     excerpt:
-      'Modernizing operations with custom web platforms, dependable IT support, and measurable digital reach gives local businesses an unfair compounding edge.',
+      'From startups and local retailers to growing enterprises, businesses across Nepal rely on websites, mobile apps, business software, and automation to work smarter and reach more customers.',
+    body: [
+      'Technology has become an essential part of modern business. From small startups and local retailers to large enterprises, businesses in Nepal are increasingly using websites, mobile applications, business software, cloud services, digital marketing, and automation to improve their operations and reach more customers.',
+      'As competition continues to grow, simply having a good product or service is no longer enough. Businesses need the right technology to operate efficiently, provide better customer experiences, protect their data, and scale cleanly.',
+      'Partnering with a dependable IT company in Nepal gives teams both the technical foundation and ongoing guidance to grow with confidence.',
+    ],
     readTime: '4 min read',
-    image: MEDIA.studioWide,
+    url: 'https://kitwosd.com/blogdetails/19',
+    image:
+      'https://kitwosd.com/storage/Gallery/blog/sBJsiiNDpbmrJoUs3Ba229FtvCqT6yLZoDcPtEun.png',
   },
   {
-    id: 'web-mobile-scale',
-    category: 'Engineering',
-    date: 'Architecture',
-    title: 'Shipping Fast Web & Mobile Products From Lalitpur',
+    id: 'it-company-in-nepal',
+    category: 'Technology Partner',
+    date: '07 July 2026',
+    title: 'IT Company in Nepal – Your Trusted Technology Partner',
     excerpt:
-      'How choosing clean API boundaries and cross-platform Flutter + React stacks cuts launch timelines without sacrificing maintainability.',
-    readTime: '5 min read',
-    image: MEDIA.dualLaptops,
-  },
-  {
-    id: 'career-cohorts',
-    category: 'IT Academy',
-    date: 'Careers',
-    title: 'From Classroom Basics to Production Code Reviews',
-    excerpt:
-      'Why building real client-grade applications alongside practicing developers bridges the gap between tutorials and your first engineering role.',
+      'As Nepal embraces digital transformation, choosing a reliable technical partner helps organizations turn ideas into websites, apps, and sustainable digital products.',
+    body: [
+      "As Nepal continues its digital transformation, businesses of every size are embracing technology to improve efficiency, reach more customers, and increase profitability. Whether you're a startup, educational institution, healthcare provider, retail business, or enterprise, partnering with the right IT company in Nepal shapes your digital journey.",
+      'Kitwosd IT Support Center is dedicated to delivering innovative, reliable, and affordable technology solutions — helping organizations turn ideas into practical digital products across software development, web development, mobile apps, digital marketing, and IT consulting.',
+    ],
     readTime: '3 min read',
-    image: MEDIA.cohortLab,
+    url: 'https://kitwosd.com/blogdetails/18',
+    image:
+      'https://kitwosd.com/storage/Gallery/blog/SLe1qpzAgpYDvsnHBLIvapUqjYYYWWtJdB7T39sA.png',
   },
 ];

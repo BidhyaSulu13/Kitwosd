@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", "Kumbh Sans", system-ui, sans-serif;
-  --font-sans: "Kumbh Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
 
   --color-brand: #22409A;
   --color-brand-bright: #2563EB;
@@ -18,7 +18,13 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: cubic-bezier(0.22, 1, 0.36, 1);
   --brand-glow: rgba(34, 64, 154, 0.30);
-  --header-h: 98px;
+  --header-h: 86px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-h: 98px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -34,6 +40,10 @@
     background-color: var(--color-surface);
     scroll-behavior: smooth;
     scroll-padding-top: 7.5rem;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -118,21 +128,6 @@
     opacity: var(--hspot);
     transition: opacity 0.3s ease;
   }
-
-  .kw-corner {
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    border-color: var(--color-brand);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s ease, transform 0.4s var(--ease);
-  }
-
-  .kw-corner-tl { top: 6px; left: 6px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 3px; }
-  .kw-corner-tr { top: 6px; right: 6px; border-top: 1.5px solid; border-right: 1.5px solid; border-top-right-radius: 3px; }
-  .kw-corner-bl { bottom: 6px; left: 6px; border-bottom: 1.5px solid; border-left: 1.5px solid; border-bottom-left-radius: 3px; }
-  .kw-corner-br { bottom: 6px; right: 6px; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 3px; }
 
   .kw-trace {
     position: absolute;
@@ -277,21 +272,19 @@
     font-family: var(--font-sans);
   }
 
-  .kw-stage-archivo {
-    font-family: "Archivo", var(--font-display);
-  }
-
-  .kw-plate-h1,
-  .kw-plate-s2,
-  .kw-fg,
-  .kw-hero-ui,
-  .kw-s2-ui {
+  .kw-stage.pre .kw-plate-h1,
+  .kw-stage.pre .kw-fg,
+  .kw-stage.pre .kw-hero-ui,
+  .kw-stage.is-transitioning .kw-plate-h1,
+  .kw-stage.is-transitioning .kw-plate-s2,
+  .kw-stage.is-transitioning .kw-fg,
+  .kw-stage.is-transitioning .kw-hero-ui,
+  .kw-stage.is-transitioning .kw-s2-ui {
     will-change: transform, opacity;
   }
 
   .kw-stage.pre .kw-hero-ui,
-  .kw-stage.pre .kw-fg,
-  .kw-stage.pre .kw-glyphs {
+  .kw-stage.pre .kw-fg {
     opacity: 0;
   }
 
@@ -301,6 +294,7 @@
 
   .kw-stage .kw-s2-ui {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
 
@@ -308,18 +302,30 @@
   .kw-stage.is-transitioning .kw-hero-ui,
   .kw-stage.is-transitioning .kw-fg {
     opacity: 1;
+    visibility: visible;
     pointer-events: none;
   }
 
   .kw-stage.is-s2 .kw-s2-ui {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
 
   .kw-stage.is-s2 .kw-hero-ui,
   .kw-stage.is-s2 .kw-fg {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
+  }
+
+  .kw-stage .kw-plate-s2 {
+    opacity: 0;
+  }
+
+  .kw-stage.is-s2 .kw-plate-h1 {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .kw-stage.is-s2 .kw-plate-s2 {
@@ -332,6 +338,36 @@
 
   .kw-stage-card:hover .kw-stage-card-img {
     transform: scale(1.05);
+  }
+
+  /* Architectural daylight hairline grid & pointer-tracked card sheen */
+  .kw-arch-grid {
+    background-image:
+      linear-gradient(to right, rgba(34, 64, 154, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(34, 64, 154, 0.055) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .kw-surface-spot {
+    --sx: 50%;
+    --sy: 50%;
+    --sopa: 0;
+  }
+
+  .kw-surface-spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      360px circle at var(--sx) var(--sy),
+      rgba(34, 64, 154, 0.08),
+      rgba(14, 165, 233, 0.035) 45%,
+      transparent 72%
+    );
+    opacity: var(--sopa);
+    transition: opacity 0.35s ease;
+    z-index: 1;
   }
 
   /* Embers scroll-reveal initial states for whole-page choreography */
@@ -379,10 +415,6 @@
   opacity: 0;
 }
 
-.kw-header.is-scrolled .kw-corner {
-  opacity: 0.78;
-}
-
 .kw-header.is-scrolled .kw-nav-progress {
   opacity: 1;
 }
@@ -424,7 +456,6 @@
 
   .kw-stage.pre .kw-hero-ui,
   .kw-stage.pre .kw-fg,
-  .kw-stage.pre .kw-glyphs,
   .kw-embers-section [data-embers] {
     transform: none !important;
     opacity: 1 !important;

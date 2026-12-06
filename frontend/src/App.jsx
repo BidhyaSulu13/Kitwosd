@@ -1,31 +1,35 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import SearchModal from './components/SearchModal';
 import HomePages from './pages/HomePages';
-import { useActiveSection } from './utils/hooks';
+import { SECTION_ROUTES } from './data/kitwosd';
 
-const PATH_TO_SECTION = {
-  '/': 'home',
-  '/home': 'home',
-  '/services': 'services',
-  '/courses': 'courses',
-  '/blog': 'blog',
-  '/contact': 'contact',
-  '/about': 'about',
-};
+const SearchModal = lazy(() => import('./components/SearchModal'));
 
-const SCROLL_SPY_SECTIONS = ['home', 'services', 'about', 'courses', 'blog', 'contact'];
+const PATH_TO_SECTION = Object.fromEntries([
+  ['/', 'home'],
+  ['/home', 'home'],
+  ...SECTION_ROUTES.map((id) => [`/${id}`, id]),
+]);
 
 function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
-  const routeSection = PATH_TO_SECTION[location.pathname] || 'home';
-  const activeSection = useActiveSection(SCROLL_SPY_SECTIONS, routeSection);
+  const activeSection = PATH_TO_SECTION[location.pathname] || 'home';
+
+  const openSearch = useCallback(() => {
+    setSearchMounted(true);
+    setSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+  }, []);
 
   const handleSelectSection = useCallback(
     (sectionId) => {
@@ -48,6 +52,7 @@ function AppShell() {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setSearchMounted(true);
         setSearchOpen((prev) => !prev);
       }
     };
@@ -61,15 +66,19 @@ function AppShell() {
       <Header
         activeSection={activeSection}
         onSelectSection={handleSelectSection}
-        onOpenSearch={() => setSearchOpen(true)}
+        onOpenSearch={openSearch}
       />
       <HomePages onSelectSection={handleSelectSection} />
       <Footer onSelectSection={handleSelectSection} />
-      <SearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSelectSection={handleSelectSection}
-      />
+      {searchMounted && (
+        <Suspense fallback={null}>
+          <SearchModal
+            open={searchOpen}
+            onClose={closeSearch}
+            onSelectSection={handleSelectSection}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
