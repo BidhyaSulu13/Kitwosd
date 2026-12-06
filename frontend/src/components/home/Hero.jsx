@@ -1,82 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import logo from '../../assets/logo.png';
-import { MEDIA } from '../../data/kitwosd';
-import { buildSettleKeyframes, CIN, COUT, QOUT } from '../../utils/embers';
-import { UpRightArrow } from '../Primitives';
+import { MEDIA, SITE_INFO } from '../../data/kitwosd';
+import { buildSettleKeyframes, CIN, COUT, prefersReducedMotion, QOUT } from '../../utils/embers';
+import { ArrowRight } from '../Primitives';
+import VideoRibbon from './VideoRibbon';
 
 const HERO_CAPTIONS = [
-  { num: '01', leftDesktop: '2.6%', lines: ['Custom web builds,', 'engineered right.'] },
-  { num: '02', leftDesktop: '28.5%', lines: ['Cross-platform apps,', 'built to perform.'] },
-  { num: '03', leftDesktop: '54.6%', lines: ['Cloud & search,', 'measurable growth.'] },
-  { num: '04', leftDesktop: '80.5%', lines: ['Hands-on cohorts,', 'built in Lalitpur.'] },
+  { num: '01', title: 'Web Development', sub: 'Custom sites & web apps', sectionId: 'services' },
+  { num: '02', title: 'Mobile Apps', sub: 'Android & iOS builds', sectionId: 'services' },
+  { num: '03', title: 'Cloud & SEO', sub: 'Growth & daily support', sectionId: 'services' },
+  { num: '04', title: 'IT Training', sub: 'Hands-on in Lalitpur', sectionId: 'courses' },
 ];
+
+const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)];
 
 const S2_CARDS = [
-  { id: 'web', label: 'Web Platforms', sectionId: 'services', image: MEDIA.dualLaptops },
-  { id: 'mobile', label: 'Mobile Craft', sectionId: 'services', image: MEDIA.tableCollab },
-  { id: 'academy', label: 'IT Academy', sectionId: 'courses', image: MEDIA.cohortLab },
+  { id: 'web', label: 'Web Development', sectionId: 'services', image: MEDIA.dualLaptops },
+  { id: 'mobile', label: 'Mobile Apps', sectionId: 'services', image: MEDIA.tableCollab },
+  { id: 'academy', label: 'Edu-kit Training', sectionId: 'courses', image: MEDIA.cohortLab },
 ];
-
-const GLYPH_SIZE = 'h-3.5 w-3.5 lg:h-[max(12px,calc(17*var(--u)))] lg:w-[max(12px,calc(17*var(--u)))]';
-
-/** Smooth GPU-composited settle curve using translate3d for 60/120fps fluidity. */
-function buildSmoothSettle(distancePx, reverse = false) {
-  return buildSettleKeyframes(distancePx, reverse, false).map((frame) => {
-    const match = frame.transform.match(/translateY\(([-\d.]+)px\)/);
-    const y = match ? Number(match[1]) : 0;
-    const opacity = reverse
-      ? Math.max(0, 1 - Math.pow(frame.offset, 1.8) * 1.15)
-      : Math.min(1, frame.offset * 3.4);
-    return {
-      offset: frame.offset,
-      transform: `translate3d(0, ${y.toFixed(2)}px, 0)`,
-      opacity: Number(opacity.toFixed(3)),
-    };
-  });
-}
-
-/** 7 precision architectural geometric glyphs in Royal Cobalt. */
-function GlyphColumn({ glyphRef }) {
-  return (
-    <div
-      ref={glyphRef}
-      aria-hidden="true"
-      className="kw-glyphs pointer-events-none hidden items-center gap-3 text-[#22409A]/75 sm:flex lg:absolute lg:left-[calc(32*var(--u))] lg:top-[calc(146*var(--u))] lg:z-20 lg:flex-col lg:gap-[calc(13.8*var(--u))]"
-    >
-      <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M8 1.5v13M4.5 5h7" />
-      </svg>
-      <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M8 2 14 8 8 14 2 8Z" />
-      </svg>
-      <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M8 2v12M2 8h12" />
-      </svg>
-      <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="currentColor">
-        <circle cx="8" cy="8" r="1.4" />
-        <circle cx="8" cy="3.2" r="1.15" />
-        <circle cx="8" cy="12.8" r="1.15" />
-        <circle cx="3.2" cy="8" r="1.15" />
-        <circle cx="12.8" cy="8" r="1.15" />
-      </svg>
-      <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="none" stroke="currentColor" strokeWidth="1.3">
-        <path d="M8 1.8v12.4M1.8 8h12.4M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8" />
-      </svg>
-      <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="currentColor">
-        <path d="M8 1.5 9.8 6.2 14.5 8 9.8 9.8 8 14.5 6.2 9.8 1.5 8 6.2 6.2Z" />
-      </svg>
-      <svg viewBox="0 0 16 16" className={GLYPH_SIZE} fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M8 2.2 13.8 13H2.2L8 2.2ZM5.6 9.5h4.8" />
-      </svg>
-    </div>
-  );
-}
 
 /**
  * Two-state Embers-choreographed Kitwosd Hero stage:
  * - Fully GPU-composited WAAPI transitions (camera pan, masks, 55-keyframe settle)
  * - Scoped scroll/swipe inside Hero strictly above the V-split envelope flaps
- * - Responsive flow layout on mobile/tablet (<lg) with zero overlap, preserving exact lg+ coordinates
+ * - Dedicated 3-zone fluid layout for mobile & tablet (<lg) with zero overlap,
+ *   plus edge-pinned responsive coordinates for laptops, desktops, and ultrawides (lg+)
  */
 function Hero({ onSelectSection }) {
   // 'pre' | 'h1' | 'transitioning' | 's2'
@@ -90,11 +38,7 @@ function Hero({ onSelectSection }) {
   const logoMarkRef = useRef(null);
   const flankLRef = useRef(null);
   const flankRRef = useRef(null);
-  const glyphRef = useRef(null);
   const titleInnerRef = useRef(null);
-  const bodyInnerRef = useRef(null);
-  const videoCardRef = useRef(null);
-  const playTriRef = useRef(null);
   const captionRefs = useRef([]);
 
   const s2TitleRef = useRef(null);
@@ -157,11 +101,18 @@ function Hero({ onSelectSection }) {
         ? 'translate3d(0%, 0, 0) scale(1)'
         : 'translate3d(3.2%, 0, 0) scale(1.08)';
 
-      trackAnim(p1, [{ transform: p1Start }, { transform: p1End }], {
-        delay,
-        duration,
-        easing: COUT,
-      });
+      trackAnim(
+        p1,
+        [
+          { transform: p1Start, opacity: forward ? 1 : 0 },
+          { transform: p1End, opacity: forward ? 0 : 1 },
+        ],
+        {
+          delay,
+          duration,
+          easing: COUT,
+        }
+      );
       trackAnim(
         p2,
         [
@@ -190,14 +141,6 @@ function Hero({ onSelectSection }) {
           ],
           { delay: baseOffset, duration: 1100, easing: QOUT }
         );
-        trackAnim(
-          glyphRef.current,
-          [
-            { opacity: 0, transform: 'translate3d(10px, 0, 0)' },
-            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-          ],
-          { delay: baseOffset + 380, duration: 360, easing: COUT }
-        );
       }
 
       trackAnim(
@@ -214,24 +157,6 @@ function Hero({ onSelectSection }) {
         titleInnerRef.current,
         [{ transform: 'translate3d(0, -104%, 0)' }, { transform: 'translate3d(0, 0, 0)' }],
         { delay: baseOffset + 220, duration: 760, easing: COUT }
-      );
-      trackAnim(
-        bodyInnerRef.current,
-        [{ transform: 'translate3d(0, 104%, 0)' }, { transform: 'translate3d(0, 0, 0)' }],
-        { delay: baseOffset + 280, duration: 720, easing: COUT }
-      );
-      trackAnim(
-        videoCardRef.current,
-        [
-          { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-        ],
-        { delay: baseOffset + 360, duration: 420, easing: COUT }
-      );
-      trackAnim(
-        playTriRef.current,
-        [{ opacity: 0 }, { opacity: 1 }],
-        { delay: baseOffset + 560, duration: 240, easing: 'ease-out' }
       );
 
       trackAnim(
@@ -268,8 +193,7 @@ function Hero({ onSelectSection }) {
     if (lockedRef.current || stateRef.current === 's2') return;
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+    if (prefersReducedMotion()) {
       stateRef.current = 's2';
       setPhase('s2');
       return;
@@ -286,18 +210,13 @@ function Hero({ onSelectSection }) {
     if (wordRef.current && fgRef.current) {
       const wRect = wordRef.current.getBoundingClientRect();
       const fgRect = fgRef.current.getBoundingClientRect();
-      dropPx = Math.max(220, fgRect.bottom - wRect.top + 8);
+      dropPx = Math.max(220, fgRect.bottom - wRect.top + 12);
     }
 
     trackAnim(
       titleInnerRef.current,
       [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, -106%, 0)' }],
       { delay: 0, duration: 300, easing: CIN }
-    );
-    trackAnim(
-      bodyInnerRef.current,
-      [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, 106%, 0)' }],
-      { delay: 30, duration: 280, easing: CIN }
     );
     captionRefs.current.forEach((el, idx) => {
       trackAnim(
@@ -306,11 +225,6 @@ function Hero({ onSelectSection }) {
         { delay: idx * 20, duration: 280, easing: CIN }
       );
     });
-    trackAnim(
-      videoCardRef.current,
-      [{ opacity: 1 }, { opacity: 0 }],
-      { delay: 120, duration: 220, easing: 'ease-out' }
-    );
     trackAnim(
       logoMarkRef.current,
       [
@@ -331,7 +245,7 @@ function Hero({ onSelectSection }) {
     );
 
     const stageH = Math.min(stageRef.current?.clientHeight || window.innerHeight, 680);
-    const s2Frames = buildSmoothSettle(stageH * 0.62, false);
+    const s2Frames = buildSettleKeyframes(stageH * 0.62, false, 'smooth');
     const s2Entries = [
       { el: s2TitleRef.current, lag: 0 },
       { el: s2BodyRef.current, lag: 70 },
@@ -361,8 +275,7 @@ function Hero({ onSelectSection }) {
     if (lockedRef.current || stateRef.current === 'h1') return;
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+    if (prefersReducedMotion()) {
       stateRef.current = 'h1';
       setPhase('h1');
       return;
@@ -376,7 +289,7 @@ function Hero({ onSelectSection }) {
     setPhase('transitioning');
 
     const stageH = Math.min(stageRef.current?.clientHeight || window.innerHeight, 680);
-    const s2OutFrames = buildSmoothSettle(stageH * 0.52, true);
+    const s2OutFrames = buildSettleKeyframes(stageH * 0.52, true, 'smooth');
     const s2ExitEntries = [
       { el: s2TitleRef.current, lag: 60 },
       { el: s2BodyRef.current, lag: 20 },
@@ -404,7 +317,7 @@ function Hero({ onSelectSection }) {
 
   // Initial Load Sequence (fast unlock at 650ms so scrolling never feels ignored)
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = prefersReducedMotion();
     let started = false;
 
     const startIntro = () => {
@@ -427,7 +340,7 @@ function Hero({ onSelectSection }) {
     };
 
     const imgReady = plateH1Ref.current?.decode
-      ? plateH1Ref.current.decode().catch(() => {})
+      ? plateH1Ref.current.decode().catch(() => { })
       : Promise.resolve();
     const fontsReady = document.fonts?.ready || Promise.resolve();
 
@@ -480,6 +393,20 @@ function Hero({ onSelectSection }) {
       return clientY < diagonalY;
     };
 
+    const accumulateWheel = (direction, delta, onTrigger) => {
+      const sameDir = direction > 0 ? wheelAccRef.current >= 0 : wheelAccRef.current <= 0;
+      wheelAccRef.current = sameDir ? wheelAccRef.current + delta : delta;
+      clearTimeout(wheelResetTimerRef.current);
+      wheelResetTimerRef.current = setTimeout(() => {
+        wheelAccRef.current = 0;
+      }, 220);
+
+      if (direction > 0 ? wheelAccRef.current >= 10 : wheelAccRef.current <= -10) {
+        wheelAccRef.current = 0;
+        onTrigger();
+      }
+    };
+
     const onWheel = (e) => {
       if (isBlockedByOverlay()) return;
       if (window.scrollY > 24 || !isInHeroScrollZone(e.clientX, e.clientY)) return;
@@ -497,31 +424,10 @@ function Hero({ onSelectSection }) {
 
       if (stateRef.current === 'h1' && normalized > 0) {
         e.preventDefault();
-        wheelAccRef.current = wheelAccRef.current < 0 ? normalized : wheelAccRef.current + normalized;
-        clearTimeout(wheelResetTimerRef.current);
-        wheelResetTimerRef.current = setTimeout(() => {
-          wheelAccRef.current = 0;
-        }, 220);
-
-        if (wheelAccRef.current >= 10) {
-          wheelAccRef.current = 0;
-          goS2();
-        }
-        return;
-      }
-
-      if (stateRef.current === 's2' && normalized < 0) {
+        accumulateWheel(1, normalized, goS2);
+      } else if (stateRef.current === 's2' && normalized < 0) {
         e.preventDefault();
-        wheelAccRef.current = wheelAccRef.current > 0 ? normalized : wheelAccRef.current + normalized;
-        clearTimeout(wheelResetTimerRef.current);
-        wheelResetTimerRef.current = setTimeout(() => {
-          wheelAccRef.current = 0;
-        }, 220);
-
-        if (wheelAccRef.current <= -10) {
-          wheelAccRef.current = 0;
-          goH1();
-        }
+        accumulateWheel(-1, normalized, goH1);
       }
     };
 
@@ -603,17 +509,16 @@ function Hero({ onSelectSection }) {
       id="home"
       ref={stageRef}
       aria-label="Kitwosd showcase"
-      className={`kw-stage relative h-[calc(100svh-var(--header-h))] min-h-[580px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:min-h-[640px] lg:min-h-[560px] ${stageStateClass}`}
+      className={`kw-stage relative h-[calc(100svh-var(--header-h))] max-h-[820px] min-h-[560px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:min-h-[620px] lg:max-h-none lg:min-h-[440px] ${stageStateClass}`}
     >
-      {/* Layer 1: Hero Plate */}
-      <img
+      {/* Layer 1: 3D Video Ribbon (plays in State 1 inside the envelope; pauses in State 2) */}
+      <div
         ref={plateH1Ref}
-        src={MEDIA.studioWide}
-        alt="Kitwosd software engineering studio"
-        fetchPriority="high"
-        decoding="async"
-        className="kw-plate-h1 pointer-events-none absolute inset-0 h-full w-full origin-center object-cover object-center"
-      />
+        aria-hidden="true"
+        className="kw-plate-h1 pointer-events-none absolute inset-0 origin-center overflow-hidden bg-[#EFF6FF]"
+      >
+        <VideoRibbon active={phase !== 's2'} />
+      </div>
 
       {/* Layer 2: Section 2 Plate */}
       <img
@@ -621,7 +526,7 @@ function Hero({ onSelectSection }) {
         src={MEDIA.tableCollab}
         alt="Kitwosd collaborative product table"
         decoding="async"
-        className="kw-plate-s2 pointer-events-none absolute inset-0 h-full w-full origin-center object-cover object-center opacity-0"
+        className="kw-plate-s2 pointer-events-none absolute inset-0 h-full w-full origin-center object-cover object-center"
       />
 
       {/* Layer 3: Bright Daylight Sky-Alabaster Editorial Shade */}
@@ -630,14 +535,14 @@ function Hero({ onSelectSection }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(248,250,252,0.92) 0%, rgba(248,250,252,0.72) 24%, rgba(239,246,255,0.44) 48%, rgba(248,250,252,0.52) 78%, rgba(248,250,252,0.88) 100%)',
+            'linear-gradient(to bottom, rgba(248,250,252,0.94) 0%, rgba(248,250,252,0.74) 24%, rgba(239,246,255,0.44) 48%, rgba(248,250,252,0.56) 76%, rgba(248,250,252,0.92) 100%)',
         }}
       />
 
       {/* Layer 4: Foreground Box (Kitwosd Logo Emblem + V-Split Flanks) */}
       <div
         ref={fgRef}
-        className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[58%] overflow-hidden sm:h-[54%] lg:h-[min(100%,calc(720*var(--s)))]"
+        className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[62%] overflow-hidden sm:h-[60%] lg:h-[min(100%,calc(720*var(--s)))]"
       >
         <div
           ref={wordRef}
@@ -645,14 +550,15 @@ function Hero({ onSelectSection }) {
         >
           <img
             ref={logoMarkRef}
-            src={logo}
-            alt="Kitwosd emblem"
+            src={SITE_INFO.logo}
+            alt=""
+            aria-hidden="true"
             decoding="async"
-            className="h-[clamp(112px,30vw,172px)] w-[clamp(112px,30vw,172px)] rounded-full object-contain shadow-[0_24px_60px_-14px_rgba(34,64,154,0.42)] ring-4 ring-white/85 sm:h-[clamp(150px,22vw,208px)] sm:w-[clamp(150px,22vw,208px)] lg:h-[clamp(170px,24vw,310px)] lg:w-[clamp(170px,24vw,310px)]"
+            className="h-[clamp(112px,31vw,166px)] w-[clamp(112px,31vw,166px)] rounded-full object-contain shadow-[0_24px_60px_-14px_rgba(34,64,154,0.42)] ring-4 ring-white/85 sm:h-[clamp(152px,23vw,210px)] sm:w-[clamp(152px,23vw,210px)] lg:h-[clamp(150px,calc(275*var(--u)),300px)] lg:w-[clamp(150px,calc(275*var(--u)),300px)]"
           />
         </div>
 
-        {/* Left V-Split Frosted Architectural Flank */}
+        {/* Left V-Split Frosted Architectural Flank (untouched shape) */}
         <div
           ref={flankLRef}
           aria-hidden="true"
@@ -672,7 +578,7 @@ function Hero({ onSelectSection }) {
           </svg>
         </div>
 
-        {/* Right V-Split Frosted Architectural Flank */}
+        {/* Right V-Split Frosted Architectural Flank (untouched shape) */}
         <div
           ref={flankRRef}
           aria-hidden="true"
@@ -693,155 +599,120 @@ function Hero({ onSelectSection }) {
         </div>
       </div>
 
-      {/* Layer 5: Desktop Persistent 7-Glyph Column (rendered inline on <lg inside Hero UI) */}
-      <div className="hidden lg:block">
-        <GlyphColumn glyphRef={glyphRef} />
-      </div>
-
-      {/* Layer 6: State 1 (Hero) UI — fluid column on mobile/tablet, exact Embers coordinates on lg+ */}
-      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-4 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-6 lg:block lg:p-0">
-        {/* Top Content Cluster (flows naturally below lg, absolute on lg+) */}
-        <div className="flex flex-col gap-3 sm:gap-4 lg:contents">
-          <div className="lg:hidden">
-            <GlyphColumn />
-          </div>
-
-          <h1
-            className="kw-stage-archivo overflow-hidden pb-[0.06em] font-normal uppercase tracking-[-0.015em] text-[#0F172A] lg:absolute lg:left-[calc(38*var(--u))] lg:top-[calc(34*var(--u))] lg:whitespace-nowrap"
-            style={{
-              fontSize: 'clamp(22px, 5.2vw, 46px)',
-              lineHeight: 1.14,
-            }}
+      {/* Layer 5: State 1 (Hero) UI — clean centered headline + bottom caption bar */}
+      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-4 pb-3.5 pt-5 sm:px-6 sm:pb-4 sm:pt-7 lg:block lg:p-0">
+        <h1
+          className="font-display overflow-hidden pb-[0.08em] text-center text-[#0F172A] lg:absolute lg:left-[calc(38*var(--u))] lg:right-[calc(38*var(--u))] lg:top-[calc(30*var(--u))]"
+          style={{
+            fontSize: 'clamp(22px, 5.4vw, 42px)',
+            lineHeight: 1.12,
+          }}
+        >
+          <span
+            ref={titleInnerRef}
+            className="flex flex-col items-center justify-center gap-0.5 sm:flex-row sm:gap-4 lg:gap-[calc(18*var(--u))] lg:text-[clamp(26px,calc(44*var(--u)),50px)]"
           >
-            <span ref={titleInnerRef} className="block lg:text-[clamp(20px,calc(42*var(--u)),48px)]">
-              Shaping digital craft into{' '}
-              <span className="font-semibold text-[#22409A]">lasting work.</span>
+            <span className="font-extrabold tracking-[-0.035em] text-[#0F172A]">KITWOSD</span>
+            <span
+              aria-hidden="true"
+              className="hidden h-[0.66em] w-[1.5px] shrink-0 bg-[#22409A]/35 sm:inline-block"
+            />
+            <span className="bg-gradient-to-r from-[#22409A] via-[#2563EB] to-[#0EA5E9] bg-clip-text font-semibold tracking-[-0.025em] text-transparent">
+              Making Things Possible.
             </span>
-          </h1>
+          </span>
+        </h1>
 
-          {/* Description + Preview Card row on mobile/tablet (zero overlap), split absolute on lg+ */}
-          <div className="flex items-start justify-between gap-4 lg:contents">
-            <p className="max-w-[270px] overflow-hidden text-[12.5px] leading-[1.42] text-[#334155] sm:max-w-[320px] sm:text-[13.5px] lg:absolute lg:left-[calc(1205*var(--u))] lg:top-[calc(38*var(--u))] lg:w-[calc(198*var(--u))] lg:max-w-none lg:text-[max(12px,calc(12.6*var(--u)))] lg:leading-[1.38]">
-              <span ref={bodyInnerRef} className="block">
-                Custom web platforms, mobile apps, and hands-on IT cohorts engineered from our
-                studio in Lalitpur.
-              </span>
-            </p>
-
-            <button
-              ref={videoCardRef}
-              type="button"
-              onClick={goS2}
-              aria-label="Explore Kitwosd showcase"
-              className="pointer-events-auto group relative h-[68px] w-[104px] shrink-0 overflow-hidden rounded-lg border border-[#22409A]/25 bg-white shadow-[0_14px_34px_-12px_rgba(15,23,42,0.22)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:h-[86px] sm:w-[132px] lg:absolute lg:left-[calc(92*var(--u))] lg:top-[calc(146*var(--u))] lg:h-[calc(114*var(--u))] lg:w-[calc(164*var(--u))]"
-            >
-              <img
-                src={MEDIA.tableCollab}
-                alt=""
-                aria-hidden="true"
-                className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 bg-[#0F172A]/25 transition-colors group-hover:bg-[#22409A]/35"
-              />
-              <svg
-                ref={playTriRef}
-                viewBox="0 0 24 24"
-                className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 sm:h-6 sm:w-6 lg:h-[max(18px,calc(26*var(--u)))] lg:w-[max(18px,calc(26*var(--u)))]"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <path d="M7 4 L19 12 L7 20 Z" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Bottom 4 Numbered Captions — crisp 2x2 grid below lg, exact Embers bar on lg+ */}
-        <div className="pointer-events-none grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-6 sm:gap-y-3 lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:block lg:h-[calc(44*var(--u))]">
-          {HERO_CAPTIONS.map((cap, idx) => (
-            <div
-              key={cap.num}
-              style={{ left: cap.leftDesktop }}
-              className="overflow-hidden lg:absolute lg:bottom-0"
-            >
+        {/* Bottom 4 Interactive Pillars — full-width 2x2 hairline dock on <lg, mirrored 2-wing V-split bar on lg+ */}
+        <div className="pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/94 shadow-[0_16px_38px_-18px_rgba(15,23,42,0.18)] backdrop-blur-md lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[calc(38*var(--u))] lg:shadow-none lg:backdrop-blur-none">
+          <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-36 xl:gap-48">
+            {HERO_CAPTION_WINGS.map((pair, wingIdx) => (
               <div
-                ref={(el) => {
-                  captionRefs.current[idx] = el;
-                }}
-                className="flex items-center gap-2 sm:gap-3 lg:gap-[calc(14*var(--u))]"
+                key={wingIdx}
+                className={`grid grid-cols-2 divide-x divide-[#E2E8F0] lg:flex lg:items-center lg:justify-between lg:gap-6 lg:divide-x-0 ${wingIdx === 0 ? 'border-b border-[#E2E8F0] lg:border-b-0' : ''
+                  }`}
               >
-                <span
-                  className="kw-stage-archivo shrink-0 text-[20px] font-light leading-none text-[#22409A] sm:text-[26px] lg:text-[clamp(20px,calc(33*var(--u)),36px)]"
-                  style={{ fontStretch: '104%' }}
-                >
-                  {cap.num}
-                </span>
-                <span className="border-l border-[#22409A]/35 pl-2 text-[10.5px] leading-[1.28] font-medium text-[#1E293B] sm:pl-2.5 sm:text-[12px] lg:text-[max(11px,calc(11.6*var(--u)))] lg:leading-[1.3]">
-                  {cap.lines[0]}
-                  <br />
-                  {cap.lines[1]}
-                </span>
+                {pair.map((cap, pairIdx) => {
+                  const idx = wingIdx * 2 + pairIdx;
+                  return (
+                    <div key={cap.num} className="overflow-hidden">
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          captionRefs.current[idx] = el;
+                        }}
+                        onClick={() => onSelectSection?.(cap.sectionId)}
+                        className="kw-trace-host group relative flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[#EFF6FF]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22409A] sm:px-4 sm:py-3 lg:w-auto lg:justify-start lg:gap-[calc(14*var(--u))] lg:rounded-lg lg:px-2 lg:py-1.5 lg:hover:bg-white/60"
+                      >
+                        {/* Desktop numeral on left */}
+                        <span className="font-display hidden shrink-0 font-semibold tabular-nums leading-none tracking-[-0.03em] text-[#22409A]/85 transition-colors group-hover:text-[#22409A] lg:inline-block lg:text-[clamp(22px,calc(28*var(--u)),32px)]">
+                          {cap.num}
+                        </span>
+
+                        {/* Title + subline with vertical cobalt rule on desktop */}
+                        <span className="min-w-0 lg:border-l-[1.5px] lg:border-[#22409A]/30 lg:pl-3 lg:transition-colors lg:group-hover:border-[#22409A]">
+                          <span className="font-display block truncate text-[12px] font-bold tracking-[-0.015em] text-[#0F172A] transition-colors group-hover:text-[#22409A] sm:text-[13px] lg:text-[max(12.5px,calc(13.5*var(--u)))]">
+                            {cap.title}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[10.5px] font-medium leading-tight text-[#64748B] sm:text-[11.5px] lg:text-[max(11px,calc(11.5*var(--u)))]">
+                            {cap.sub}
+                          </span>
+                        </span>
+
+                        {/* Mobile/tablet numeral anchored cleanly to right edge of each cell */}
+                        <span className="font-display shrink-0 text-[15px] font-semibold tabular-nums leading-none tracking-[-0.02em] text-[#22409A]/75 sm:text-[18px] lg:hidden">
+                          {cap.num}
+                        </span>
+
+                        <span className="kw-trace hidden lg:block" aria-hidden="true" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Layer 7: State 2 (Showcase) UI — fluid column on mobile/tablet, exact Embers coordinates on lg+ */}
-      <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between px-4 pb-5 pt-6 sm:px-6 sm:pb-6 sm:pt-8 lg:block lg:p-0">
-        {/* Top Copy & Actions */}
-        <div className="flex flex-col items-start gap-3.5 sm:gap-4 lg:contents">
+      {/* Layer 7: State 2 (Showcase) UI — collision-proof flow stack at every viewport */}
+      <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between gap-4 px-4 pb-4 pt-5 sm:px-6 sm:pb-6 sm:pt-8 lg:block lg:p-0">
+        {/* Left Copy & Actions Stack (zero overlap on any height) */}
+        <div className="flex flex-col items-start gap-3 sm:gap-4 lg:absolute lg:left-[calc(74*var(--u))] lg:top-[calc(64*var(--u))] lg:w-[clamp(260px,calc(310*var(--u)),350px)] lg:gap-[calc(22*var(--u))]">
           <h2
             ref={s2TitleRef}
-            className="kw-s2-ui kw-stage-archivo font-normal uppercase text-[#0F172A] lg:absolute lg:left-[calc(74*var(--u))] lg:top-[calc(64*var(--u))]"
+            className="kw-s2-ui font-display font-bold tracking-[-0.03em] text-[#0F172A]"
             style={{
-              fontSize: 'clamp(24px, 5.5vw, 44px)',
-              lineHeight: 1.12,
-              fontStretch: '90%',
+              fontSize: 'clamp(24px, 5vw, 44px)',
+              lineHeight: 1.1,
             }}
           >
-            <span className="lg:text-[clamp(22px,calc(37.7*var(--u)),44px)]">
-              Shaping
+            <span className="lg:text-[clamp(26px,calc(38*var(--u)),44px)]">
+              The future of
               <br />
-              modern tech
-              <br />
-              <span className="font-semibold text-[#22409A]">in Lalitpur.</span>
+              technology{' '}
+              <span className="text-[#22409A]">starts here.</span>
             </span>
           </h2>
 
           <p
             ref={s2BodyRef}
-            className="kw-s2-ui max-w-[360px] text-[13px] leading-[1.52] text-[#334155] sm:text-[14px] lg:absolute lg:left-[calc(74*var(--u))] lg:top-[calc(236*var(--u))] lg:w-[calc(285*var(--u))] lg:max-w-none lg:text-[max(12.5px,calc(14.2*var(--u)))]"
+            className="kw-s2-ui max-w-[380px] text-[13px] leading-[1.6] text-[#334155] sm:text-[14.5px] lg:max-w-none lg:text-[max(13px,calc(14.5*var(--u)))]"
           >
-            Step inside Kitwosd, where clean software engineering and mentor-led training work
-            together. Every web platform, mobile app, and student cohort is crafted for real
-            production reliability.
+            At Kitwosd, we partner closely with businesses to build websites, mobile apps, and
+            digital growth — while our Edu-kit hub mentors students with practical skills,
+            interview prep, and career guidance to step confidently into tech.
           </p>
 
-          <div
-            ref={s2ArrowRef}
-            className="kw-s2-ui flex flex-wrap items-center gap-3.5 sm:gap-4 lg:absolute lg:left-[calc(73*var(--u))] lg:top-[calc(424*var(--u))]"
-          >
+          <div ref={s2ArrowRef} className="kw-s2-ui flex flex-wrap items-center gap-3.5 sm:gap-4 lg:pt-1">
             <button
               type="button"
               onClick={() => onSelectSection?.('services')}
               aria-label="Explore Kitwosd services"
-              className="kw-cta-sheen group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-4 py-2 font-display text-[12.5px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.5)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:text-[13px]"
+              className="kw-cta-sheen group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.5)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:text-[13.5px]"
             >
-              <span className="relative z-10">Explore Services</span>
-              <UpRightArrow className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={goH1}
-              className="font-display text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#22409A] underline underline-offset-4 hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:text-[12px]"
-            >
-              Replay Intro
+              <span className="relative z-10">Explore services</span>
+              <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
         </div>
@@ -854,12 +725,12 @@ function Hero({ onSelectSection }) {
               ref={(el) => {
                 s2CardRefs.current[idx] = el;
               }}
-              href={`#${card.sectionId}`}
+              href={`/${card.sectionId}`}
               onClick={(e) => {
                 e.preventDefault();
                 onSelectSection?.(card.sectionId);
               }}
-              className="kw-s2-ui kw-stage-card relative block aspect-[4/4.6] overflow-hidden rounded-xl border border-[#22409A]/20 bg-white shadow-[0_22px_50px_-18px_rgba(15,23,42,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:aspect-[216/246] lg:aspect-auto lg:h-[calc(246*var(--u))] lg:w-[calc(216*var(--u))]"
+              className="kw-s2-ui kw-stage-card relative block aspect-[4/4.3] overflow-hidden rounded-xl border border-[#22409A]/20 bg-white shadow-[0_22px_50px_-18px_rgba(15,23,42,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:aspect-[216/246] lg:aspect-auto lg:h-[calc(246*var(--u))] lg:w-[calc(216*var(--u))]"
             >
               <img
                 src={card.image}
@@ -872,10 +743,10 @@ function Hero({ onSelectSection }) {
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(to bottom, rgba(15,23,42,0) 45%, rgba(15,23,42,0.74) 100%)',
+                    'linear-gradient(to bottom, rgba(15,23,42,0) 42%, rgba(15,23,42,0.78) 100%)',
                 }}
               />
-              <span className="absolute bottom-2.5 left-2.5 right-2 font-display text-[10.5px] font-semibold uppercase leading-tight tracking-[0.04em] text-white sm:bottom-3 sm:left-3 sm:text-[13px] lg:bottom-[calc(14*var(--u))] lg:left-[calc(16*var(--u))] lg:right-auto lg:text-[max(11px,calc(15*var(--u)))]">
+              <span className="absolute bottom-2.5 left-2.5 right-2 font-display text-[11px] font-bold leading-tight tracking-[-0.01em] text-white sm:bottom-3.5 sm:left-3.5 sm:text-[13.5px] lg:bottom-[calc(14*var(--u))] lg:left-[calc(16*var(--u))] lg:right-auto lg:text-[max(12px,calc(15*var(--u)))]">
                 {card.label}
               </span>
             </a>

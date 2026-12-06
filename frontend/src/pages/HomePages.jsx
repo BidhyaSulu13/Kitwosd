@@ -7,11 +7,12 @@ import Team from '../components/home/Team';
 import Courses from '../components/home/Courses';
 import Articles from '../components/home/Articles';
 import Contact from '../components/home/Contact';
+import { SECTION_ROUTES } from '../data/kitwosd';
 
 /**
  * Full Kitwosd home landing page ordered in a bright daylight Royal Cobalt cadence.
  */
-export function HomePage({ focusSection = 'home', onSelectSection }) {
+function HomePage({ focusSection = 'home', onSelectSection }) {
   useEffect(() => {
     if (!focusSection || focusSection === 'home') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -28,7 +29,7 @@ export function HomePage({ focusSection = 'home', onSelectSection }) {
     <main className="bg-[#F8FAFC] pt-[var(--header-h)]">
       <Hero onSelectSection={onSelectSection} />
       <Services onSelectSection={onSelectSection} />
-      <Projects onSelectSection={onSelectSection} />
+      <Projects />
       <Team />
       <Courses onSelectSection={onSelectSection} />
       <Articles onSelectSection={onSelectSection} />
@@ -45,26 +46,13 @@ export default function HomePages({ onSelectSection }) {
     <Routes>
       <Route path="/" element={<HomePage focusSection="home" onSelectSection={onSelectSection} />} />
       <Route path="/home" element={<Navigate to="/" replace />} />
-      <Route
-        path="/services"
-        element={<HomePage focusSection="services" onSelectSection={onSelectSection} />}
-      />
-      <Route
-        path="/courses"
-        element={<HomePage focusSection="courses" onSelectSection={onSelectSection} />}
-      />
-      <Route
-        path="/blog"
-        element={<HomePage focusSection="blog" onSelectSection={onSelectSection} />}
-      />
-      <Route
-        path="/contact"
-        element={<HomePage focusSection="contact" onSelectSection={onSelectSection} />}
-      />
-      <Route
-        path="/about"
-        element={<HomePage focusSection="about" onSelectSection={onSelectSection} />}
-      />
+      {SECTION_ROUTES.map((section) => (
+        <Route
+          key={section}
+          path={`/${section}`}
+          element={<HomePage focusSection={section} onSelectSection={onSelectSection} />}
+        />
+      ))}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

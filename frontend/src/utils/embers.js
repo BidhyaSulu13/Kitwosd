@@ -4,11 +4,29 @@ export const QOUT = 'cubic-bezier(.25,1,.5,1)';
 export const COUT = 'cubic-bezier(.33,1,.68,1)';
 export const CIN = 'cubic-bezier(.32,0,.67,0)';
 
+/** Shared Motion easing & spring presets for consistent interaction cadence. */
+export const EASE_OUT = [0.16, 1, 0.3, 1];
+export const EASE_SMOOTH = [0.33, 1, 0.68, 1];
+export const SPRING_SNAPPY = { type: 'spring', stiffness: 440, damping: 32, mass: 0.68 };
+
+const settleCache = new Map();
+
+/** Check user's reduced-motion OS preference safely. */
+export function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
- * Exact 55-keyframe smooth-scroll exponential-settle curve from Embers Foundry:
+ * GPU-composited 55-keyframe smooth-scroll exponential-settle curve (Embers Foundry):
  * steady glide for t < 0.47s followed by a 0.232s exponential settle to 0.
+ * Cached by rounded distance + options to avoid redundant keyframe allocations.
  */
 export function buildSettleKeyframes(distancePx, reverse = false, fade = false) {
+  const roundedDist = Math.round(distancePx);
+  const cacheKey = `${roundedDist}:${reverse ? 1 : 0}:${fade}`;
+  const cached = settleCache.get(cacheKey);
+  if (cached) return cached;
+
   const frames = [];
   for (let k = 0; k < 55; k++) {
     const offset = k / 54;
@@ -20,12 +38,24 @@ export function buildSettleKeyframes(distancePx, reverse = false, fade = false) 
           ? 1 - 1.506 * t
           : 0.293 * Math.exp(-(t - 0.47) / 0.232);
     const mult = reverse ? 1 - f : f;
+
+    let opacity = 1;
+    if (fade === 'smooth') {
+      opacity = reverse
+        ? Math.max(0, 1 - Math.pow(offset, 1.8) * 1.15)
+        : Math.min(1, offset * 3.4);
+    } else if (fade) {
+      opacity = k === 0 ? 0 : Math.min(1, offset * 3.8);
+    }
+
     frames.push({
       offset,
-      transform: `translateY(${(mult * distancePx).toFixed(2)}px)`,
-      opacity: fade ? (k === 0 ? 0 : Math.min(1, offset * 3.8)) : 1,
+      transform: `translate3d(0, ${(mult * roundedDist).toFixed(2)}px, 0)`,
+      opacity: Number(opacity.toFixed(3)),
     });
   }
+
+  settleCache.set(cacheKey, frames);
   return frames;
 }
 
@@ -41,8 +71,7 @@ export function useEmbersReveal({ threshold = 0.04 } = {}) {
     const root = containerRef.current;
     if (!root) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+    if (prefersReducedMotion()) {
       root.classList.add('is-revealed');
       return;
     }
@@ -70,19 +99,19 @@ export function useEmbersReveal({ threshold = 0.04 } = {}) {
         if (kind === 'title') {
           startAnim(
             el,
-            [{ transform: 'translateY(-102%)' }, { transform: 'translateY(0)' }],
+            [{ transform: 'translate3d(0, -102%, 0)' }, { transform: 'translate3d(0, 0, 0)' }],
             { delay: 60 + lag, duration: 900, easing: COUT }
           );
         } else if (kind === 'body') {
           startAnim(
             el,
-            [{ transform: 'translateY(102%)' }, { transform: 'translateY(0)' }],
+            [{ transform: 'translate3d(0, 102%, 0)' }, { transform: 'translate3d(0, 0, 0)' }],
             { delay: 140 + lag, duration: 850, easing: COUT }
           );
         } else if (kind === 'caption') {
           startAnim(
             el,
-            [{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }],
+            [{ transform: 'translate3d(0, 105%, 0)' }, { transform: 'translate3d(0, 0, 0)' }],
             { delay: 100 + lag, duration: 300, easing: COUT }
           );
         } else if (kind === 'line') {

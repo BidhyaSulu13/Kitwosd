@@ -1,38 +1,45 @@
-/** Architectural up-right arrow shared across CTAs and cards. */
-export function UpRightArrow({ className = 'h-3.5 w-3.5' }) {
+/** Clean horizontal right arrow for interactive links and buttons. */
+export function ArrowRight({ className = 'h-4 w-4' }) {
   return (
     <svg
-      viewBox="0 0 26 26"
+      viewBox="0 0 16 16"
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M3 23 L23 3 M8 3 L23 3 L23 18" />
+      <path d="M3 8h10M9 4l4 4-4 4" />
     </svg>
   );
 }
 
-/** Architectural 4-corner bracket frame accents matching the Navbar shell. */
-export function CornerBrackets({ className = '!opacity-70', topOnly = false }) {
+/** Architectural V-notch SVG divider echoing the Hero envelope split. */
+export function VNotchDivider({ fill = '#FFFFFF' }) {
   return (
-    <>
-      <span className={`kw-corner kw-corner-tl ${className}`} aria-hidden="true" />
-      <span className={`kw-corner kw-corner-tr ${className}`} aria-hidden="true" />
-      {!topOnly && (
-        <>
-          <span className={`kw-corner kw-corner-bl ${className}`} aria-hidden="true" />
-          <span className={`kw-corner kw-corner-br ${className}`} aria-hidden="true" />
-        </>
-      )}
-    </>
+    <svg
+      viewBox="0 0 800 46"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-0 left-0 h-7 w-full"
+    >
+      <polygon points="0,0 400,42 800,0 800,46 0,46" fill={fill} />
+      <polyline
+        points="0,0 400,42 800,0"
+        fill="none"
+        stroke="#22409A"
+        strokeOpacity="0.35"
+        strokeWidth="1.5"
+      />
+    </svg>
   );
 }
 
 /**
- * Shared Embers-choreographed section index header (01–06) with masked top-down
- * Archivo heading, optional masked side description/action, and animated hairline.
+ * Clean Embers-choreographed section header (01–06) with masked Plus Jakarta Sans
+ * heading, optional description or action slot, and animated hairline divider.
  */
 export function SectionHeader({
   index,
@@ -44,16 +51,16 @@ export function SectionHeader({
   action,
   showRule = true,
   compact = false,
-  ruleClassName = 'from-[#22409A]/40 via-[#E2E8F0] to-transparent',
+  ruleClassName = 'from-[#22409A]/40 via-[#CBD5E1] to-transparent',
 }) {
   const titleMarkup = (
     <>
       <div className="overflow-hidden">
-        <div data-embers="caption" className="inline-flex items-center gap-3.5">
-          <span className="kw-stage-archivo text-[26px] font-light leading-none text-[#22409A]">
+        <div data-embers="caption" className="inline-flex items-center gap-3">
+          <span className="font-display text-[20px] font-bold tabular-nums leading-none tracking-[-0.02em] text-[#22409A]">
             {index}
           </span>
-          <span className="border-l border-[#22409A]/35 pl-3 font-display text-[11.5px] font-bold uppercase tracking-[0.2em] text-[#22409A]">
+          <span className="border-l border-[#22409A]/35 pl-3 font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
             {eyebrow}
           </span>
         </div>
@@ -61,16 +68,15 @@ export function SectionHeader({
 
       <h2
         id={headingId}
-        className="kw-stage-archivo mt-3.5 overflow-hidden pb-1 font-normal uppercase tracking-[-0.02em] text-[#0F172A] sm:mt-4"
+        className="font-display mt-3.5 overflow-hidden pb-1 font-bold tracking-[-0.032em] text-[#0F172A] sm:mt-4"
         style={{
-          fontSize: compact ? 'clamp(1.65rem, 5.2vw, 2.95rem)' : 'clamp(1.7rem, 5.4vw, 3.1rem)',
+          fontSize: compact ? 'clamp(1.75rem, 4.6vw, 2.85rem)' : 'clamp(1.85rem, 4.8vw, 3.1rem)',
           lineHeight: 1.08,
-          fontStretch: '96%',
         }}
       >
         <span data-embers="title" className="block">
           {title}{' '}
-          {accent && <span className="font-semibold text-[#22409A]">{accent}</span>}
+          {accent && <span className="text-[#22409A]">{accent}</span>}
         </span>
       </h2>
     </>
@@ -82,7 +88,7 @@ export function SectionHeader({
         {titleMarkup}
         {description && (
           <div className="mt-4 overflow-hidden">
-            <p data-embers="body" className="text-[14.5px] leading-[1.6] text-[#475569]">
+            <p data-embers="body" className="text-[14.5px] leading-[1.65] text-[#475569]">
               {description}
             </p>
           </div>
@@ -99,11 +105,14 @@ export function SectionHeader({
           {action}
         </div>
       ) : (
-        <div className="grid items-end gap-8 lg:grid-cols-12">
+        <div className="grid items-end gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-8">{titleMarkup}</div>
           {description && (
             <div className="overflow-hidden lg:col-span-4">
-              <p data-embers="body" className="text-[14.5px] leading-[1.58] text-[#475569]">
+              <p
+                data-embers="body"
+                className="border-l-2 border-[#22409A]/25 pl-4 text-[14.5px] leading-[1.62] text-[#475569]"
+              >
                 {description}
               </p>
             </div>
@@ -115,7 +124,7 @@ export function SectionHeader({
         <div
           data-embers="line"
           aria-hidden="true"
-          className={`mt-7 h-px w-full origin-left bg-gradient-to-r sm:mt-10 ${ruleClassName}`}
+          className={`mt-8 h-px w-full origin-left bg-gradient-to-r sm:mt-10 ${ruleClassName}`}
         />
       )}
     </>

@@ -1,16 +1,18 @@
-# React + Vite
+# Kitwosd Web Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite 8 + Tailwind CSS v4 frontend for **Kitwosd IT Support Center & Edu-kit Hub** (`kitwosd.com`), Lalitpur, Nepal.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `npm run dev` — Start local Vite dev server
+- `npm run build` — Build optimized production bundle to `dist/`
+- `npm run lint` — Run ESLint across `src/`
+- `npm run preview` — Preview the production build locally
 
-## React Compiler
+## Structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/data/kitwosd.js` — Official services, Edu-kit courses, projects, team, milestones, blog articles, and contact info
+- `src/components/Header.jsx` & `Navbar.jsx` — Collapsible utility bar, route-aware navigation, dropdown panels, and mobile drawer
+- `src/components/SearchModal.jsx` — Lazy-loaded `Ctrl+K` quick search across services, courses, projects, team, and contact actions
+- `src/components/home/` — Modular landing sections (`Hero`, `Services`, `Projects`, `Team`, `Courses`, `Articles`, `Contact`)
+- `src/utils/embers.js` & `hooks.js` — Shared motion presets, cached WAAPI reveal choreography, and pointer/clipboard/dialog hooks

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Navbar from './Navbar';
 import { SITE_INFO } from '../data/kitwosd';
+import { EASE_OUT } from '../utils/embers';
 import { useCopyFeedback, usePointerSpotlight, useScrolled } from '../utils/hooks';
 
-const SLOT_TRANSITION = { duration: 0.28, ease: [0.16, 1, 0.3, 1] };
+const SLOT_TRANSITION = { duration: 0.28, ease: EASE_OUT };
 
 function bindHover(setter) {
   return {
@@ -176,7 +177,7 @@ export default function Header({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={SLOT_TRANSITION}
             className="hidden overflow-hidden md:block"
           >
             <div
@@ -311,7 +312,6 @@ export default function Header({
 
       {/* Main Animated Navigation Bar */}
       <Navbar
-        embedded
         scrolled={scrolled}
         navItems={navItems}
         siteInfo={siteInfo}

@@ -1,13 +1,15 @@
 import { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ARTICLES } from '../../data/kitwosd';
-import { useEmbersReveal } from '../../utils/embers';
+import { EASE_OUT, useEmbersReveal } from '../../utils/embers';
 import { useDialogBehavior } from '../../utils/hooks';
-import { CornerBrackets, SectionHeader, UpRightArrow } from '../Primitives';
+import { ArrowRight, SectionHeader } from '../Primitives';
 
 function ArticleDialog({ article, onClose, onSelectSection }) {
   const closeBtnRef = useRef(null);
   useDialogBehavior(true, onClose, closeBtnRef);
+
+  const paragraphs = article.body?.length ? article.body : [article.excerpt];
 
   return (
     <div
@@ -28,27 +30,25 @@ function ArticleDialog({ article, onClose, onSelectSection }) {
         initial={{ opacity: 0, y: 12, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.97 }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 max-h-[90svh] w-full max-w-[560px] overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_32px_80px_-20px_rgba(15,23,42,0.28)]"
+        transition={{ duration: 0.22, ease: EASE_OUT }}
+        className="relative z-10 max-h-[90svh] w-full max-w-[600px] overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_32px_80px_-20px_rgba(15,23,42,0.28)]"
       >
-        <CornerBrackets className="z-20 !opacity-65" />
-
-        <div className="relative h-44 overflow-hidden bg-[#E2E8F0]">
-          <img src={article.image} alt={article.title} className="h-full w-full object-cover" />
+        <div className="relative h-48 overflow-hidden bg-[#E2E8F0]">
+          <img src={article.image} alt={article.title} decoding="async" className="h-full w-full object-cover" />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/55 via-transparent to-transparent"
           />
-          <span className="absolute bottom-3 left-5 rounded-md bg-white/92 px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#22409A] backdrop-blur-md">
-            {article.category} · {article.readTime}
+          <span className="absolute bottom-3 left-5 rounded-md bg-white/92 px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#22409A] backdrop-blur-md">
+            {article.date}
           </span>
         </div>
 
-        <div className="p-7">
+        <div className="p-6 sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <h3
               id="article-modal-title"
-              className="kw-stage-archivo text-[21px] font-semibold uppercase leading-snug text-[#0F172A]"
+              className="font-display text-[21px] font-bold leading-snug tracking-[-0.02em] text-[#0F172A]"
             >
               {article.title}
             </h3>
@@ -58,20 +58,27 @@ function ArticleDialog({ article, onClose, onSelectSection }) {
               onClick={onClose}
               className="shrink-0 rounded-lg border border-[#E2E8F0] px-2.5 py-1 font-display text-[11.5px] font-bold text-[#64748B] transition-colors hover:border-[#22409A] hover:text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
             >
-              ESC
+              Close
             </button>
           </div>
 
-          <p className="mt-4 text-[15px] leading-relaxed text-[#475569]">{article.excerpt}</p>
+          <div className="mt-4 space-y-3.5 text-[14.5px] leading-relaxed text-[#475569]">
+            {paragraphs.map((para, idx) => (
+              <p key={idx}>{para}</p>
+            ))}
+          </div>
 
-          <div className="mt-7 flex items-center justify-end gap-3 border-t border-[#E2E8F0] pt-5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 font-display text-[13px] font-bold text-[#475569] transition-colors hover:border-[#22409A]/40 hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
-            >
-              Close
-            </button>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
+            {article.url && (
+              <a
+                href={article.url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-display text-[13px] font-bold text-[#64748B] transition-colors hover:text-[#22409A]"
+              >
+                Open on kitwosd.com
+              </a>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -80,8 +87,8 @@ function ArticleDialog({ article, onClose, onSelectSection }) {
               }}
               className="inline-flex items-center gap-2 rounded-xl bg-[#22409A] px-5 py-2.5 font-display text-[13.5px] font-bold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
             >
-              <span>Talk with Kitwosd</span>
-              <UpRightArrow className="h-3.5 w-3.5" />
+              <span>Talk with us</span>
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -91,8 +98,7 @@ function ArticleDialog({ article, onClose, onSelectSection }) {
 }
 
 /**
- * Embers-choreographed News & Articles gallery featuring .9s hover photo zoom
- * and an accessible summary reader dialog.
+ * Official Kitwosd News & Articles band (05) displaying live posts from kitwosd.com/blog.
  */
 export default function Articles({ onSelectSection }) {
   const sectionRef = useEmbersReveal();
@@ -104,7 +110,7 @@ export default function Articles({ onSelectSection }) {
       id="blog"
       ref={sectionRef}
       aria-labelledby="articles-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-14 sm:py-20 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-16 sm:py-22 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
@@ -113,60 +119,75 @@ export default function Articles({ onSelectSection }) {
           headingId="articles-heading"
           title="Latest news &"
           accent="articles."
-          description="Field notes on software architecture, digital strategy, and developer careers in Nepal."
+          description="Practical articles from Kitwosd on digital transformation, custom software, and choosing the right IT partner in Nepal."
         />
 
-        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        {/* Balanced 2-Column Editorial Spread */}
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
           {ARTICLES.map((article, idx) => (
             <article
               key={article.id}
               data-embers="settle"
-              data-lag={idx * 140}
-              data-dist="100"
-              className="kw-stage-card group flex flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] transition-colors duration-300 hover:border-[#22409A]/50 hover:bg-white hover:shadow-[0_24px_54px_-22px_rgba(34,64,154,0.16)]"
+              data-lag={80 + idx * 140}
+              data-dist="96"
+              className="kw-stage-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-[#F8FAFC] shadow-[0_24px_56px_-26px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-[#22409A]/50 hover:bg-white"
             >
-              <div className="relative h-48 overflow-hidden bg-[#E2E8F0]">
+              <div className="relative h-56 overflow-hidden bg-[#DBEAFE] sm:h-64">
                 <img
                   src={article.image}
                   alt={article.title}
                   loading="lazy"
+                  decoding="async"
                   className="kw-stage-card-img h-full w-full object-cover"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/55 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/60 via-transparent to-transparent"
                 />
-                <span className="absolute bottom-3 left-4 rounded-md bg-white/92 px-2.5 py-0.5 font-display text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#22409A] backdrop-blur-md">
-                  {article.category}
-                </span>
+                <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 sm:inset-x-5">
+                  <span className="rounded-md bg-white/92 px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#22409A] backdrop-blur-md">
+                    {article.date}
+                  </span>
+                  <span className="rounded-md bg-[#0F172A]/60 px-2.5 py-1 font-display text-[11px] font-semibold text-white backdrop-blur-md">
+                    {article.readTime}
+                  </span>
+                </div>
               </div>
 
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                 <div>
-                  <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#64748B]">
-                    <span>{article.date}</span>
-                    <span>{article.readTime}</span>
-                  </div>
-
-                  <h3 className="kw-stage-archivo mt-3 text-[18px] font-semibold uppercase leading-snug tracking-[-0.015em] text-[#0F172A] transition-colors group-hover:text-[#22409A]">
+                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
+                    {article.category}
+                  </span>
+                  <h3 className="font-display mt-2 text-[20px] font-bold leading-snug tracking-[-0.02em] text-[#0F172A] transition-colors group-hover:text-[#22409A] sm:text-[22px]">
                     {article.title}
                   </h3>
-
-                  <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#475569]">
+                  <p className="mt-3 text-[14.5px] leading-relaxed text-[#475569]">
                     {article.excerpt}
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-[#E2E8F0] pt-4">
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#E2E8F0] pt-4">
                   <button
                     type="button"
                     onClick={() => setSelectedArticle(article)}
                     className="kw-trace-host relative inline-flex items-center gap-2 py-0.5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
                   >
-                    <span>Read summary</span>
-                    <UpRightArrow className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <span>Read article</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                     <span className="kw-trace" aria-hidden="true" />
                   </button>
+
+                  {article.url && (
+                    <a
+                      href={article.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-display text-[12px] font-semibold text-[#64748B] transition-colors hover:text-[#22409A]"
+                    >
+                      kitwosd.com
+                    </a>
+                  )}
                 </div>
               </div>
             </article>
