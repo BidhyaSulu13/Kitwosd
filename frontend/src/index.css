@@ -287,6 +287,7 @@
   .kw-stage.pre .kw-fg,
   .kw-stage.pre .kw-hero-ui,
   .kw-stage.is-transitioning .kw-plate-h1,
+  .kw-stage.is-transitioning .kw-plate-s2,
   .kw-stage.is-transitioning .kw-fg,
   .kw-stage.is-transitioning .kw-hero-ui,
   .kw-stage.is-transitioning .kw-s2-ui {
@@ -327,6 +328,19 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+  }
+
+  .kw-stage .kw-plate-s2 {
+    opacity: 0;
+  }
+
+  .kw-stage.is-s2 .kw-plate-h1 {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .kw-stage.is-s2 .kw-plate-s2 {
+    opacity: 1;
   }
 
   .kw-stage-card-img {

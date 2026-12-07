@@ -1,20 +1,42 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { SERVICES } from '../../data/kitwosd';
-import { EASE_OUT, EASE_SMOOTH, SPRING_SNAPPY, useEmbersReveal } from '../../utils/embers';
+import { SPRING_SNAPPY, useEmbersReveal } from '../../utils/embers';
 import { usePointerSpotlight } from '../../utils/hooks';
-import { ArrowRight, SectionHeader, VNotchDivider } from '../Primitives';
+import { ArrowRight, SectionHeader } from '../Primitives';
+
+const SERVICE_ACCENTS = [
+  {
+    text: 'text-[#22409A]',
+    borderHover: 'hover:border-[#22409A]/45',
+    pillBg: 'bg-[#EFF6FF]/95 text-[#22409A]',
+    bar: 'bg-[#22409A]',
+    glow: 'from-[#22409A]/15',
+  },
+  {
+    text: 'text-[#0F766E]',
+    borderHover: 'hover:border-[#0F766E]/45',
+    pillBg: 'bg-[#F0FDFA]/95 text-[#0F766E]',
+    bar: 'bg-[#0F766E]',
+    glow: 'from-[#0F766E]/15',
+  },
+  {
+    text: 'text-[#4338CA]',
+    borderHover: 'hover:border-[#4338CA]/45',
+    pillBg: 'bg-[#EEF2FF]/95 text-[#4338CA]',
+    bar: 'bg-[#4338CA]',
+    glow: 'from-[#4338CA]/15',
+  },
+];
 
 /**
- * Official Kitwosd Services band (01) featuring Web Development, Digital Marketing,
- * and App Development with live kitwosd.com photography and interactive ledger.
+ * Kitwosd Services band: 3-column architectural showcase cards
+ * for Web Development, Digital Marketing, and App Development.
  */
 export default function Services({ onSelectSection }) {
   const sectionRef = useEmbersReveal();
   const [activeId, setActiveId] = useState(SERVICES[0]?.id || 'web-development');
   const [spotRef, onPointerMove, onPointerLeave] = usePointerSpotlight('--sx', '--sy', '--sopa');
-
-  const activeService = SERVICES.find((s) => s.id === activeId) || SERVICES[0];
 
   return (
     <section
@@ -25,156 +47,99 @@ export default function Services({ onSelectSection }) {
     >
       <div
         aria-hidden="true"
-        className="kw-arch-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,#000_25%,transparent_100%)]"
+        className="kw-arch-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,#000_25%,transparent_100%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
-          index="01"
           eyebrow="What we're offering"
           headingId="services-heading"
           title="Services we're providing"
           accent="to our customers."
-          description="Our IT education and software development services bring together practical engineering, digital marketing, and hands-on training tailored for real results."
+          description="Practical software engineering, digital growth, and mobile builds crafted for businesses across Nepal."
         />
 
-        {/* Interactive Ledger + Live kitwosd.com Photography Plate */}
         <div
           ref={spotRef}
           onPointerMove={onPointerMove}
           onPointerLeave={onPointerLeave}
-          data-embers="settle"
-          data-lag="80"
-          data-dist="90"
-          className="kw-surface-spot relative mt-10 grid overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/95 shadow-[0_32px_74px_-28px_rgba(15,23,42,0.12)] lg:grid-cols-12"
+          className="kw-surface-spot mt-10 grid grid-cols-1 gap-6 md:grid-cols-3"
         >
-          {/* Left 7 Cols: 3 Official Kitwosd Services */}
-          <div className="relative z-10 flex flex-col divide-y divide-[#E2E8F0] lg:col-span-7 lg:border-r lg:border-[#E2E8F0]">
-            {SERVICES.map((service, idx) => {
-              const isSelected = service.id === activeService?.id;
-              return (
-                <button
-                  key={service.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onMouseEnter={() => setActiveId(service.id)}
-                  onFocus={() => setActiveId(service.id)}
-                  onClick={() => setActiveId(service.id)}
-                  className={`group relative flex flex-1 w-full items-center justify-between gap-4 px-5 py-6 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22409A] sm:px-7 sm:py-7 ${
-                    isSelected ? 'bg-[#EFF6FF]/65' : 'bg-transparent hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="kw-service-rail"
-                      transition={SPRING_SNAPPY}
-                      className="pointer-events-none absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-[#22409A]"
-                      aria-hidden="true"
-                    />
-                  )}
+          {SERVICES.map((service, idx) => {
+            const accent = SERVICE_ACCENTS[idx % SERVICE_ACCENTS.length];
+            const isActive = service.id === activeId;
 
-                  <div className="flex items-start gap-4 sm:items-center sm:gap-5">
-                    <span
-                      className={`font-display shrink-0 text-[24px] font-semibold tabular-nums leading-none tracking-[-0.03em] transition-colors sm:text-[28px] ${
-                        isSelected ? 'text-[#22409A]' : 'text-[#94A3B8] group-hover:text-[#22409A]/70'
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
-
-                    <div className="border-l border-[#CBD5E1] pl-4">
-                      <h3
-                        className={`font-display text-[18px] font-bold tracking-[-0.02em] transition-colors sm:text-[21px] ${
-                          isSelected ? 'text-[#22409A]' : 'text-[#0F172A]'
-                        }`}
-                      >
-                        {service.label}
-                      </h3>
-                      <p className="mt-1.5 max-w-[480px] text-[13.5px] leading-relaxed text-[#475569]">
-                        {service.desc}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-all duration-300 sm:inline-flex ${
-                      isSelected
-                        ? 'border-[#22409A] bg-[#22409A] text-white'
-                        : 'border-[#E2E8F0] bg-white text-[#64748B] group-hover:border-[#22409A]/40 group-hover:text-[#22409A]'
-                    }`}
+            return (
+              <article
+                key={service.id}
+                data-embers="settle"
+                data-lag={60 + idx * 80}
+                data-dist="84"
+                onMouseEnter={() => setActiveId(service.id)}
+                onFocus={() => setActiveId(service.id)}
+                className={`kw-stage-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-[#F8FAFC] shadow-[0_24px_56px_-28px_rgba(15,23,42,0.14)] transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_32px_68px_-26px_rgba(15,23,42,0.18)] ${accent.borderHover}`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="kw-service-card-bar"
+                    transition={SPRING_SNAPPY}
                     aria-hidden="true"
-                  >
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    className={`pointer-events-none absolute inset-x-0 top-0 z-20 h-[3px] ${accent.bar}`}
+                  />
+                )}
 
-          {/* Right 5 Cols: Live kitwosd.com Service Image & Details */}
-          {activeService && (
-            <div className="kw-stage-card relative z-10 flex flex-col justify-between bg-[#F8FAFC] lg:col-span-5">
-              <div className="relative h-56 overflow-hidden bg-[#DBEAFE] sm:h-64 lg:h-72">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.img
-                    key={activeService.id}
-                    src={activeService.image}
-                    alt={activeService.label}
+                <div className="relative h-56 overflow-hidden bg-[#EFF6FF] sm:h-60">
+                  <img
+                    src={service.image}
+                    alt={service.label}
                     loading="lazy"
                     decoding="async"
-                    initial={{ opacity: 0, scale: 1.07 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.45, ease: EASE_OUT }}
-                    className="kw-stage-card-img h-full w-full object-cover"
+                    className="kw-stage-card-img h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                </AnimatePresence>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/45 via-transparent to-transparent"
-                />
-                <VNotchDivider fill="#F8FAFC" />
-              </div>
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${accent.glow} via-transparent to-[#0F172A]/25`}
+                  />
 
-              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={activeService.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                  <span
+                    className={`font-display absolute bottom-3.5 left-4 rounded-md px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] shadow-sm backdrop-blur-md ${accent.pillBg}`}
                   >
-                    <p className="text-[14.5px] leading-relaxed text-[#334155]">
-                      {activeService.note}
-                    </p>
-
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {activeService.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 font-display text-[11.5px] font-bold text-[#0F172A]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-
-                <div className="mt-6 border-t border-[#E2E8F0] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => onSelectSection?.('contact')}
-                    className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-white shadow-[0_14px_28px_-10px_rgba(34,64,154,0.48)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
-                  >
-                    <span className="relative z-10">Talk about {activeService.label}</span>
-                    <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </button>
+                    {service.specValue}
+                  </span>
                 </div>
-              </div>
-            </div>
-          )}
+
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <h3
+                      className={`font-display text-[20px] font-bold tracking-[-0.025em] text-[#0F172A] transition-colors sm:text-[22px] ${
+                        isActive ? accent.text : ''
+                      }`}
+                    >
+                      {service.label}
+                    </h3>
+                    <p className="mt-2 text-[13.5px] leading-relaxed text-[#475569] sm:text-[14px]">
+                      {service.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+                    <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#64748B]">
+                      {service.specLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectSection?.('courses')}
+                      aria-label={`Explore ${service.label} and related courses`}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 font-display text-[12.5px] font-bold transition-transform group-hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] ${accent.text}`}
+                    >
+                      <span>Learn more</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

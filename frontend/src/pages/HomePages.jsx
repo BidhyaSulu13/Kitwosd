@@ -1,11 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Hero from '../components/home/Hero';
 import Services from '../components/home/Services';
-import Projects from '../components/home/Projects';
+import Clients from '../components/home/Clients';
 import Team from '../components/home/Team';
 import Courses from '../components/home/Courses';
 import Articles from '../components/home/Articles';
-import Contact from '../components/home/Contact';
 
 /**
  * Full Kitwosd home landing page ordered in a bright daylight Royal Cobalt cadence.
@@ -15,11 +14,10 @@ function HomePage({ onSelectSection }) {
     <main className="bg-[#F8FAFC] pt-[var(--header-h)]">
       <Hero onSelectSection={onSelectSection} />
       <Services onSelectSection={onSelectSection} />
-      <Projects />
+      <Clients />
       <Team />
       <Courses onSelectSection={onSelectSection} />
       <Articles onSelectSection={onSelectSection} />
-      <Contact />
     </main>
   );
 }

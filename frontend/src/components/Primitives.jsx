@@ -42,7 +42,6 @@ export function VNotchDivider({ fill = '#FFFFFF' }) {
  * heading, optional description or action slot, and animated hairline divider.
  */
 export function SectionHeader({
-  index,
   eyebrow,
   headingId,
   title,
@@ -56,11 +55,9 @@ export function SectionHeader({
   const titleMarkup = (
     <>
       <div className="overflow-hidden">
-        <div data-embers="caption" className="inline-flex items-center gap-3">
-          <span className="font-display text-[20px] font-bold tabular-nums leading-none tracking-[-0.02em] text-[#22409A]">
-            {index}
-          </span>
-          <span className="border-l border-[#22409A]/35 pl-3 font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
+        <div data-embers="caption" className="inline-flex items-center gap-2.5">
+          <span className="h-[2px] w-5 rounded-full bg-[#22409A]/65" aria-hidden="true" />
+          <span className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
             {eyebrow}
           </span>
         </div>

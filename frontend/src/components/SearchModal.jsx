@@ -342,7 +342,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Search services, courses, projects, team, or Lalitpur office..."
+            placeholder="Search services, courses, team, articles, or Lalitpur office..."
             className="w-full bg-transparent font-sans text-[16px] text-[#0F172A] placeholder:text-[#64748B]/75 focus:outline-none sm:text-[15px]"
           />
 

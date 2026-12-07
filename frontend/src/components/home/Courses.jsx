@@ -19,7 +19,7 @@ export default function Courses({ onSelectSection }) {
       id="courses"
       ref={sectionRef}
       aria-labelledby="courses-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/60 py-16 sm:py-22 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#FAF8F5] py-16 sm:py-22 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
@@ -49,22 +49,22 @@ export default function Courses({ onSelectSection }) {
                     onClick={() => setSelectedId(course.id)}
                     onMouseEnter={() => setSelectedId(course.id)}
                     onFocus={() => setSelectedId(course.id)}
-                    className={`relative flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22409A] sm:px-5 sm:py-3.5 ${
-                      isSelected ? 'bg-[#EFF6FF]/75' : 'bg-transparent hover:bg-[#F8FAFC]'
+                    className={`relative flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309] sm:px-5 sm:py-3.5 ${
+                      isSelected ? 'bg-[#FFFBEB]' : 'bg-transparent hover:bg-[#F8FAFC]'
                     }`}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="kw-course-rail"
                         transition={SPRING_SNAPPY}
-                        className="pointer-events-none absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-[#22409A]"
+                        className="pointer-events-none absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-[#B45309]"
                         aria-hidden="true"
                       />
                     )}
 
                     <span
                       className={`font-display text-[14px] font-bold tracking-[-0.015em] transition-colors sm:text-[15px] ${
-                        isSelected ? 'text-[#22409A]' : 'text-[#0F172A]'
+                        isSelected ? 'text-[#B45309]' : 'text-[#0F172A]'
                       }`}
                     >
                       {course.label}
@@ -72,7 +72,7 @@ export default function Courses({ onSelectSection }) {
 
                     <span
                       className={`font-display shrink-0 text-[15px] font-bold tabular-nums leading-none ${
-                        isSelected ? 'text-[#22409A]' : 'text-[#94A3B8]'
+                        isSelected ? 'text-[#B45309]' : 'text-[#94A3B8]'
                       }`}
                     >
                       0{idx + 1}
@@ -87,7 +87,7 @@ export default function Courses({ onSelectSection }) {
           <div data-embers="settle" data-lag="140" data-dist="104" className="lg:col-span-7">
             {activeCourse && (
               <div className="kw-stage-card relative overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_32px_72px_-24px_rgba(15,23,42,0.16)]">
-                <div className="relative h-52 overflow-hidden bg-[#DBEAFE] sm:h-60">
+                <div className="relative h-52 overflow-hidden bg-[#FEF3C7] sm:h-60">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.img
                       key={activeCourse.id}
@@ -119,7 +119,7 @@ export default function Courses({ onSelectSection }) {
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.24, ease: EASE_SMOOTH }}
                     >
-                      <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
+                      <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#B45309]">
                         {activeCourse.specValue}
                       </span>
 
@@ -160,7 +160,7 @@ export default function Courses({ onSelectSection }) {
                     <button
                       type="button"
                       onClick={() => onSelectSection?.('contact')}
-                      className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-6 font-display text-[13px] font-bold text-white shadow-[0_14px_28px_-10px_rgba(34,64,154,0.48)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:w-auto"
+                      className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#B45309] px-6 font-display text-[13px] font-bold text-white shadow-[0_14px_28px_-10px_rgba(180,83,9,0.42)] transition-colors hover:bg-[#D97706] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:w-auto"
                     >
                       <span className="relative z-10">Ask about syllabus</span>
                       <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SITE_INFO } from '../../data/kitwosd';
-import { buildSettleKeyframes, CIN, COUT, prefersReducedMotion, QOUT } from '../../utils/embers';
+import { MEDIA, MILESTONES, SITE_INFO } from '../../data/kitwosd';
+import { CIN, COUT, prefersReducedMotion, QOUT } from '../../utils/embers';
 import { ArrowRight } from '../Primitives';
 import VideoRibbon from './VideoRibbon';
 
 const HERO_CAPTIONS = [
   { num: '01', title: 'Web Development', sub: 'Custom sites & web apps', sectionId: 'services' },
   { num: '02', title: 'Mobile Apps', sub: 'Android & iOS builds', sectionId: 'services' },
-  { num: '03', title: 'Cloud & SEO', sub: 'Growth & daily support', sectionId: 'services' },
+  { num: '03', title: 'Digital Marketing', sub: 'SEO, ads & online growth', sectionId: 'services' },
   { num: '04', title: 'IT Training', sub: 'Hands-on in Lalitpur', sectionId: 'courses' },
 ];
 
@@ -15,10 +15,9 @@ const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)
 
 /**
  * Two-state Embers-choreographed Kitwosd Hero stage:
- * - Fully GPU-composited WAAPI transitions (camera pan, masks, 55-keyframe settle)
- * - Scoped scroll/swipe inside Hero strictly above the V-split envelope flaps
- * - Dedicated 3-zone fluid layout for mobile & tablet (<lg) with zero overlap,
- *   plus edge-pinned responsive coordinates for laptops, desktops, and ultrawides (lg+)
+ * - State 1 (closed envelope): automatic VideoRibbon -> 3x2 grid cycle inside the backdrop
+ * - Scoped wheel/swipe above the V-split envelope flaps transitions State 1 <-> State 2
+ * - State 2 (opened envelope): camera pans to collaborative studio plate + 3 service cards
  */
 function Hero({ onSelectSection }) {
   // 'pre' | 'h1' | 'transitioning' | 's2'
@@ -26,22 +25,36 @@ function Hero({ onSelectSection }) {
 
   const stageRef = useRef(null);
   const plateH1Ref = useRef(null);
+  const plateS2Ref = useRef(null);
   const fgRef = useRef(null);
   const wordRef = useRef(null);
   const logoMarkRef = useRef(null);
   const flankLRef = useRef(null);
   const flankRRef = useRef(null);
   const titleInnerRef = useRef(null);
+  const wingLRef = useRef(null);
+  const wingRRef = useRef(null);
+  const wingLInnerRef = useRef(null);
+  const wingRInnerRef = useRef(null);
+  const wingLineRefs = useRef([]);
+  const wingItemRefs = useRef([]);
   const captionRefs = useRef([]);
 
+  const s2CardRef = useRef(null);
   const s2TitleRef = useRef(null);
   const s2BodyRef = useRef(null);
   const s2ArrowRef = useRef(null);
+  const s2PanelRef = useRef(null);
 
   const animsRef = useRef([]);
   const timersRef = useRef([]);
-  const stateRef = useRef('h1'); // logical state: 'h1' | 's2'
-  const ribbonTargetRef = useRef(0.18); // continuous 0..1 automatic progress for VideoRibbon
+  const lockedRef = useRef(true);
+  const stateRef = useRef('h1'); // logical target: 'h1' | 's2'
+  const ribbonTargetRef = useRef(0.15); // automatic 0..1 progress inside State 1
+  const wheelAccRef = useRef(0);
+  const wheelResetTimerRef = useRef(null);
+  const inertiaUntilRef = useRef(0);
+  const touchStartYRef = useRef(null);
 
   const trackAnim = useCallback((el, keyframes, options) => {
     if (!el || typeof el.animate !== 'function') return null;
@@ -65,6 +78,49 @@ function Hero({ onSelectSection }) {
     timersRef.current.push(id);
     return id;
   }, []);
+
+  /**
+   * GPU-composited camera arc panning & cross-dissolving between plate-h1 and plate-s2.
+   */
+  const runCamera = useCallback(
+    (forward, delay, duration) => {
+      const p1 = plateH1Ref.current;
+      const p2 = plateS2Ref.current;
+      if (!p1 || !p2) return;
+
+      const p1Start = forward
+        ? 'translate3d(0%, 0, 0) scale(1)'
+        : 'translate3d(-3.2%, 0, 0) scale(1.08)';
+      const p1End = forward
+        ? 'translate3d(-3.2%, 0, 0) scale(1.08)'
+        : 'translate3d(0%, 0, 0) scale(1)';
+
+      const p2Start = forward
+        ? 'translate3d(3.2%, 0, 0) scale(1.08)'
+        : 'translate3d(0%, 0, 0) scale(1)';
+      const p2End = forward
+        ? 'translate3d(0%, 0, 0) scale(1)'
+        : 'translate3d(3.2%, 0, 0) scale(1.08)';
+
+      trackAnim(
+        p1,
+        [
+          { transform: p1Start, opacity: forward ? 1 : 0 },
+          { transform: p1End, opacity: forward ? 0 : 1 },
+        ],
+        { delay, duration, easing: COUT }
+      );
+      trackAnim(
+        p2,
+        [
+          { transform: p2Start, opacity: forward ? 0 : 1 },
+          { transform: p2End, opacity: forward ? 1 : 0 },
+        ],
+        { delay, duration, easing: COUT }
+      );
+    },
+    [trackAnim]
+  );
 
   /** Play Hero entrance choreography (initial load & reverse return). */
   const playHeroIn = useCallback(
@@ -102,12 +158,26 @@ function Hero({ onSelectSection }) {
           { opacity: 0, transform: 'translate3d(0, 32px, 0) scale(0.9)' },
           { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
         ],
-        {
-          delay: baseOffset + 300,
-          duration: 620,
-          easing: COUT,
-        }
+        { delay: baseOffset + 300, duration: 620, easing: COUT }
       );
+      if (!includeInitialChrome) {
+        trackAnim(
+          wingLRef.current,
+          [
+            { opacity: 0, transform: 'translate3d(-32px, 10px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ],
+          { delay: baseOffset + 260, duration: 760, easing: COUT }
+        );
+        trackAnim(
+          wingRRef.current,
+          [
+            { opacity: 0, transform: 'translate3d(32px, 10px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ],
+          { delay: baseOffset + 320, duration: 760, easing: COUT }
+        );
+      }
 
       const captionDelays = [460, 540, 610, 660];
       captionRefs.current.forEach((el, idx) => {
@@ -127,7 +197,8 @@ function Hero({ onSelectSection }) {
 
   /** Transition State 1 (Hero) -> State 2 (Showcase) smoothly in ~1.25s. */
   const goS2 = useCallback(() => {
-    if (stateRef.current === 's2') return;
+    if (lockedRef.current || stateRef.current === 's2') return;
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
 
     if (prefersReducedMotion()) {
       stateRef.current = 's2';
@@ -135,7 +206,9 @@ function Hero({ onSelectSection }) {
       return;
     }
 
+    lockedRef.current = true;
     stateRef.current = 's2';
+    wheelAccRef.current = 0;
     clearTimers();
     cancelAllAnims();
     setPhase('transitioning');
@@ -151,6 +224,22 @@ function Hero({ onSelectSection }) {
       titleInnerRef.current,
       [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(0, -106%, 0)' }],
       { delay: 0, duration: 300, easing: CIN }
+    );
+    trackAnim(
+      wingLRef.current,
+      [
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        { opacity: 0, transform: 'translate3d(-28px, 0, 0)' },
+      ],
+      { delay: 0, duration: 320, easing: CIN }
+    );
+    trackAnim(
+      wingRRef.current,
+      [
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        { opacity: 0, transform: 'translate3d(28px, 0, 0)' },
+      ],
+      { delay: 30, duration: 320, easing: CIN }
     );
     captionRefs.current.forEach((el, idx) => {
       trackAnim(
@@ -169,37 +258,69 @@ function Hero({ onSelectSection }) {
     );
     trackAnim(
       flankLRef.current,
-      [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(-52%, 0, 0)' }],
-      { delay: 20, duration: 480, easing: CIN }
+      [
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+        { transform: 'translate3d(-52%, 0, 0)', opacity: 0 },
+      ],
+      { delay: 20, duration: 500, easing: CIN }
     );
     trackAnim(
       flankRRef.current,
-      [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(52%, 0, 0)' }],
-      { delay: 70, duration: 450, easing: CIN }
+      [
+        { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+        { transform: 'translate3d(52%, 0, 0)', opacity: 0 },
+      ],
+      { delay: 70, duration: 480, easing: CIN }
     );
 
-    const stageH = Math.min(stageRef.current?.clientHeight || window.innerHeight, 680);
-    const s2Frames = buildSettleKeyframes(stageH * 0.62, false, 'smooth');
-    const s2Entries = [
-      { el: s2TitleRef.current, lag: 0 },
-      { el: s2BodyRef.current, lag: 70 },
-      { el: s2ArrowRef.current, lag: 110 },
-    ];
-    s2Entries.forEach(({ el, lag }) => {
-      trackAnim(el, s2Frames, { delay: 140 + lag, duration: 1050, easing: 'linear' });
+    trackAnim(
+      s2CardRef.current,
+      [
+        { opacity: 0, transform: 'translate3d(0, 36px, 0) scale(0.97)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+      ],
+      { delay: 180, duration: 780, easing: QOUT }
+    );
+    trackAnim(
+      s2PanelRef.current,
+      [
+        { opacity: 0, transform: 'translate3d(0, 42px, 0) scale(0.97)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+      ],
+      { delay: 280, duration: 820, easing: QOUT }
+    );
+
+    [
+      { el: s2TitleRef.current, delay: 260 },
+      { el: s2BodyRef.current, delay: 330 },
+      { el: s2ArrowRef.current, delay: 400 },
+    ].forEach(({ el, delay }) => {
+      trackAnim(
+        el,
+        [
+          { opacity: 0, transform: 'translate3d(0, 16px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        { delay, duration: 620, easing: COUT }
+      );
     });
+
+    runCamera(true, 180, 1020);
 
     schedule(() => {
       setPhase('s2');
       requestAnimationFrame(() => {
         cancelAllAnims();
+        lockedRef.current = false;
+        inertiaUntilRef.current = performance.now() + 260;
       });
     }, 1260);
-  }, [cancelAllAnims, clearTimers, schedule, trackAnim]);
+  }, [cancelAllAnims, clearTimers, runCamera, schedule, trackAnim]);
 
   /** Transition State 2 -> State 1 (Hero) smoothly in ~1.25s. */
   const goH1 = useCallback(() => {
-    if (stateRef.current === 'h1') return;
+    if (lockedRef.current || stateRef.current === 'h1') return;
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
 
     if (prefersReducedMotion()) {
       stateRef.current = 'h1';
@@ -207,33 +328,59 @@ function Hero({ onSelectSection }) {
       return;
     }
 
+    lockedRef.current = true;
     stateRef.current = 'h1';
+    wheelAccRef.current = 0;
     clearTimers();
     cancelAllAnims();
     setPhase('transitioning');
 
-    const stageH = Math.min(stageRef.current?.clientHeight || window.innerHeight, 680);
-    const s2OutFrames = buildSettleKeyframes(stageH * 0.52, true, 'smooth');
-    const s2ExitEntries = [
-      { el: s2TitleRef.current, lag: 60 },
-      { el: s2BodyRef.current, lag: 20 },
-      { el: s2ArrowRef.current, lag: 0 },
-    ];
-    s2ExitEntries.forEach(({ el, lag }) => {
-      trackAnim(el, s2OutFrames, { delay: lag, duration: 680, easing: 'linear' });
+    [
+      { el: s2ArrowRef.current, delay: 0 },
+      { el: s2BodyRef.current, delay: 25 },
+      { el: s2TitleRef.current, delay: 50 },
+    ].forEach(({ el, delay }) => {
+      trackAnim(
+        el,
+        [
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          { opacity: 0, transform: 'translate3d(0, -10px, 0)' },
+        ],
+        { delay, duration: 260, easing: CIN }
+      );
     });
 
+    trackAnim(
+      s2PanelRef.current,
+      [
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        { opacity: 0, transform: 'translate3d(0, 28px, 0) scale(0.97)' },
+      ],
+      { delay: 40, duration: 420, easing: CIN }
+    );
+    trackAnim(
+      s2CardRef.current,
+      [
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+        { opacity: 0, transform: 'translate3d(0, 24px, 0) scale(0.97)' },
+      ],
+      { delay: 80, duration: 420, easing: CIN }
+    );
+
+    runCamera(false, 100, 980);
     playHeroIn(240, false);
 
     schedule(() => {
       setPhase('h1');
       requestAnimationFrame(() => {
         cancelAllAnims();
+        lockedRef.current = false;
+        inertiaUntilRef.current = performance.now() + 220;
       });
     }, 1320);
-  }, [cancelAllAnims, clearTimers, playHeroIn, schedule, trackAnim]);
+  }, [cancelAllAnims, clearTimers, playHeroIn, runCamera, schedule, trackAnim]);
 
-  // Initial Load Sequence + Automatic Ribbon-to-Grid Choreography (zero scroll hijacking)
+  // Initial Load Sequence + Automatic Ribbon-to-Grid Cycle strictly inside State 1 (closed envelope)
   useEffect(() => {
     const stage = stageRef.current;
     const reduced = prefersReducedMotion();
@@ -242,23 +389,48 @@ function Hero({ onSelectSection }) {
     let rafId = null;
     let lastNow = performance.now();
     let cycleSec = 0;
+    let wingSec = 0;
+    let wingFocus = 0;
 
-    const RIBBON_SWEEP_SEC = 5.8;
-    const GRID_LAND_SEC = 2.4;
-    const GRID_HOLD_SEC = 3.6;
-    const RETURN_SEC = 2.2;
-    const CYCLE_TOTAL = RIBBON_SWEEP_SEC + GRID_LAND_SEC + GRID_HOLD_SEC + RETURN_SEC;
+    const FORWARD_SEC = 3.2;
+    const WING_DELAY_AFTER_IMAGES = 0.25;
+    const WING_DURATION = 1.45;
+    const CURVE_STEPS = 120;
+    // Action-movie speed ramp: fast entry -> dramatic ~9.5x bullet-time slow-mo near camera -> snap back to fast settle
+    const timeAtC = [0];
+    for (let i = 1; i <= CURVE_STEPS; i++) {
+      const c = (i - 0.5) / CURVE_STEPS;
+      const slow = 1 + 8.5 * Math.exp(-(((c - 0.22) / 0.065) ** 2));
+      const endEase = 1 + 0.15 * (Math.exp(-((c / 0.06) ** 2)) + Math.exp(-(((1 - c) / 0.06) ** 2)));
+      timeAtC.push(timeAtC[i - 1] + slow * endEase);
+    }
+    const totalT = timeAtC[CURVE_STEPS];
+    const cinematicCurve = (t) => {
+      const target = Math.min(1, Math.max(0, t)) * totalT;
+      let k = 0;
+      while (k < CURVE_STEPS - 1 && timeAtC[k + 1] < target) k++;
+      const spanT = timeAtC[k + 1] - timeAtC[k] || 1;
+      return (k + (target - timeAtC[k]) / spanT) / CURVE_STEPS;
+    };
 
     const startIntro = () => {
       if (started) return;
       started = true;
       setPhase('h1');
-      if (!reduced) {
-        playHeroIn(0, true);
-        schedule(() => {
-          if (stateRef.current === 'h1') cancelAllAnims();
-        }, 1250);
+      if (reduced) {
+        ribbonTargetRef.current = 1;
+        lockedRef.current = false;
+        return;
       }
+      playHeroIn(0, true);
+      schedule(() => {
+        lockedRef.current = false;
+      }, 650);
+      schedule(() => {
+        if (stateRef.current === 'h1' && !lockedRef.current) {
+          cancelAllAnims();
+        }
+      }, 1250);
     };
 
     const fontsReady = document.fonts?.ready || Promise.resolve();
@@ -278,28 +450,71 @@ function Hero({ onSelectSection }) {
     const tick = (now) => {
       const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
       lastNow = now;
+      let settled = false;
 
-      if (started && !reduced && inView && !document.hidden) {
-        cycleSec = (cycleSec + dt) % CYCLE_TOTAL;
+      if (started && !reduced && inView && !document.hidden && stateRef.current === 'h1') {
+        cycleSec = Math.min(FORWARD_SEC + WING_DELAY_AFTER_IMAGES + WING_DURATION, cycleSec + dt);
+        const ribbonT = Math.min(1, cycleSec / FORWARD_SEC);
+        ribbonTargetRef.current =
+          cycleSec >= FORWARD_SEC ? 1 : 0.15 + cinematicCurve(ribbonT) * 0.85;
 
-        if (cycleSec < RIBBON_SWEEP_SEC) {
-          const t = cycleSec / RIBBON_SWEEP_SEC;
-          ribbonTargetRef.current = 0.18 + t * 0.42;
-          if (stateRef.current !== 'h1') goH1();
-        } else if (cycleSec < RIBBON_SWEEP_SEC + GRID_LAND_SEC) {
-          const t = (cycleSec - RIBBON_SWEEP_SEC) / GRID_LAND_SEC;
-          ribbonTargetRef.current = 0.6 + t * 0.4;
-          if (stateRef.current !== 's2') goS2();
-        } else if (cycleSec < RIBBON_SWEEP_SEC + GRID_LAND_SEC + GRID_HOLD_SEC) {
-          ribbonTargetRef.current = 1;
+        // Keep "Build Bold" and "What We Deliver" hidden until ALL image animations finish,
+        // then execute their entrance + 1 -> 2 -> 3 popup sequence
+        if (cycleSec > FORWARD_SEC + WING_DELAY_AFTER_IMAGES) {
+          wingSec = Math.min(WING_DURATION, cycleSec - FORWARD_SEC - WING_DELAY_AFTER_IMAGES);
+          wingFocus = wingSec / WING_DURATION;
         } else {
-          const t = (cycleSec - RIBBON_SWEEP_SEC - GRID_LAND_SEC - GRID_HOLD_SEC) / RETURN_SEC;
-          ribbonTargetRef.current = 1 - t * 0.82;
-          if (stateRef.current !== 'h1') goH1();
+          wingFocus = 0;
         }
+        if (cycleSec >= FORWARD_SEC + WING_DELAY_AFTER_IMAGES + WING_DURATION) {
+          wingFocus = 1;
+          settled = true;
+        }
+
+        const eased = 1 - (1 - wingFocus) ** 3;
+        const wingOpacity = eased.toFixed(3);
+        const wingShift = (36 * (1 - eased)).toFixed(2);
+        const wingScale = (0.95 + 0.05 * eased).toFixed(4);
+        const wingBlur = (3 * (1 - eased)).toFixed(2);
+        const barScale = eased.toFixed(3);
+        if (wingLInnerRef.current) {
+          wingLInnerRef.current.style.opacity = wingFocus > 0 ? '1' : '0';
+        }
+        if (wingRInnerRef.current) {
+          wingRInnerRef.current.style.opacity = wingOpacity;
+          wingRInnerRef.current.style.transform = `translate3d(${wingShift}px, 0, 0) scale(${wingScale})`;
+          wingRInnerRef.current.style.filter = wingBlur > 0.05 ? `blur(${wingBlur}px)` : 'none';
+          wingRInnerRef.current.style.setProperty('--wing-p', barScale);
+        }
+
+        // Masked line-by-line drop animation for Kitwosd's left-wing statement
+        const lineStarts = [0.0, 0.1, 0.2, 0.34, 0.48];
+        wingLineRefs.current.forEach((el, idx) => {
+          if (!el) return;
+          const start = lineStarts[idx] ?? 0;
+          const u = Math.min(1, Math.max(0, (wingFocus - start) / 0.44));
+          const dropOut = 1 - (1 - u) ** 3;
+          const dropY = (-108 * (1 - dropOut)).toFixed(2);
+          el.style.opacity = dropOut.toFixed(3);
+          el.style.transform = `translate3d(0, ${dropY}%, 0)`;
+        });
+
+        // Sequential 1 -> 2 -> 3 popup animation for the right-wing capability cards
+        const itemStarts = [0.12, 0.38, 0.64];
+        wingItemRefs.current.forEach((el, idx) => {
+          if (!el) return;
+          const start = itemStarts[idx] ?? 0;
+          const u = Math.min(1, Math.max(0, (wingFocus - start) / 0.36));
+          const popOut = 1 - (1 - u) ** 3;
+          const back = u === 1 ? 1 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
+          const itemScale = (0.84 + 0.16 * back).toFixed(4);
+          const itemY = (22 * (1 - popOut)).toFixed(2);
+          el.style.opacity = popOut.toFixed(3);
+          el.style.transform = `translate3d(0, ${itemY}px, 0) scale(${itemScale})`;
+        });
       }
 
-      rafId = requestAnimationFrame(tick);
+      rafId = settled ? null : requestAnimationFrame(tick);
     };
 
     if (!reduced) {
@@ -313,7 +528,145 @@ function Hero({ onSelectSection }) {
       clearTimers();
       cancelAllAnims();
     };
-  }, [cancelAllAnims, clearTimers, goH1, goS2, playHeroIn, schedule]);
+  }, [cancelAllAnims, clearTimers, playHeroIn, schedule]);
+
+  // Scoped wheel & touch switcher: active inside the Hero stage ABOVE the V-split envelope flaps
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const isBlockedByOverlay = () => document.body.style.overflow === 'hidden';
+
+    /**
+     * Returns true only when (clientX, clientY) is inside the Hero section
+     * and strictly ABOVE the white V-split envelope flaps at any breakpoint.
+     * Mirrors the exact SVG polygon edges: (0,35) -> (720,395) -> (1440,35) in viewBox 1440x420.
+     */
+    const isInHeroScrollZone = (clientX, clientY) => {
+      const stageRect = stage.getBoundingClientRect();
+      if (
+        clientX < stageRect.left ||
+        clientX > stageRect.right ||
+        clientY < stageRect.top ||
+        clientY > stageRect.bottom
+      ) {
+        return false;
+      }
+
+      const flankRect = flankLRef.current?.getBoundingClientRect();
+      const fgRect = fgRef.current?.getBoundingClientRect() || stageRect;
+      const flankHeight = flankRect?.height || fgRect.height * 0.56;
+      const flankTop = flankRect?.top ?? fgRect.bottom - flankHeight;
+
+      const nx = Math.min(1, Math.max(0, (clientX - fgRect.left) / (fgRect.width || 1)));
+      const distFromCenter = Math.abs(nx - 0.5) * 2;
+      const ySvg = 335 - distFromCenter * 300;
+      const diagonalY = flankTop + (ySvg / 420) * flankHeight;
+
+      return clientY < diagonalY;
+    };
+
+    const accumulateWheel = (direction, delta, onTrigger) => {
+      const sameDir = direction > 0 ? wheelAccRef.current >= 0 : wheelAccRef.current <= 0;
+      wheelAccRef.current = sameDir ? wheelAccRef.current + delta : delta;
+      clearTimeout(wheelResetTimerRef.current);
+      wheelResetTimerRef.current = setTimeout(() => {
+        wheelAccRef.current = 0;
+      }, 220);
+
+      if (direction > 0 ? wheelAccRef.current >= 10 : wheelAccRef.current <= -10) {
+        wheelAccRef.current = 0;
+        onTrigger();
+      }
+    };
+
+    const onWheel = (e) => {
+      if (isBlockedByOverlay()) return;
+      if (window.scrollY > 24 || !isInHeroScrollZone(e.clientX, e.clientY)) return;
+
+      const dy = e.deltaY;
+      if (Math.abs(dy) < 0.5) return;
+
+      const normalized =
+        e.deltaMode === 1 ? dy * 28 : e.deltaMode === 2 ? dy * 320 : dy;
+
+      if (lockedRef.current || performance.now() < inertiaUntilRef.current) {
+        e.preventDefault();
+        return;
+      }
+
+      if (stateRef.current === 'h1' && normalized > 0) {
+        e.preventDefault();
+        accumulateWheel(1, normalized, goS2);
+      } else if (stateRef.current === 's2' && normalized < 0) {
+        e.preventDefault();
+        accumulateWheel(-1, normalized, goH1);
+      }
+    };
+
+    const onKeyDown = (e) => {
+      if (isBlockedByOverlay() || window.scrollY > 24) return;
+      if (!stage.contains(document.activeElement)) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (
+        (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') &&
+        stateRef.current === 'h1'
+      ) {
+        e.preventDefault();
+        goS2();
+      } else if ((e.key === 'ArrowUp' || e.key === 'PageUp') && stateRef.current === 's2') {
+        e.preventDefault();
+        goH1();
+      }
+    };
+
+    const onTouchStart = (e) => {
+      if (isBlockedByOverlay() || window.scrollY > 24) {
+        touchStartYRef.current = null;
+        return;
+      }
+      const touch = e.touches[0];
+      if (!touch || !isInHeroScrollZone(touch.clientX, touch.clientY)) {
+        touchStartYRef.current = null;
+        return;
+      }
+      touchStartYRef.current = touch.clientY;
+    };
+
+    const onTouchMove = (e) => {
+      if (touchStartYRef.current === null || isBlockedByOverlay() || window.scrollY > 24) return;
+      const dy = touchStartYRef.current - (e.touches[0]?.clientY ?? touchStartYRef.current);
+
+      if (lockedRef.current) {
+        e.preventDefault();
+        return;
+      }
+      if (stateRef.current === 'h1' && dy > 18) {
+        e.preventDefault();
+        touchStartYRef.current = null;
+        goS2();
+      } else if (stateRef.current === 's2' && dy < -18) {
+        e.preventDefault();
+        touchStartYRef.current = null;
+        goH1();
+      }
+    };
+
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    stage.addEventListener('keydown', onKeyDown);
+    stage.addEventListener('touchstart', onTouchStart, { passive: true });
+    stage.addEventListener('touchmove', onTouchMove, { passive: false });
+
+    return () => {
+      clearTimeout(wheelResetTimerRef.current);
+      stage.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('keydown', onKeyDown);
+      stage.removeEventListener('touchstart', onTouchStart);
+      stage.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [goH1, goS2]);
 
   const stageStateClass =
     phase === 'pre'
@@ -331,45 +684,54 @@ function Hero({ onSelectSection }) {
       aria-label="Kitwosd showcase"
       className={`kw-stage relative h-[calc(100svh-var(--header-h))] max-h-[820px] min-h-[560px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:min-h-[620px] lg:max-h-none lg:min-h-[440px] ${stageStateClass}`}
     >
-      {/* Layer 1: Scroll-driven 3D Video Ribbon -> 3x2 Grid */}
-      <div
-        ref={plateH1Ref}
+      {/* Layer 0: Persistent Studio Background Image + Subtle Daylight Grid */}
+      <img
+        src={MEDIA.studioWide}
+        alt=""
         aria-hidden="true"
-        className="kw-plate-h1 pointer-events-none absolute inset-0 origin-center overflow-hidden bg-[#EFF6FF]"
-      >
-        <VideoRibbon targetRef={ribbonTargetRef} />
-      </div>
+        fetchPriority="high"
+        decoding="async"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
+      />
+      <div
+        aria-hidden="true"
+        className="kw-arch-grid pointer-events-none absolute inset-0 opacity-35 [mask-image:radial-gradient(ellipse_78%_70%_at_50%_42%,#000_25%,transparent_100%)]"
+      />
 
-      {/* Layer 3: Bright Daylight Sky-Alabaster Editorial Shade */}
+      {/* Layer 2: Section 2 Plate */}
+      <img
+        ref={plateS2Ref}
+        src={MEDIA.tableCollab}
+        alt="Kitwosd collaborative product table"
+        decoding="async"
+        className="kw-plate-s2 pointer-events-none absolute inset-0 h-full w-full origin-center object-cover object-center"
+      />
+
+      {/* Layer 3: Bright Daylight Sky-Alabaster Editorial Shade (veils background photos while keeping ribbon cards crisp) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(248,250,252,0.88) 0%, rgba(248,250,252,0.42) 26%, rgba(239,246,255,0.28) 50%, rgba(248,250,252,0.48) 76%, rgba(248,250,252,0.90) 100%)',
+            'linear-gradient(to bottom, rgba(248,250,252,0.88) 0%, rgba(248,250,252,0.52) 28%, rgba(239,246,255,0.42) 52%, rgba(248,250,252,0.56) 78%, rgba(248,250,252,0.92) 100%)',
         }}
       />
 
-      {/* Layer 4: Foreground Box (Kitwosd Logo Emblem + V-Split Flanks) */}
+      {/* Layer 1: Automatic VideoRibbon -> 3x2 Grid inside State 1 (renders crisp above the background veil) */}
+      <div
+        ref={plateH1Ref}
+        aria-hidden="true"
+        className="kw-plate-h1 pointer-events-none absolute inset-0 origin-center overflow-hidden"
+      >
+        <VideoRibbon targetRef={ribbonTargetRef} active={phase !== 's2'} />
+      </div>
+
+      {/* Layer 4: Foreground Box (V-Split Flanks + Wax-Seal Logo Emblem at the V Apex) */}
       <div
         ref={fgRef}
         className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[62%] overflow-hidden sm:h-[60%] lg:h-[min(100%,calc(720*var(--s)))]"
       >
-        <div
-          ref={wordRef}
-          className="absolute inset-x-0 bottom-[38%] flex items-center justify-center sm:bottom-[34%] lg:bottom-[15%]"
-        >
-          <img
-            ref={logoMarkRef}
-            src={SITE_INFO.logo}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            className="h-[clamp(112px,31vw,166px)] w-[clamp(112px,31vw,166px)] rounded-full object-contain shadow-[0_24px_60px_-14px_rgba(34,64,154,0.42)] ring-4 ring-white/85 sm:h-[clamp(152px,23vw,210px)] sm:w-[clamp(152px,23vw,210px)] lg:h-[clamp(150px,calc(275*var(--u)),300px)] lg:w-[clamp(150px,calc(275*var(--u)),300px)]"
-          />
-        </div>
-
-        {/* Left V-Split Frosted Architectural Flank (untouched shape) */}
+        {/* Left V-Split Frosted Architectural Flank */}
         <div
           ref={flankLRef}
           aria-hidden="true"
@@ -384,12 +746,12 @@ function Hero({ onSelectSection }) {
                 <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.92" />
               </linearGradient>
             </defs>
-            <polygon points="0,35 720,395 720,420 0,420" fill="url(#kwFlankL)" />
-            <line x1="0" y1="35" x2="720" y2="395" stroke="#22409A" strokeWidth="2.4" strokeOpacity="0.48" />
+            <polygon points="0,35 720,335 720,420 0,420" fill="url(#kwFlankL)" />
+            <line x1="0" y1="35" x2="720" y2="335" stroke="#22409A" strokeWidth="2.4" strokeOpacity="0.48" />
           </svg>
         </div>
 
-        {/* Right V-Split Frosted Architectural Flank (untouched shape) */}
+        {/* Right V-Split Frosted Architectural Flank */}
         <div
           ref={flankRRef}
           aria-hidden="true"
@@ -404,14 +766,215 @@ function Hero({ onSelectSection }) {
                 <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.92" />
               </linearGradient>
             </defs>
-            <polygon points="1440,35 720,395 720,420 1440,420" fill="url(#kwFlankR)" />
-            <line x1="1440" y1="35" x2="720" y2="395" stroke="#0EA5E9" strokeWidth="2.4" strokeOpacity="0.58" />
+            <polygon points="1440,35 720,335 720,420 1440,420" fill="url(#kwFlankR)" />
+            <line x1="1440" y1="35" x2="720" y2="335" stroke="#0EA5E9" strokeWidth="2.4" strokeOpacity="0.58" />
           </svg>
+        </div>
+
+        {/* Scaled-down Logo Seal anchored right over the V apex (clears 2x2 mobile dock cleanly) */}
+        <div
+          ref={wordRef}
+          className="absolute inset-x-0 bottom-[31%] z-10 flex items-center justify-center sm:bottom-[26%] lg:bottom-[4.5%]"
+        >
+          <img
+            ref={logoMarkRef}
+            src={SITE_INFO.logo}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            className="h-[68px] w-[68px] rounded-full object-contain shadow-[0_14px_34px_-8px_rgba(34,64,154,0.45)] ring-[3px] ring-white/95 sm:h-[88px] sm:w-[88px] lg:h-[clamp(98px,calc(154*var(--u)),168px)] lg:w-[clamp(98px,calc(154*var(--u)),168px)]"
+          />
         </div>
       </div>
 
-      {/* Layer 5: State 1 (Hero) UI — clean centered headline + bottom caption bar */}
-      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-4 pb-3.5 pt-5 sm:px-6 sm:pb-4 sm:pt-7 lg:block lg:p-0">
+      {/* Layer 5: State 1 (Hero) UI — side wings framing the 3-2-1 arrow + bottom caption bar */}
+      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-end px-4 pb-3.5 pt-5 sm:px-6 sm:pb-4 sm:pt-7 lg:block lg:p-0">
+        {/* Left Wing: High-Impact Architectural Headline & CTAs (lg+ only) */}
+        <div
+          ref={wingLRef}
+          className={`hidden lg:block lg:absolute lg:left-[calc(28*var(--u))] lg:top-[11%] lg:w-[20%] lg:max-w-[280px] transition-opacity duration-300 ${
+            phase === 's2' ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
+          }`}
+        >
+          <div ref={wingLInnerRef} className="will-change-transform">
+            <h2 className="font-display text-[clamp(28px,calc(38*var(--u)),44px)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#0F172A]">
+              <span className="block overflow-hidden">
+                <span
+                  ref={(el) => {
+                    wingLineRefs.current[0] = el;
+                  }}
+                  className="block will-change-transform"
+                >
+                  Making
+                </span>
+              </span>
+              <span className="block overflow-hidden">
+                <span
+                  ref={(el) => {
+                    wingLineRefs.current[1] = el;
+                  }}
+                  className="block will-change-transform"
+                >
+                  Things
+                </span>
+              </span>
+              <span className="block overflow-hidden">
+                <span
+                  ref={(el) => {
+                    wingLineRefs.current[2] = el;
+                  }}
+                  className="block bg-gradient-to-r from-[#22409A] via-[#0EA5E9] to-[#0F766E] bg-clip-text text-transparent will-change-transform"
+                >
+                  Possible.
+                </span>
+              </span>
+            </h2>
+            <div className="mt-3 max-w-[280px] overflow-hidden">
+              <p
+                ref={(el) => {
+                  wingLineRefs.current[3] = el;
+                }}
+                className="text-[13px] font-medium leading-relaxed text-[#334155] will-change-transform"
+              >
+                Kitwosd IT Support Center &amp; Edu-kit Hub — custom web, apps &amp; career-ready tech training.
+              </p>
+            </div>
+            <div className="mt-4 overflow-hidden py-1">
+              <div
+                ref={(el) => {
+                  wingLineRefs.current[4] = el;
+                }}
+                className="flex flex-wrap items-center gap-2.5 will-change-transform"
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelectSection?.('services')}
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#22409A] px-4.5 py-2.5 text-[12px] font-semibold text-white shadow-[0_14px_30px_-10px_rgba(34,64,154,0.6)] transition-all hover:-translate-y-0.5 hover:bg-[#1B337A]"
+                >
+                  <span>Our Services</span>
+                  <span className="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectSection?.('courses')}
+                  className="inline-flex items-center rounded-full border border-[#22409A]/25 bg-white/80 px-4 py-2.5 text-[12px] font-semibold text-[#0F172A] backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#22409A] hover:text-[#22409A]"
+                >
+                  Edu-kit Courses
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Wing: Kinetic Studio Capability Matrix (lg+ only) */}
+        <div
+          ref={wingRRef}
+          className={`hidden lg:block lg:absolute lg:right-[calc(28*var(--u))] lg:top-[11%] lg:w-[20%] lg:max-w-[280px] transition-opacity duration-300 ${
+            phase === 's2' ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
+          }`}
+        >
+          <div ref={wingRInnerRef} className="will-change-transform" style={{ '--wing-p': 0 }}>
+            <div className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#475569]">
+              What We Deliver
+            </div>
+
+            <div className="mt-3 space-y-2.5">
+              <div
+                ref={(el) => {
+                  wingItemRefs.current[0] = el;
+                }}
+                className="will-change-transform"
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelectSection?.('services')}
+                  className="group relative block w-full overflow-hidden rounded-xl bg-white/75 px-3.5 py-2.5 text-left shadow-[0_8px_24px_-16px_rgba(15,23,42,0.2)] backdrop-blur-md transition-all hover:-translate-x-1 hover:bg-white/95"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-display text-[13px] font-bold tabular-nums text-[#22409A]">01</span>
+                      <span className="font-display text-[14.5px] font-bold tracking-[-0.015em] text-[#0F172A] group-hover:text-[#22409A]">
+                        Web, Mobile &amp; SEO
+                      </span>
+                    </div>
+                    <span className="text-[12px] font-bold text-[#22409A] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true">→</span>
+                  </div>
+                  <div className="mt-0.5 pl-6 text-[11px] font-medium text-[#64748B]">
+                    MERN · Django · Flutter · Marketing
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[#22409A]"
+                    style={{ transform: 'scaleX(var(--wing-p, 1))' }}
+                  />
+                </button>
+              </div>
+
+              <div
+                ref={(el) => {
+                  wingItemRefs.current[1] = el;
+                }}
+                className="will-change-transform"
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelectSection?.('team')}
+                  className="group relative block w-full overflow-hidden rounded-xl bg-white/75 px-3.5 py-2.5 text-left shadow-[0_8px_24px_-16px_rgba(15,23,42,0.2)] backdrop-blur-md transition-all hover:-translate-x-1 hover:bg-white/95"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-display text-[13px] font-bold tabular-nums text-[#0F766E]">02</span>
+                      <span className="font-display text-[14.5px] font-bold tracking-[-0.015em] text-[#0F172A] group-hover:text-[#0F766E]">
+                        Engineering Team
+                      </span>
+                    </div>
+                    <span className="text-[12px] font-bold text-[#0F766E] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true">→</span>
+                  </div>
+                  <div className="mt-0.5 pl-6 text-[11px] font-medium text-[#64748B]">
+                    MERN · Django · Flutter Specialists
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[#0F766E]"
+                    style={{ transform: 'scaleX(var(--wing-p, 1))' }}
+                  />
+                </button>
+              </div>
+
+              <div
+                ref={(el) => {
+                  wingItemRefs.current[2] = el;
+                }}
+                className="will-change-transform"
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelectSection?.('courses')}
+                  className="group relative block w-full overflow-hidden rounded-xl bg-white/75 px-3.5 py-2.5 text-left shadow-[0_8px_24px_-16px_rgba(15,23,42,0.2)] backdrop-blur-md transition-all hover:-translate-x-1 hover:bg-white/95"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-display text-[13px] font-bold tabular-nums text-[#B45309]">03</span>
+                      <span className="font-display text-[14.5px] font-bold tracking-[-0.015em] text-[#0F172A] group-hover:text-[#B45309]">
+                        Edu-kit Tech Academy
+                      </span>
+                    </div>
+                    <span className="text-[12px] font-bold text-[#B45309] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true">→</span>
+                  </div>
+                  <div className="mt-0.5 pl-6 text-[11px] font-medium text-[#64748B]">
+                    6 Career-Ready Mentorship Tracks
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[#B45309]"
+                    style={{ transform: 'scaleX(var(--wing-p, 1))' }}
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Bottom 4 Interactive Pillars — full-width 2x2 hairline dock on <lg, mirrored 2-wing V-split bar on lg+ */}
         <div className="pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/94 shadow-[0_16px_38px_-18px_rgba(15,23,42,0.18)] backdrop-blur-md lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[calc(38*var(--u))] lg:shadow-none lg:backdrop-blur-none">
           <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-36 xl:gap-48">
@@ -433,12 +996,10 @@ function Hero({ onSelectSection }) {
                         onClick={() => onSelectSection?.(cap.sectionId)}
                         className="kw-trace-host group relative flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[#EFF6FF]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22409A] sm:px-4 sm:py-3 lg:w-auto lg:justify-start lg:gap-[calc(14*var(--u))] lg:rounded-lg lg:px-2 lg:py-1.5 lg:hover:bg-white/60"
                       >
-                        {/* Desktop numeral on left */}
                         <span className="font-display hidden shrink-0 font-semibold tabular-nums leading-none tracking-[-0.03em] text-[#22409A]/85 transition-colors group-hover:text-[#22409A] lg:inline-block lg:text-[clamp(22px,calc(28*var(--u)),32px)]">
                           {cap.num}
                         </span>
 
-                        {/* Title + subline with vertical cobalt rule on desktop */}
                         <span className="min-w-0 lg:border-l-[1.5px] lg:border-[#22409A]/30 lg:pl-3 lg:transition-colors lg:group-hover:border-[#22409A]">
                           <span className="font-display block truncate text-[12px] font-bold tracking-[-0.015em] text-[#0F172A] transition-colors group-hover:text-[#22409A] sm:text-[13px] lg:text-[max(12.5px,calc(13.5*var(--u)))]">
                             {cap.title}
@@ -448,7 +1009,6 @@ function Hero({ onSelectSection }) {
                           </span>
                         </span>
 
-                        {/* Mobile/tablet numeral anchored cleanly to right edge of each cell */}
                         <span className="font-display shrink-0 text-[15px] font-semibold tabular-nums leading-none tracking-[-0.02em] text-[#22409A]/75 sm:text-[18px] lg:hidden">
                           {cap.num}
                         </span>
@@ -465,43 +1025,115 @@ function Hero({ onSelectSection }) {
       </div>
 
       {/* Layer 7: State 2 (Showcase) UI — collision-proof flow stack at every viewport */}
-      <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between gap-4 px-4 pb-4 pt-5 sm:px-6 sm:pb-6 sm:pt-8 lg:block lg:p-0">
-        {/* Left Copy & Actions Stack (zero overlap on any height) */}
-        <div className="flex flex-col items-start gap-3 sm:gap-4 lg:absolute lg:left-[calc(74*var(--u))] lg:top-[calc(64*var(--u))] lg:w-[clamp(260px,calc(310*var(--u)),350px)] lg:gap-[calc(22*var(--u))]">
+      <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between gap-3 overflow-y-auto px-3.5 pb-3.5 pt-4 sm:gap-4 sm:px-6 sm:pb-6 sm:pt-8 lg:block lg:overflow-visible lg:p-0">
+        <div
+          ref={s2CardRef}
+          className="kw-s2-ui pointer-events-auto flex flex-col items-start gap-2.5 rounded-2xl border border-white/80 bg-white/88 p-4 shadow-[0_24px_60px_-22px_rgba(15,23,42,0.22)] backdrop-blur-md sm:gap-4 sm:p-6 lg:absolute lg:left-[calc(54*var(--u))] lg:top-[calc(52*var(--u))] lg:w-[clamp(290px,calc(376*var(--u)),420px)] lg:gap-[calc(18*var(--u))] lg:p-[calc(28*var(--u))]"
+        >
           <h2
             ref={s2TitleRef}
-            className="kw-s2-ui font-display font-bold tracking-[-0.03em] text-[#0F172A]"
+            className="font-display font-bold tracking-[-0.03em] text-[#0F172A]"
             style={{
-              fontSize: 'clamp(24px, 5vw, 44px)',
-              lineHeight: 1.1,
+              fontSize: 'clamp(22px, 4.6vw, 40px)',
+              lineHeight: 1.08,
             }}
           >
-            <span className="lg:text-[clamp(26px,calc(38*var(--u)),44px)]">
+            <span className="lg:text-[clamp(24px,calc(36*var(--u)),42px)]">
               The future of
               <br />
               technology{' '}
-              <span className="text-[#22409A]">starts here.</span>
+              <span className="bg-gradient-to-r from-[#22409A] to-[#0F766E] bg-clip-text text-transparent">
+                starts here.
+              </span>
             </span>
           </h2>
 
           <p
             ref={s2BodyRef}
-            className="kw-s2-ui max-w-[380px] text-[13px] leading-[1.6] text-[#334155] sm:text-[14.5px] lg:max-w-none lg:text-[max(13px,calc(14.5*var(--u)))]"
+            className="max-w-[380px] text-[13px] leading-[1.6] text-[#334155] sm:text-[14.5px] lg:max-w-none lg:text-[max(13px,calc(14*var(--u)))]"
           >
             At Kitwosd, we partner closely with businesses to build websites, mobile apps, and
             digital growth — while our Edu-kit hub mentors students with practical skills,
             interview prep, and career guidance to step confidently into tech.
           </p>
 
-          <div ref={s2ArrowRef} className="kw-s2-ui flex flex-wrap items-center gap-3.5 sm:gap-4 lg:pt-1">
+          <div ref={s2ArrowRef} className="flex flex-wrap items-center gap-3 sm:gap-3.5 lg:pt-1">
             <button
               type="button"
               onClick={() => onSelectSection?.('services')}
               aria-label="Explore Kitwosd services"
-              className="kw-cta-sheen group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.5)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:text-[13.5px]"
+              className="kw-cta-sheen group relative inline-flex cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#22409A] px-4.5 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.5)] transition-all hover:-translate-y-0.5 hover:bg-[#1B337A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:text-[13.5px]"
             >
               <span className="relative z-10">Explore services</span>
               <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectSection?.('courses')}
+              className="inline-flex cursor-pointer items-center rounded-full border border-[#CBD5E1] bg-white/85 px-4 py-2.5 font-display text-[12.5px] font-semibold text-[#0F172A] transition-all hover:-translate-y-0.5 hover:border-[#B45309]/50 hover:text-[#B45309] sm:text-[13px]"
+            >
+              Explore courses
+            </button>
+          </div>
+        </div>
+
+        {/* Right/Bottom Studio & Edu-kit Snapshot Panel */}
+        <div
+          ref={s2PanelRef}
+          className="kw-s2-ui pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/92 shadow-[0_26px_64px_-22px_rgba(15,23,42,0.22)] backdrop-blur-md lg:absolute lg:bottom-[calc(44*var(--u))] lg:right-[calc(44*var(--u))] lg:w-[clamp(360px,calc(540*var(--u)),600px)]"
+        >
+          <div className="grid grid-cols-2 divide-x divide-y divide-[#E2E8F0] border-b border-[#E2E8F0] sm:grid-cols-4 sm:divide-y-0">
+            {MILESTONES.map((stat, statIdx) => {
+              const accents = ['text-[#22409A]', 'text-[#0F766E]', 'text-[#B45309]', 'text-[#4338CA]'];
+              return (
+                <div key={stat.id} className="px-3 py-3 text-center sm:px-4 sm:py-3.5">
+                  <span
+                    className={`font-display block text-[18px] font-bold tabular-nums leading-none tracking-[-0.03em] sm:text-[22px] ${
+                      accents[statIdx % accents.length]
+                    }`}
+                  >
+                    {stat.target}
+                    {stat.suffix}
+                  </span>
+                  <span className="mt-1 block truncate text-[10px] font-semibold text-[#64748B] sm:text-[11px]">
+                    {stat.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <button
+              type="button"
+              onClick={() => onSelectSection?.('services')}
+              className="group flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#EFF6FF]/70 sm:px-5 sm:py-4"
+            >
+              <div className="min-w-0">
+                <span className="font-display block text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#22409A]">
+                  IT Support Center
+                </span>
+                <span className="font-display mt-0.5 block truncate text-[14px] font-bold text-[#0F172A]">
+                  Web, App &amp; SEO
+                </span>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#22409A] transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onSelectSection?.('courses')}
+              className="group flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#FFFBEB] sm:px-5 sm:py-4"
+            >
+              <div className="min-w-0">
+                <span className="font-display block text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#B45309]">
+                  Edu-kit Hub
+                </span>
+                <span className="font-display mt-0.5 block truncate text-[14px] font-bold text-[#0F172A]">
+                  6 Hands-on Courses
+                </span>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#B45309] transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
         </div>

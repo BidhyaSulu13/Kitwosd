@@ -196,6 +196,45 @@ export const PROJECTS = [
   },
 ];
 
+export const CLIENTS = [
+  {
+    id: 'ready2task',
+    name: 'Ready2Task',
+    url: 'https://ready2task.com/',
+    logo: 'https://kitwosd.com/storage/Gallery/business/660145fb20888_1683873077Ready2Task(1).png',
+  },
+  {
+    id: 'naya-naya-khabar',
+    name: 'Naya Naya Khabar',
+    url: 'https://nayanayakhabar.com/',
+    logo: 'https://kitwosd.com/storage/Gallery/business/65f17941606f6_1683873147Ready2Task(2).png',
+  },
+  {
+    id: 'sasto-bazar-nepal',
+    name: 'Sasto Bazar Nepal',
+    url: 'https://sastobazarnepal.com/',
+    logo: 'https://kitwosd.com/storage/Gallery/business/65f1793846de5_1683872553Untitleddesign(5)%20(1).png',
+  },
+  {
+    id: 'toronto-edu-consulting',
+    name: 'Toronto Edu Consulting',
+    url: 'https://torontoeduconsulting.com.np/',
+    logo: 'https://kitwosd.com/storage/Gallery/business/65f1792e8140c_1683872449Untitleddesign(4).png',
+  },
+  {
+    id: 'jagadguru-nepal',
+    name: 'Jagadguru Nepal',
+    url: 'https://jagadgurunepal.org.np/',
+    logo: 'https://kitwosd.com/storage/Gallery/business/65f17925752c9_1683872362Untitleddesign(3).png',
+  },
+  {
+    id: 'pd-engineerings',
+    name: 'PD Engineerings',
+    url: 'https://pdengineerings.com/',
+    logo: 'https://kitwosd.com/storage/Gallery/business/65f1791c0fdec_1683871835Untitleddesign(1).png',
+  },
+];
+
 export const TEAM_MEMBERS = [
   {
     id: 'aashish',

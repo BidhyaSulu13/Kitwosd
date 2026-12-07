@@ -130,9 +130,9 @@ export default function Articles({ onSelectSection }) {
               data-embers="settle"
               data-lag={80 + idx * 140}
               data-dist="96"
-              className="kw-stage-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-[#F8FAFC] shadow-[0_24px_56px_-26px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-[#22409A]/50 hover:bg-white"
+              className="kw-stage-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-[#F8FAFC] shadow-[0_24px_56px_-26px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-[#4338CA]/45 hover:bg-white"
             >
-              <div className="relative h-56 overflow-hidden bg-[#DBEAFE] sm:h-64">
+              <div className="relative h-56 overflow-hidden bg-[#EEF2FF] sm:h-64">
                 <img
                   src={article.image}
                   alt={article.title}
@@ -145,7 +145,7 @@ export default function Articles({ onSelectSection }) {
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/60 via-transparent to-transparent"
                 />
                 <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 sm:inset-x-5">
-                  <span className="rounded-md bg-white/92 px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#22409A] backdrop-blur-md">
+                  <span className="rounded-md bg-white/92 px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#4338CA] backdrop-blur-md">
                     {article.date}
                   </span>
                   <span className="rounded-md bg-[#0F172A]/60 px-2.5 py-1 font-display text-[11px] font-semibold text-white backdrop-blur-md">
@@ -156,10 +156,10 @@ export default function Articles({ onSelectSection }) {
 
               <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                 <div>
-                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
+                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#4338CA]">
                     {article.category}
                   </span>
-                  <h3 className="font-display mt-2 text-[20px] font-bold leading-snug tracking-[-0.02em] text-[#0F172A] transition-colors group-hover:text-[#22409A] sm:text-[22px]">
+                  <h3 className="font-display mt-2 text-[20px] font-bold leading-snug tracking-[-0.02em] text-[#0F172A] transition-colors group-hover:text-[#4338CA] sm:text-[22px]">
                     {article.title}
                   </h3>
                   <p className="mt-3 text-[14.5px] leading-relaxed text-[#475569]">
@@ -171,7 +171,7 @@ export default function Articles({ onSelectSection }) {
                   <button
                     type="button"
                     onClick={() => setSelectedArticle(article)}
-                    className="kw-trace-host relative inline-flex items-center gap-2 py-0.5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+                    className="kw-trace-host relative inline-flex items-center gap-2 py-0.5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#4338CA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4338CA]"
                   >
                     <span>Read article</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />

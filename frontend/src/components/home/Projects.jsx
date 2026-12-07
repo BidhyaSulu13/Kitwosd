@@ -14,7 +14,7 @@ export default function Projects() {
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF]/70 py-16 sm:py-22 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-[#F0FDFA]/65 py-16 sm:py-22 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
@@ -24,7 +24,7 @@ export default function Projects() {
           title="Our latest"
           accent="projects."
           description="Selected web and mobile applications built and delivered by the Kitwosd team in Lalitpur."
-          ruleClassName="from-[#22409A]/45 via-[#CBD5E1] to-transparent"
+          ruleClassName="from-[#0F766E]/45 via-[#CBD5E1] to-transparent"
         />
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
@@ -34,10 +34,10 @@ export default function Projects() {
               data-embers="settle"
               data-lag={String(idx * 90)}
               data-dist="85"
-              className="kw-stage-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_30px_68px_-28px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-[#22409A]/45"
+              className="kw-stage-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_30px_68px_-28px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-[#0F766E]/50"
             >
               {/* Live kitwosd.com Project Visual */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#DBEAFE]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#CCFBF1]">
                 <img
                   src={project.image}
                   alt={project.title}
@@ -49,7 +49,7 @@ export default function Projects() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/55 via-transparent to-transparent"
                 />
-                <span className="font-display absolute left-4 top-4 rounded-lg bg-white/92 px-2.5 py-1 text-[12px] font-bold tabular-nums text-[#22409A] backdrop-blur-md">
+                <span className="font-display absolute left-4 top-4 rounded-lg bg-white/92 px-2.5 py-1 text-[12px] font-bold tabular-nums text-[#0F766E] backdrop-blur-md">
                   0{idx + 1}
                 </span>
               </div>
@@ -57,7 +57,7 @@ export default function Projects() {
               {/* Project Body */}
               <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
                 <div>
-                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#22409A]">
+                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#0F766E]">
                     {project.category}
                   </span>
                   <h3
@@ -88,7 +88,7 @@ export default function Projects() {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="kw-trace-host group/link relative inline-flex items-center gap-2 py-0.5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+                      className="kw-trace-host group/link relative inline-flex items-center gap-2 py-0.5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                     >
                       <span>Visit live site</span>
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-1" />
