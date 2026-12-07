@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../../utils/embers';
 
@@ -23,7 +23,9 @@ const GAP = 0.03;
 const STEP = CARD_W + GAP;
 const NX = 28;
 const NY = 3;
-const RIBBON_SPEED = 1.25;
+const GZ = 8;
+const RIB_A = 0.14;
+const RIB_B = 0.63;
 
 const TEX_W = 840;
 const TEX_H = 528;
@@ -57,6 +59,7 @@ const FRAGMENT_SHADER = `
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const span = (p, a, b) => clamp((p - a) / (b - a));
+const out = (t) => 1 - (1 - t) ** 3;
 
 function buildRail() {
   const pts = [];
@@ -133,22 +136,18 @@ function paintCardCanvas(canvas, img, item) {
 }
 
 /**
- * Three.js 3D curved ribbon of official Kitwosd team members and client projects
- * for Hero State 1. Glides smoothly while `active` and visible; pauses in State 2.
+ * Scroll-driven Three.js 3D Video Ribbon (Vante-faithful):
+ * - Driven strictly by scroll progress `p` (0..1), smoothed via `p += (target - p) * 0.09`
+ * - No endless automatic loop: 8 Kitwosd cards enter along the bottom, sweep the near arc,
+ *   wrap left, exit top-right, and the first 6 fly one-by-one into a calm 3x2 grid.
+ * - Scrolling back reverses the entire flight cleanly.
  */
-export default function VideoRibbon({ active = true }) {
+export default function VideoRibbon({ targetRef }) {
   const canvasRef = useRef(null);
-  const activeRef = useRef(active);
-  const controlsRef = useRef({ syncPlayback: null });
-
-  useEffect(() => {
-    activeRef.current = active;
-    controlsRef.current.syncPlayback?.();
-  }, [active]);
+  const [hoverInfo, setHoverInfo] = useState(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const controls = controlsRef.current;
     if (!canvas) return undefined;
 
     let renderer;
@@ -165,7 +164,7 @@ export default function VideoRibbon({ active = true }) {
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
     const { length: pathLen, pathP, pathT } = buildRail();
 
-    const sampleAt = (s, op, ot) => {
+    const at = (s, op, ot) => {
       const f = clamp(s / pathLen) * SAMPLES;
       const i = Math.min(SAMPLES - 1, Math.floor(f));
       const k = f - i;
@@ -174,10 +173,7 @@ export default function VideoRibbon({ active = true }) {
     };
 
     let alive = true;
-    const slotCount = Math.max(RIBBON_CARDS.length, Math.ceil(pathLen / STEP) + 2);
-    const loopLen = slotCount * STEP;
-
-    const feeds = RIBBON_CARDS.map((item) => {
+    const cards = RIBBON_CARDS.map((item, i) => {
       const cardCanvas = document.createElement('canvas');
       cardCanvas.width = TEX_W;
       cardCanvas.height = TEX_H;
@@ -188,11 +184,6 @@ export default function VideoRibbon({ active = true }) {
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = false;
 
-      return { item, cardCanvas, tex, isReady: false, img: null, slots: [] };
-    });
-
-    const slots = Array.from({ length: slotCount }, (_, i) => {
-      const feed = feeds[i % feeds.length];
       const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
       const mat = new THREE.ShaderMaterial({
         vertexShader: VERTEX_SHADER,
@@ -200,7 +191,7 @@ export default function VideoRibbon({ active = true }) {
         transparent: true,
         side: THREE.DoubleSide,
         uniforms: {
-          map: { value: feed.tex },
+          map: { value: tex },
           aspect: { value: CARD_W / CARD_H },
           ready: { value: 0 },
           radius: { value: 0.018 },
@@ -209,51 +200,70 @@ export default function VideoRibbon({ active = true }) {
       const mesh = new THREE.Mesh(geo, mat);
       mesh.frustumCulled = false;
       scene.add(mesh);
-      const slot = { i, geo, mat, mesh };
-      feed.slots.push(slot);
-      return slot;
-    });
 
-    feeds.forEach((feed) => {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
         if (!alive) return;
-        paintCardCanvas(feed.cardCanvas, img, feed.item);
-        feed.tex.needsUpdate = true;
-        feed.isReady = true;
-        for (const slot of feed.slots) {
-          slot.mat.uniforms.ready.value = 1;
-        }
+        paintCardCanvas(cardCanvas, img, item);
+        tex.needsUpdate = true;
+        mat.uniforms.ready.value = 1;
       };
-      img.src = feed.item.src;
-      feed.img = img;
+      img.src = item.src;
+
+      return { i, item, tex, geo, mat, mesh, img, rect: null };
     });
 
+    let W = 1;
+    let H = 1;
+    let asp = 1;
+    let tanH = 0.3153;
+    let cols = 3;
+    let rows = 2;
+
     const resize = () => {
-      const w = canvas.clientWidth || window.innerWidth;
-      const h = canvas.clientHeight || window.innerHeight;
-      const asp = w / Math.max(1, h);
+      W = canvas.clientWidth || window.innerWidth;
+      H = canvas.clientHeight || window.innerHeight;
+      asp = W / Math.max(1, H);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h, false);
+      renderer.setSize(W, H, false);
       camera.aspect = asp;
       camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : FOV;
       camera.updateProjectionMatrix();
+      tanH = Math.tan((camera.fov * Math.PI) / 360);
+      cols = asp < 0.9 ? 2 : 3;
+      rows = asp < 0.9 ? 3 : 2;
     };
     resize();
 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    let inView = true;
-    const io = new IntersectionObserver(
-      (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
-        controls.syncPlayback?.();
-      },
-      { threshold: 0.05 }
-    );
-    io.observe(canvas);
+    const grid = (i) => {
+      const vh = 2 * GZ * tanH;
+      const vw = vh * asp;
+      const isWide = cols === 3;
+      const gw = vw * (isWide ? 0.58 : 0.86);
+      const gap = gw * 0.02;
+      const cw = (gw - gap * (cols - 1)) / cols;
+      const ch = cw / (CARD_W / CARD_H);
+      const gh = ch * rows + gap * 1.6 * (rows - 1);
+      const c = i % cols;
+      const r = Math.floor(i / cols);
+      // Offset right on wide desktop to clear the left State 2 copy stack; lower on portrait
+      const offsetX = isWide ? vw * 0.145 : 0;
+      const offsetY = isWide ? 0 : -vh * 0.11;
+      return {
+        x: offsetX - gw / 2 + cw / 2 + c * (cw + gap),
+        y: offsetY + gh / 2 - ch / 2 - r * (ch + gap * 1.6),
+        w: cw,
+        h: ch,
+        vw,
+        vh,
+        c,
+        r,
+      };
+    };
 
     const op = new THREE.Vector3();
     const ot = new THREE.Vector3();
@@ -261,14 +271,15 @@ export default function VideoRibbon({ active = true }) {
     const worldY = new THREE.Vector3(0, 1, 0);
     const vp = new THREE.Vector3();
 
-    const poseSlot = (slot, centre) => {
-      const pos = slot.geo.attributes.position;
+    const poseRibbon = (c, head) => {
+      const pos = c.geo.attributes.position;
+      const centre = head - c.i * STEP;
       for (let iy = 0; iy <= NY; iy++) {
         for (let ix = 0; ix <= NX; ix++) {
           const k = iy * (NX + 1) + ix;
           const lu = ix / NX - 0.5;
           const lv = 0.5 - iy / NY;
-          sampleAt(centre + lu * CARD_W, op, ot);
+          at(centre + lu * CARD_W, op, ot);
           up.copy(worldY).addScaledVector(ot, -worldY.dot(ot)).normalize();
           vp.copy(op).addScaledVector(up, lv * CARD_H);
           pos.setXYZ(k, vp.x, vp.y, vp.z);
@@ -277,81 +288,138 @@ export default function VideoRibbon({ active = true }) {
       pos.needsUpdate = true;
     };
 
-    let head = pathLen * 0.56;
-    let lastTime = performance.now();
+    const poseGrid = (c, q) => {
+      const g = grid(c.i);
+      const pos = c.geo.attributes.position;
+      const dx = (g.c - (cols - 1) / 2) * 1.2;
+      const dy = g.r < rows / 2 ? 1 : -1;
+      const ox = dx * g.vw * 0.62 * (1 - q);
+      const oy = dy * g.vh * (g.c === 1 ? 0.95 : 0.34) * (1 - q);
+      const tilt = (1 - q) * 0.22 * (g.c - 1 || 0.5) * dy;
+      const cs = Math.cos(tilt);
+      const sn = Math.sin(tilt);
+
+      for (let iy = 0; iy <= NY; iy++) {
+        for (let ix = 0; ix <= NX; ix++) {
+          const k = iy * (NX + 1) + ix;
+          const x = (ix / NX - 0.5) * g.w;
+          const y = (0.5 - iy / NY) * g.h;
+          pos.setXYZ(
+            k,
+            g.x + ox + x * cs - y * sn,
+            g.y + oy + x * sn + y * cs,
+            -GZ - (1 - q) * 0.6 * Math.sin((ix / NX) * Math.PI)
+          );
+        }
+      }
+      pos.needsUpdate = true;
+      c.rect = g;
+    };
+
+    let p = clamp(targetRef?.current ?? 0);
     let rafId = null;
 
-    const renderRibbon = (dtSec) => {
-      head = (head + dtSec * RIBBON_SPEED) % loopLen;
+    const renderFrame = (pp) => {
+      const pr = span(pp, RIB_A, RIB_B);
+      const head = mix(0, pathLen + cards.length * STEP, pr);
 
-      for (const slot of slots) {
-        const s = ((head - slot.i * STEP) % loopLen + loopLen) % loopLen;
-        const visible = s > CARD_W && s < pathLen - CARD_W;
-        slot.mesh.visible = visible;
-        if (visible) poseSlot(slot, s);
+      for (const c of cards) {
+        const s = head - c.i * STEP;
+        const end = pathLen - CARD_W;
+        if (s < end) {
+          c.mesh.visible = s > CARD_W;
+          c.rect = null;
+          if (c.mesh.visible) poseRibbon(c, head);
+        } else if (c.i < cols * rows) {
+          const st = mix(RIB_A, RIB_B, (end + c.i * STEP) / (pathLen + cards.length * STEP));
+          const q = out(span(pp, st, st + 0.13));
+          c.mesh.visible = q > 0.001;
+          if (c.mesh.visible) poseGrid(c, q);
+        } else {
+          c.mesh.visible = false;
+          c.rect = null;
+        }
       }
 
       renderer.render(scene, camera);
     };
 
-    const tick = (now) => {
-      rafId = null;
-      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
-      renderRibbon(dt);
-
-      if (activeRef.current && inView && !document.hidden && !prefersReducedMotion()) {
-        rafId = requestAnimationFrame(tick);
+    const loop = () => {
+      const target = clamp(targetRef?.current ?? 0);
+      if (prefersReducedMotion()) {
+        p = target;
+      } else {
+        p += (target - p) * 0.09;
+        if (Math.abs(target - p) < 0.00005) p = target;
       }
+
+      renderFrame(p);
+      rafId = requestAnimationFrame(loop);
     };
 
-    const syncPlayback = () => {
-      const shouldRun =
-        activeRef.current && inView && !document.hidden && !prefersReducedMotion();
-      if (shouldRun) {
-        if (rafId === null) {
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(tick);
+    renderFrame(p);
+    rafId = requestAnimationFrame(loop);
+
+    const onPointerMove = (e) => {
+      if (p <= 0.86) {
+        setHoverInfo(null);
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+      const ny = 0.5 - (e.clientY - rect.top) / Math.max(1, rect.height);
+      let hit = null;
+      for (const c of cards) {
+        const g = c.rect;
+        if (!g) continue;
+        const x = nx * g.vw;
+        const y = ny * g.vh;
+        if (Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) {
+          hit = {
+            title: `${c.item.name} — ${c.item.badge}`,
+            x: e.clientX,
+            y: e.clientY,
+          };
+          break;
         }
-      } else if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
       }
+      setHoverInfo(hit);
     };
 
-    controls.syncPlayback = syncPlayback;
-    renderRibbon(0);
-    syncPlayback();
-
-    const onVisChange = () => syncPlayback();
-    document.addEventListener('visibilitychange', onVisChange);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     return () => {
       alive = false;
-      controls.syncPlayback = null;
-      document.removeEventListener('visibilitychange', onVisChange);
+      window.removeEventListener('pointermove', onPointerMove);
       if (rafId !== null) cancelAnimationFrame(rafId);
       ro.disconnect();
-      io.disconnect();
 
-      for (const slot of slots) {
-        slot.geo.dispose();
-        slot.mat.dispose();
-      }
-      for (const feed of feeds) {
-        feed.img.onload = null;
-        feed.tex.dispose();
+      for (const c of cards) {
+        c.img.onload = null;
+        c.geo.dispose();
+        c.mat.dispose();
+        c.tex.dispose();
       }
       renderer.dispose();
     };
-  }, []);
+  }, [targetRef]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 block h-full w-full"
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 block h-full w-full"
+      />
+      {hoverInfo && (
+        <div
+          aria-hidden="true"
+          className="font-display pointer-events-none fixed left-0 top-0 z-40 rounded-full bg-[#22409A] px-3 py-1.5 text-[11.5px] font-bold tracking-[0.03em] text-white shadow-lg whitespace-nowrap"
+          style={{ transform: `translate3d(${hoverInfo.x + 14}px, ${hoverInfo.y + 16}px, 0)` }}
+        >
+          {hoverInfo.title}
+        </div>
+      )}
+    </>
   );
 }
-

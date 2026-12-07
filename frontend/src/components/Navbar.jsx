@@ -1,11 +1,23 @@
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
 import { EASE_OUT, SPRING_SNAPPY } from '../utils/embers';
 import { usePointerSpotlight } from '../utils/hooks';
 
-const PANEL_SPRING = { type: 'spring', stiffness: 360, damping: 32, mass: 0.78 };
-const MAGNETIC_SPRING = { stiffness: 350, damping: 24, mass: 0.4 };
+const PANEL_SPRING = {
+  type: 'spring',
+  stiffness: 360,
+  damping: 32,
+  mass: 0.78,
+};
+
+const MAGNETIC_SPRING = {
+  stiffness: 350,
+  damping: 24,
+  mass: 0.4,
+};
 
 function MagneticNavTrigger({
   item,
@@ -24,8 +36,15 @@ function MagneticNavTrigger({
 
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-    const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+
+    const dx =
+      (e.clientX - (rect.left + rect.width / 2)) /
+      (rect.width / 2);
+
+    const dy =
+      (e.clientY - (rect.top + rect.height / 2)) /
+      (rect.height / 2);
+
     x.set(dx * 2.5);
     y.set(dy * 1.5);
   };
@@ -38,7 +57,7 @@ function MagneticNavTrigger({
   return (
     <motion.a
       ref={linkRef}
-      href={item.href}
+      href={item.href || '#'}
       style={{ x: sx, y: sy }}
       whileTap={{ scale: 0.96 }}
       onMouseMove={handleMouseMove}
@@ -53,8 +72,8 @@ function MagneticNavTrigger({
         isOpen || isHovered
           ? 'text-[#22409A]'
           : isActive
-          ? 'text-[#0F172A]'
-          : 'text-[#64748B]'
+            ? 'text-[#0F172A]'
+            : 'text-[#64748B]'
       }`}
     >
       <span className="kw-nav-label" data-label={item.label}>
@@ -110,6 +129,9 @@ export default function Navbar({
   onOpenSearch,
   scrolled = false,
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [hoveredId, setHoveredId] = useState(null);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [panelDirection, setPanelDirection] = useState(1);
@@ -117,11 +139,9 @@ export default function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(null);
 
-  const [shellRef, handleShellPointerMove, clearShellSpotlight] = usePointerSpotlight(
-    '--mx',
-    '--my',
-    '--spot'
-  );
+  const [shellRef, handleShellPointerMove, clearShellSpotlight] =
+    usePointerSpotlight('--mx', '--my', '--spot');
+
   const navRef = useRef(null);
   const triggerRefs = useRef(new Map());
   const progressBarRef = useRef(null);
@@ -131,21 +151,78 @@ export default function Navbar({
 
   const activeId = activeSection || 'home';
   const targetId = hoveredId || activeId;
-  const openPanelItem = navItems.find((item) => item.id === openMenuId && item.panel);
+
+  const openPanelItem = navItems.find(
+    (item) => item.id === openMenuId && item.panel
+  );
 
   useEffect(() => {
     openMenuIdRef.current = openMenuId;
   }, [openMenuId]);
 
   const previewItem =
-    openPanelItem?.panel.items.find((sub) => sub.id === activeSubId) ||
+    openPanelItem?.panel.items.find(
+      (sub) => sub.id === activeSubId
+    ) ||
     openPanelItem?.panel.items[0] ||
     null;
 
-  const selectSection = (id, e) => {
-    if (onSelectSection) e?.preventDefault();
-    onSelectSection?.(id);
-  };
+  // --------------------------------------------------
+  // ROUTING: Handle pages, sections and external links
+  // --------------------------------------------------
+
+  const navigateTo = useCallback(
+    (href, fallbackId) => {
+      if (!href || href === '#') {
+        if (fallbackId) {
+          if (location.pathname !== '/') {
+            navigate('/');
+            requestAnimationFrame(() => {
+              document
+                .getElementById(fallbackId)
+                ?.scrollIntoView({ behavior: 'smooth' });
+            });
+          } else {
+            onSelectSection?.(fallbackId);
+          }
+        }
+        return;
+      }
+
+      // Internal page routes: /services, /about, etc.
+      if (href.startsWith('/')) {
+        navigate(href);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
+
+      // Homepage section links: #courses, #projects, etc.
+      if (href.startsWith('#')) {
+        const sectionId = href.slice(1);
+
+        if (location.pathname !== '/') {
+          navigate('/');
+
+          requestAnimationFrame(() => {
+            document
+              .getElementById(sectionId)
+              ?.scrollIntoView({ behavior: 'smooth' });
+          });
+        } else {
+          onSelectSection?.(sectionId);
+          document
+            .getElementById(sectionId)
+            ?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        return;
+      }
+
+      // External links
+      window.location.assign(href);
+    },
+    [navigate, location.pathname, onSelectSection]
+  );
 
   const clearTimer = useCallback(() => {
     if (closeTimerRef.current) {
@@ -156,6 +233,7 @@ export default function Navbar({
 
   const scheduleClose = useCallback(() => {
     clearTimer();
+
     closeTimerRef.current = setTimeout(() => {
       setOpenMenuId(null);
       setHoveredId(null);
@@ -168,39 +246,69 @@ export default function Navbar({
     scheduleClose();
   };
 
-  // Bottom scroll telemetry progress bar + unmount timer cleanup
+  // --------------------------------------------------
+  // Scroll progress indicator
+  // --------------------------------------------------
+
   useEffect(() => {
     let rafId = null;
 
     const syncProgress = () => {
       rafId = null;
+
       if (!progressBarRef.current) return;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+
       const ratio =
-        scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        scrollable > 0
+          ? Math.min(1, Math.max(0, window.scrollY / scrollable))
+          : 0;
+
+      progressBarRef.current.style.transform =
+        `scaleX(${ratio.toFixed(4)})`;
     };
 
     syncProgress();
+
     const onScroll = () => {
       if (rafId !== null) return;
       rafId = requestAnimationFrame(syncProgress);
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, {
+      passive: true,
+    });
+
     return () => {
       window.removeEventListener('scroll', onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
+
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+
       clearTimer();
     };
   }, [clearTimer]);
 
+  // --------------------------------------------------
+  // Dropdown handling
+  // --------------------------------------------------
+
   const openMenuFor = (item, index) => {
     clearTimer();
+
     if (item.panel) {
-      if (prevPanelIndexRef.current !== -1 && prevPanelIndexRef.current !== index) {
-        setPanelDirection(index > prevPanelIndexRef.current ? 1 : -1);
+      if (
+        prevPanelIndexRef.current !== -1 &&
+        prevPanelIndexRef.current !== index
+      ) {
+        setPanelDirection(
+          index > prevPanelIndexRef.current ? 1 : -1
+        );
       }
+
       prevPanelIndexRef.current = index;
       setOpenMenuId(item.id);
       setActiveSubId(item.panel.items[0]?.id ?? null);
@@ -210,70 +318,128 @@ export default function Navbar({
     }
   };
 
-  // Keyboard navigation across top links & inside open dropdown
+  // --------------------------------------------------
+  // Keyboard navigation
+  // --------------------------------------------------
+
   const handleTriggerKeyDown = (e, item, idx) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
+
       const step = e.key === 'ArrowRight' ? 1 : -1;
-      const nextIdx = (idx + step + navItems.length) % navItems.length;
+
+      const nextIdx =
+        (idx + step + navItems.length) % navItems.length;
+
       const nextItem = navItems[nextIdx];
+
       triggerRefs.current.get(nextItem.id)?.focus();
+
       setHoveredId(nextItem.id);
-      if (openMenuId) openMenuFor(nextItem, nextIdx);
+
+      if (openMenuId) {
+        openMenuFor(nextItem, nextIdx);
+      }
     } else if (e.key === 'ArrowDown' && item.panel) {
       e.preventDefault();
+
       if (openMenuId !== item.id) {
         openMenuFor(item, idx);
       } else {
         const items = item.panel.items;
-        const curr = items.findIndex((s) => s.id === activeSubId);
+
+        const curr = items.findIndex(
+          (s) => s.id === activeSubId
+        );
+
         const next = items[(curr + 1) % items.length];
+
         setActiveSubId(next.id);
       }
-    } else if (e.key === 'ArrowUp' && item.panel && openMenuId === item.id) {
+    } else if (
+      e.key === 'ArrowUp' &&
+      item.panel &&
+      openMenuId === item.id
+    ) {
       e.preventDefault();
+
       const items = item.panel.items;
-      const curr = items.findIndex((s) => s.id === activeSubId);
-      const prev = items[(curr - 1 + items.length) % items.length];
+
+      const curr = items.findIndex(
+        (s) => s.id === activeSubId
+      );
+
+      const prev =
+        items[(curr - 1 + items.length) % items.length];
+
       setActiveSubId(prev.id);
     }
   };
 
+  // Escape key
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         const lastOpen = openMenuIdRef.current;
+
         setOpenMenuId(null);
         setMobileOpen(false);
-        if (lastOpen) triggerRefs.current.get(lastOpen)?.focus();
+
+        if (lastOpen) {
+          triggerRefs.current.get(lastOpen)?.focus();
+        }
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
+
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Lock body scroll when mobile drawer opens
   useEffect(() => {
     if (!mobileOpen) return;
+
     const prevOverflow = document.body.style.overflow;
+
     document.body.style.overflow = 'hidden';
+
     return () => {
       document.body.style.overflow = prevOverflow;
     };
   }, [mobileOpen]);
 
+  // Close dropdown when clicking outside
   useEffect(() => {
     const onPointerDown = (e) => {
-      if (shellRef.current && !shellRef.current.contains(e.target)) {
+      if (
+        shellRef.current &&
+        !shellRef.current.contains(e.target)
+      ) {
         setOpenMenuId(null);
       }
     };
+
     document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+
+    return () =>
+      document.removeEventListener('pointerdown', onPointerDown);
   }, [shellRef]);
+
+  // Close mobile menu after route changes
+  useEffect(() => {
+    setMobileOpen(false);
+    setMobileExpanded(null);
+    setOpenMenuId(null);
+  }, [location.pathname]);
+
+  // --------------------------------------------------
+  // Render
+  // --------------------------------------------------
 
   return (
     <>
-      {/* Subtle page scrim behind floating dropdown for depth */}
+      {/* Background scrim */}
       <AnimatePresence>
         {openPanelItem && (
           <motion.div
@@ -295,7 +461,7 @@ export default function Navbar({
           onPointerLeave={handleShellPointerLeave}
           className="kw-shell relative mx-auto grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]"
         >
-          {/* Clipped chrome layer: spotlight sheen & progress bar */}
+          {/* Spotlight and progress */}
           <div
             className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
             aria-hidden="true"
@@ -311,12 +477,15 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Left: Official Logo + Trace Underline */}
+          {/* Logo */}
           <div className="relative z-10 justify-self-start">
             <motion.a
               href="/"
               whileTap={{ scale: 0.97 }}
-              onClick={(e) => selectSection('home', e)}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/');
+              }}
               aria-label={siteInfo.brand}
               className="kw-trace-host relative inline-flex items-center gap-3 rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-4"
             >
@@ -326,18 +495,22 @@ export default function Navbar({
                 width="56"
                 height="56"
                 decoding="async"
-                className={`shrink-0 rounded-full object-contain shadow-[0_2px_10px_rgba(15,23,42,0.1)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  scrolled ? 'h-10 w-10 sm:h-11 sm:w-11' : 'h-11 w-11 sm:h-14 sm:w-14'
+                className={`shrink-0 rounded-full object-contain shadow-[0_2px_10px_rgba(15,23,42,0.1)] transition-all duration-300 ${
+                  scrolled
+                    ? 'h-10 w-10 sm:h-11 sm:w-11'
+                    : 'h-11 w-11 sm:h-14 sm:w-14'
                 }`}
               />
+
               <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[19px]">
                 {siteInfo.brand}
               </span>
+
               <span className="kw-trace" aria-hidden="true" />
             </motion.a>
           </div>
 
-          {/* Center: Spring Beam + Magnetic Slot-Roll Triggers + Desktop Search Icon */}
+          {/* Desktop navigation */}
           <div className="relative z-10 hidden items-center justify-self-center lg:inline-flex">
             <nav
               ref={navRef}
@@ -351,61 +524,90 @@ export default function Navbar({
               }}
               className="inline-flex items-center gap-1"
             >
-            {navItems.map((item, idx) => {
-              const hasPanel = Boolean(item.panel);
-              const isActive = activeId === item.id;
-              const isHighlighted = targetId === item.id;
-              const isOpen = openMenuId === item.id;
+              {navItems.map((item, idx) => {
+                const hasPanel = Boolean(item.panel);
 
-              return (
-                <div
-                  key={item.id}
-                  className="kw-nav-item-enter relative"
-                  style={{ animationDelay: `${0.1 + idx * 0.04}s` }}
-                  onMouseEnter={() => {
-                    setHoveredId(item.id);
-                    openMenuFor(item, idx);
-                  }}
-                >
-                  {isHighlighted && (
-                    <motion.span
-                      layoutId="kw-nav-beam"
-                      transition={SPRING_SNAPPY}
-                      className="kw-nav-beam z-0"
-                      aria-hidden="true"
-                    />
-                  )}
+                const isActive =
+                  location.pathname === item.href ||
+                  (item.id === 'services' &&
+                    location.pathname.startsWith('/services/')) ||
+                  (item.id === 'courses' &&
+                    location.pathname.startsWith('/courses/')) ||
+                  (location.pathname === '/' && activeId === item.id);
 
-                  <MagneticNavTrigger
-                    item={item}
-                    isActive={isActive}
-                    isOpen={isOpen}
-                    isHovered={hoveredId === item.id}
-                    linkRef={(el) => {
-                      if (el) triggerRefs.current.set(item.id, el);
-                      else triggerRefs.current.delete(item.id);
+                const isHighlighted = targetId === item.id;
+                const isOpen = openMenuId === item.id;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="kw-nav-item-enter relative"
+                    style={{
+                      animationDelay: `${0.1 + idx * 0.04}s`,
                     }}
-                    onFocus={() => setHoveredId(item.id)}
-                    onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
-                    onClick={(e) => {
-                      selectSection(item.id, e);
-                      if (hasPanel) {
-                        if (isOpen) setOpenMenuId(null);
-                        else openMenuFor(item, idx);
-                      } else {
-                        setOpenMenuId(null);
+                    onMouseEnter={() => {
+                      setHoveredId(item.id);
+                      openMenuFor(item, idx);
+                    }}
+                  >
+                    {isHighlighted && (
+                      <motion.span
+                        layoutId="kw-nav-beam"
+                        transition={SPRING_SNAPPY}
+                        className="kw-nav-beam z-0"
+                        aria-hidden="true"
+                      />
+                    )}
+
+                    <MagneticNavTrigger
+                      item={item}
+                      isActive={isActive}
+                      isOpen={isOpen}
+                      isHovered={hoveredId === item.id}
+                      linkRef={(el) => {
+                        if (el) {
+                          triggerRefs.current.set(item.id, el);
+                        } else {
+                          triggerRefs.current.delete(item.id);
+                        }
+                      }}
+                      onFocus={() => setHoveredId(item.id)}
+                      onKeyDown={(e) =>
+                        handleTriggerKeyDown(e, item, idx)
                       }
-                    }}
-                  />
-                </div>
-              );
-            })}
+                      onClick={(e) => {
+                        e.preventDefault();
+
+                        if (
+                          hasPanel &&
+                          item.href !== '/services' &&
+                          item.href !== '/courses'
+                        ) {
+                          if (isOpen) {
+                            setOpenMenuId(null);
+                          } else {
+                            openMenuFor(item, idx);
+                          }
+                        } else {
+                          setOpenMenuId(null);
+                          navigateTo(item.href, item.id);
+                        }
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </nav>
 
-            {onOpenSearch && <SearchTrigger onClick={onOpenSearch} className="ml-8" />}
+            {onOpenSearch && (
+              <SearchTrigger
+                onClick={onOpenSearch}
+                className="ml-8"
+              />
+            )}
           </div>
 
-          {/* Right Balancer & Mobile Controls */}
+          {/* Mobile controls */}
           <div className="relative z-10 flex items-center gap-2.5 justify-self-end">
             {onOpenSearch && (
               <SearchTrigger
@@ -420,7 +622,11 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={
+                mobileOpen
+                  ? 'Close navigation menu'
+                  : 'Open navigation menu'
+              }
               aria-expanded={mobileOpen}
               className={`kw-burger grid h-9 w-9 place-items-center rounded-[9px] border border-[#E2E8F0] bg-white/85 backdrop-blur-md transition-colors hover:border-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] lg:hidden ${
                 mobileOpen ? 'is-open' : ''
@@ -430,14 +636,26 @@ export default function Navbar({
             </button>
           </div>
 
-          {/* Anchored High-End Dropdown Panel */}
+          {/* Desktop dropdown */}
           <AnimatePresence>
             {openPanelItem && (
               <motion.div
                 key="kw-dropdown-shell"
-                initial={{ opacity: 0, y: 10, scale: 0.985 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.985 }}
+                initial={{
+                  opacity: 0,
+                  y: 10,
+                  scale: 0.985,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: 8,
+                  scale: 0.985,
+                }}
                 transition={PANEL_SPRING}
                 onMouseEnter={clearTimer}
                 onMouseLeave={scheduleClose}
@@ -447,83 +665,116 @@ export default function Navbar({
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={openPanelItem.id}
-                      initial={{ opacity: 0, x: panelDirection * 18 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: panelDirection * -18 }}
-                      transition={{ duration: 0.2, ease: EASE_OUT }}
+                      initial={{
+                        opacity: 0,
+                        x: panelDirection * 18,
+                      }}
+                      animate={{
+                        opacity: 1,
+                        x: 0,
+                      }}
+                      exit={{
+                        opacity: 0,
+                        x: panelDirection * -18,
+                      }}
+                      transition={{
+                        duration: 0.2,
+                        ease: EASE_OUT,
+                      }}
                       className="grid grid-cols-12"
                     >
-                      {/* Left 7 Columns: Interactive Item List */}
+                      {/* Dropdown item list */}
                       <div className="col-span-7 p-4">
                         <div className="mb-2.5 flex items-center justify-between px-3 pt-1">
                           <h3 className="font-display text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
                             {openPanelItem.panel.heading}
                           </h3>
+
                           <span className="text-[11px] font-semibold tabular-nums text-[#64748B]">
                             {openPanelItem.panel.items.length}{' '}
-                            {openPanelItem.id === 'courses' ? 'courses' : 'areas'}
+                            {openPanelItem.id === 'courses'
+                              ? 'courses'
+                              : 'areas'}
                           </span>
                         </div>
 
                         <div className="space-y-1">
-                          {openPanelItem.panel.items.map((sub, subIdx) => {
-                            const isSubActive = previewItem?.id === sub.id;
+                          {openPanelItem.panel.items.map(
+                            (sub, subIdx) => {
+                              const isSubActive =
+                                previewItem?.id === sub.id;
 
-                            return (
-                              <motion.a
-                                key={sub.id}
-                                href={sub.href}
-                                onMouseEnter={() => setActiveSubId(sub.id)}
-                                onFocus={() => setActiveSubId(sub.id)}
-                                onClick={(e) => {
-                                  selectSection(openPanelItem.id, e);
-                                  setOpenMenuId(null);
-                                }}
-                                initial={{ opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{
-                                  delay: subIdx * 0.026,
-                                  duration: 0.22,
-                                  ease: EASE_OUT,
-                                }}
-                                className="relative block rounded-xl px-3.5 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
-                              >
-                                {isSubActive && (
-                                  <motion.span
-                                    layoutId={`kw-panel-row-${openPanelItem.id}`}
-                                    transition={SPRING_SNAPPY}
-                                    className="pointer-events-none absolute inset-0 rounded-xl bg-[#F8FAFC]"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                {isSubActive && (
-                                  <motion.span
-                                    layoutId={`kw-panel-accent-${openPanelItem.id}`}
-                                    transition={SPRING_SNAPPY}
-                                    className="pointer-events-none absolute bottom-2.5 left-1 top-2.5 w-[2px] rounded-full bg-[#22409A]"
-                                    aria-hidden="true"
-                                  />
-                                )}
+                              return (
+                                <motion.a
+                                  key={sub.id}
+                                  href={sub.href || '#'}
+                                  onMouseEnter={() =>
+                                    setActiveSubId(sub.id)
+                                  }
+                                  onFocus={() =>
+                                    setActiveSubId(sub.id)
+                                  }
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    setOpenMenuId(null);
+                                    navigateTo(sub.href, sub.id);
+                                  }}
+                                  initial={{
+                                    opacity: 0,
+                                    y: 6,
+                                  }}
+                                  animate={{
+                                    opacity: 1,
+                                    y: 0,
+                                  }}
+                                  transition={{
+                                    delay: subIdx * 0.026,
+                                    duration: 0.22,
+                                    ease: EASE_OUT,
+                                  }}
+                                  className="relative block rounded-xl px-3.5 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+                                >
+                                  {isSubActive && (
+                                    <motion.span
+                                      layoutId={`kw-panel-row-${openPanelItem.id}`}
+                                      transition={SPRING_SNAPPY}
+                                      className="pointer-events-none absolute inset-0 rounded-xl bg-[#F8FAFC]"
+                                      aria-hidden="true"
+                                    />
+                                  )}
 
-                                <div className="relative z-10">
-                                  <div
-                                    className={`font-display text-[14.5px] font-bold transition-colors duration-150 ${
-                                      isSubActive ? 'text-[#22409A]' : 'text-[#0F172A]'
-                                    }`}
-                                  >
-                                    {sub.label}
+                                  {isSubActive && (
+                                    <motion.span
+                                      layoutId={`kw-panel-accent-${openPanelItem.id}`}
+                                      transition={SPRING_SNAPPY}
+                                      className="pointer-events-none absolute bottom-2.5 left-1 top-2.5 w-[2px] rounded-full bg-[#22409A]"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+
+                                  <div className="relative z-10">
+                                    <div
+                                      className={`font-display text-[14.5px] font-bold transition-colors duration-150 ${
+                                        isSubActive
+                                          ? 'text-[#22409A]'
+                                          : 'text-[#0F172A]'
+                                      }`}
+                                    >
+                                      {sub.label}
+                                    </div>
+
+                                    <div className="mt-0.5 text-[12.5px] leading-snug text-[#64748B]">
+                                      {sub.desc}
+                                    </div>
                                   </div>
-                                  <div className="mt-0.5 text-[12.5px] leading-snug text-[#64748B]">
-                                    {sub.desc}
-                                  </div>
-                                </div>
-                              </motion.a>
-                            );
-                          })}
+                                </motion.a>
+                              );
+                            }
+                          )}
                         </div>
                       </div>
 
-                      {/* Right 5 Columns: Live Spec Preview Rail */}
+                      {/* Preview panel */}
                       <div className="col-span-5 flex flex-col justify-between border-l border-[#E2E8F0] bg-[#F8FAFC] p-6">
                         <div>
                           <p className="text-[12.5px] leading-relaxed text-[#64748B]">
@@ -533,37 +784,61 @@ export default function Navbar({
                           <div className="my-5 h-px bg-[#E2E8F0]" />
 
                           {previewItem && (
-                            <AnimatePresence mode="wait" initial={false}>
+                            <AnimatePresence
+                              mode="wait"
+                              initial={false}
+                            >
                               <motion.div
                                 key={previewItem.id}
-                                initial={{ opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -4 }}
-                                transition={{ duration: 0.18, ease: EASE_OUT }}
+                                initial={{
+                                  opacity: 0,
+                                  y: 6,
+                                }}
+                                animate={{
+                                  opacity: 1,
+                                  y: 0,
+                                }}
+                                exit={{
+                                  opacity: 0,
+                                  y: -4,
+                                }}
+                                transition={{
+                                  duration: 0.18,
+                                  ease: EASE_OUT,
+                                }}
                               >
                                 <span className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#64748B]">
                                   {previewItem.specLabel}
                                 </span>
+
                                 <div className="mt-1 font-display text-[16px] font-bold leading-snug text-[#0F172A]">
                                   {previewItem.specValue}
                                 </div>
 
                                 <div className="mt-3 flex flex-wrap gap-1.5">
-                                  {previewItem.tags.map((tag, tagIdx) => (
-                                    <motion.span
-                                      key={tag}
-                                      initial={{ opacity: 0, scale: 0.94 }}
-                                      animate={{ opacity: 1, scale: 1 }}
-                                      transition={{
-                                        delay: tagIdx * 0.025,
-                                        duration: 0.18,
-                                        ease: EASE_OUT,
-                                      }}
-                                      className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#0F172A]"
-                                    >
-                                      {tag}
-                                    </motion.span>
-                                  ))}
+                                  {previewItem.tags?.map(
+                                    (tag, tagIdx) => (
+                                      <motion.span
+                                        key={tag}
+                                        initial={{
+                                          opacity: 0,
+                                          scale: 0.94,
+                                        }}
+                                        animate={{
+                                          opacity: 1,
+                                          scale: 1,
+                                        }}
+                                        transition={{
+                                          delay: tagIdx * 0.025,
+                                          duration: 0.18,
+                                          ease: EASE_OUT,
+                                        }}
+                                        className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#0F172A]"
+                                      >
+                                        {tag}
+                                      </motion.span>
+                                    )
+                                  )}
                                 </div>
 
                                 <p className="mt-3.5 text-[12.5px] leading-relaxed text-[#64748B]">
@@ -576,6 +851,7 @@ export default function Navbar({
 
                         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#E2E8F0] pt-3.5 text-[11.5px] text-[#64748B]">
                           <span>{siteInfo.address}</span>
+
                           <a
                             href={`mailto:${siteInfo.email}`}
                             className="font-semibold text-[#22409A] hover:underline"
@@ -593,7 +869,7 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile Backdrop & Right Slide-In Drawer */}
+      {/* Mobile backdrop and drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -606,14 +882,19 @@ export default function Navbar({
               className="fixed inset-0 z-[70] bg-[#0F172A]/40 backdrop-blur-[6px] lg:hidden"
               aria-hidden="true"
             />
+
             <motion.aside
               initial={{ x: '105%' }}
               animate={{ x: 0 }}
               exit={{ x: '105%' }}
-              transition={{ duration: 0.45, ease: EASE_OUT }}
+              transition={{
+                duration: 0.45,
+                ease: EASE_OUT,
+              }}
               aria-label="Mobile navigation"
               className="fixed right-0 top-0 z-[80] flex h-[100svh] w-[min(92vw,380px)] flex-col overscroll-contain border-l border-[#E2E8F0] bg-white px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-5 shadow-[-20px_0_50px_rgba(15,23,42,0.16)] sm:px-6 lg:hidden"
             >
+              {/* Mobile header */}
               <div className="mb-5 flex items-center justify-between border-b border-[#E2E8F0] pb-4">
                 <span className="flex items-center gap-2.5">
                   <img
@@ -624,10 +905,12 @@ export default function Navbar({
                     decoding="async"
                     className="h-10 w-10 rounded-full object-contain"
                   />
+
                   <span className="font-display text-base font-bold text-[#0F172A]">
                     {siteInfo.brand}
                   </span>
                 </span>
+
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
@@ -638,10 +921,23 @@ export default function Navbar({
                 </button>
               </div>
 
-              <div className="grid gap-2.5 overflow-y-auto" style={{ touchAction: 'pan-y' }}>
+              {/* Mobile links */}
+              <div
+                className="grid gap-2.5 overflow-y-auto"
+                style={{ touchAction: 'pan-y' }}
+              >
                 {navItems.map((item, idx) => {
                   const hasPanel = Boolean(item.panel);
                   const isExpanded = mobileExpanded === item.id;
+
+                  const isActive =
+                    location.pathname === item.href ||
+                    (item.id === 'services' &&
+                      location.pathname.startsWith('/services/')) ||
+                    (item.id === 'courses' &&
+                      location.pathname.startsWith('/courses/')) ||
+                    (location.pathname === '/' &&
+                      activeId === item.id);
 
                   return (
                     <motion.div
@@ -657,21 +953,40 @@ export default function Navbar({
                     >
                       <div className="flex items-center justify-between px-4 py-3.5">
                         <a
-                          href={item.href}
+                          href={item.href || '#'}
                           onClick={(e) => {
-                            selectSection(item.id, e);
+                            e.preventDefault();
                             setMobileOpen(false);
+
+                            if (
+                              hasPanel &&
+                              item.href !== '/services' &&
+                              item.href !== '/courses'
+                            ) {
+                              setMobileExpanded(
+                                isExpanded ? null : item.id
+                              );
+                            } else {
+                              navigateTo(item.href, item.id);
+                            }
                           }}
                           className={`font-display text-[18px] font-bold tracking-[-0.02em] ${
-                            activeId === item.id ? 'text-[#22409A]' : 'text-[#0F172A]'
+                            isActive
+                              ? 'text-[#22409A]'
+                              : 'text-[#0F172A]'
                           }`}
                         >
                           {item.label}
                         </a>
+
                         {hasPanel && (
                           <button
                             type="button"
-                            onClick={() => setMobileExpanded(isExpanded ? null : item.id)}
+                            onClick={() =>
+                              setMobileExpanded(
+                                isExpanded ? null : item.id
+                              )
+                            }
                             aria-expanded={isExpanded}
                             className="rounded-md px-2 py-1 text-xs font-semibold text-[#64748B] hover:text-[#22409A]"
                           >
@@ -680,29 +995,44 @@ export default function Navbar({
                         )}
                       </div>
 
+                      {/* Mobile submenu */}
                       <AnimatePresence initial={false}>
                         {hasPanel && isExpanded && (
                           <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.24, ease: EASE_OUT }}
+                            initial={{
+                              height: 0,
+                              opacity: 0,
+                            }}
+                            animate={{
+                              height: 'auto',
+                              opacity: 1,
+                            }}
+                            exit={{
+                              height: 0,
+                              opacity: 0,
+                            }}
+                            transition={{
+                              duration: 0.24,
+                              ease: EASE_OUT,
+                            }}
                             className="overflow-hidden"
                           >
                             <div className="grid gap-1.5 px-4 pb-3.5">
                               {item.panel.items.map((sub) => (
                                 <a
                                   key={sub.id}
-                                  href={sub.href}
+                                  href={sub.href || '#'}
                                   onClick={(e) => {
-                                    selectSection(item.id, e);
+                                    e.preventDefault();
                                     setMobileOpen(false);
+                                    navigateTo(sub.href, sub.id);
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"
                                 >
                                   <span className="block font-display text-sm font-bold text-[#0F172A]">
                                     {sub.label}
                                   </span>
+
                                   <span className="mt-0.5 block text-xs text-[#64748B]">
                                     {sub.desc}
                                   </span>
@@ -717,14 +1047,17 @@ export default function Navbar({
                 })}
               </div>
 
+              {/* Mobile contact information */}
               <div className="mt-auto border-t border-[#E2E8F0] pt-5 text-xs leading-relaxed text-[#64748B]">
                 <p>{siteInfo.address}</p>
+
                 <a
                   href={siteInfo.phoneHref}
                   className="mt-1.5 block font-display text-base font-bold tabular-nums text-[#0F172A]"
                 >
                   {siteInfo.phoneDisplay}
                 </a>
+
                 <a
                   href={`mailto:${siteInfo.email}`}
                   className="mt-0.5 block font-medium text-[#22409A]"

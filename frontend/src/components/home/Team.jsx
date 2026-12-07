@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'motion/react';
 import { ABOUT_SUMMARIES, MILESTONES, TEAM_MEMBERS } from '../../data/kitwosd';
-import { EASE_OUT, prefersReducedMotion, SPRING_SNAPPY, useEmbersReveal } from '../../utils/embers';
+import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../../utils/embers';
 import { SectionHeader } from '../Primitives';
 
 const TOTAL = TEAM_MEMBERS.length;
@@ -114,8 +114,7 @@ const CARD_BASE_STYLE = {
   willChange: 'transform, filter, opacity',
 };
 const DRAG_SURFACE_STYLE = { touchAction: 'pan-y' };
-const ARROW_BTN_CLASS =
-  "group absolute top-[43%] z-[5] grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[#CBD5E1] bg-white/95 text-[#22409A] shadow-[0_12px_28px_-10px_rgba(15,23,42,0.3)] backdrop-blur-md transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:-inset-1.5 before:content-[''] hover:scale-108 hover:border-[#22409A] hover:bg-[#22409A] hover:text-white hover:shadow-[0_16px_32px_-10px_rgba(34,64,154,0.45)] active:scale-90 active:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.35)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-white sm:h-11 sm:w-11";
+const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 
 /** Scroll-triggered cubic ease-out counter respecting reduced motion. */
 function AnimatedStat({ target, suffix }) {
@@ -374,20 +373,6 @@ export default function Team() {
   useEffect(() => {
     startMoveRef.current = startMove;
   }, [startMove]);
-
-  const stepBy = useCallback(
-    (dir) => {
-      const eng = engineRef.current;
-      if (eng.dragging) return;
-      if (eng.moving) {
-        eng.queuedDir = dir;
-        return;
-      }
-      const base = Math.round(eng.pos);
-      startMove(base, base + dir, performance.now(), true);
-    },
-    [startMove]
-  );
 
   const jumpToSlide = useCallback(
     (targetIdx) => {
@@ -673,43 +658,6 @@ export default function Team() {
             style={DRAG_SURFACE_STYLE}
           />
 
-          {/* Layer 5: Stationary Royal Cobalt / White arrow buttons with tactile press feedback */}
-          <button
-            type="button"
-            onClick={() => stepBy(-1)}
-            aria-label="Previous team member"
-            className={`${ARROW_BTN_CLASS} left-3 sm:left-7`}
-          >
-            <svg
-              viewBox="0 0 16 16"
-              className="h-[42%] w-[42%] transition-transform duration-150 group-hover:-translate-x-0.5 group-active:-translate-x-1"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <path d="M15 8H1.6M7 2.4 1.4 8 7 13.6" />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => stepBy(1)}
-            aria-label="Next team member"
-            className={`${ARROW_BTN_CLASS} right-3 sm:right-7`}
-          >
-            <svg
-              viewBox="0 0 16 16"
-              className="h-[42%] w-[42%] transition-transform duration-150 group-hover:translate-x-0.5 group-active:translate-x-1"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <path d="M1 8h13.4M9 2.4 14.6 8 9 13.6" />
-            </svg>
-          </button>
-
           {/* Layer 4: Stationary translucent bottom spec bar */}
           <section
             aria-label="Active team member details"
@@ -746,36 +694,51 @@ export default function Team() {
                   return (
                     <motion.button
                       key={m.id}
+                      layout
                       type="button"
                       role="tab"
                       aria-selected={selected}
                       aria-label={`Show ${m.name}`}
-                      whileHover={{ scale: 1.18 }}
-                      whileTap={{ scale: 0.85 }}
-                      transition={SPRING_SNAPPY}
+                      whileHover={{ scale: 1.15 }}
+                      whileTap={{ scale: 0.88 }}
+                      transition={DOT_SPRING}
                       onClick={() => jumpToSlide(idx)}
-                      className={`relative h-2.5 cursor-pointer overflow-hidden rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D222B] ${
-                        selected ? 'w-7 bg-[#22409A]/20' : 'w-2.5 bg-[#1D222B]/20 hover:bg-[#1D222B]/40'
+                      className={`relative h-2.5 cursor-pointer overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D222B] ${
+                        selected
+                          ? 'w-7 border border-[#CBD5E1] bg-white'
+                          : 'w-2.5 bg-[#1D222B]/20 hover:bg-[#1D222B]/40'
                       }`}
                     >
                       {selected && (
                         <motion.span
                           layoutId="kw-team-dot-pill"
-                          transition={SPRING_SNAPPY}
-                          className="absolute inset-0 rounded-full bg-[#22409A]"
+                          transition={DOT_SPRING}
+                          className="absolute inset-0 rounded-full bg-white"
                           aria-hidden="true"
                         />
                       )}
-                      {selected && isAutoplayWaiting && (
-                        <motion.span
-                          key={`progress-${activeIndex}`}
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: AUTOPLAY_WAIT / 1000, ease: 'linear' }}
-                          className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]"
-                          aria-hidden="true"
-                        />
-                      )}
+                      <AnimatePresence>
+                        {selected && isAutoplayWaiting && (
+                          <motion.span
+                            key={`progress-${activeIndex}`}
+                            initial={{ scaleX: 0, opacity: 0.6 }}
+                            animate={{
+                              scaleX: 1,
+                              opacity: 1,
+                              transition: {
+                                scaleX: { duration: AUTOPLAY_WAIT / 1000, ease: 'linear' },
+                                opacity: { duration: 0.2, ease: EASE_OUT },
+                              },
+                            }}
+                            exit={{
+                              opacity: 0,
+                              transition: { duration: 0.22, ease: EASE_OUT },
+                            }}
+                            className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </AnimatePresence>
                     </motion.button>
                   );
                 })}
