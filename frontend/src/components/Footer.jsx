@@ -88,8 +88,13 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                     <a
                       href={item.href}
                       onClick={(e) => {
-                        e.preventDefault();
-                        if (item.id === 'home') onSelectSection?.('home');
+                        if (item.id === 'home') {
+                          e.preventDefault();
+                          onSelectSection?.('home');
+                        } else if (item.id === 'courses') {
+                          e.preventDefault();
+                          onSelectSection?.('courses');
+                        }
                       }}
                       className="kw-trace-host relative inline-block py-0.5 font-medium text-[#334155] transition-colors hover:text-[#22409A]"
                     >

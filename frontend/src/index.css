@@ -3,6 +3,7 @@
 @theme {
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-service: "Space Grotesk", "Inter", system-ui, sans-serif;
 
   --color-brand: #22409A;
   --color-brand-bright: #2563EB;
