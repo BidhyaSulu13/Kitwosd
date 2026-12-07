@@ -388,7 +388,11 @@ export default function Navbar({
                     onFocus={() => setHoveredId(item.id)}
                     onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
                     onClick={(e) => {
-                      selectSection(item.id, e);
+                      if (item.id === 'home') {
+                        selectSection('home', e);
+                      } else {
+                        e.preventDefault();
+                      }
                       if (hasPanel) {
                         if (isOpen) setOpenMenuId(null);
                         else openMenuFor(item, idx);
@@ -476,7 +480,7 @@ export default function Navbar({
                                 onMouseEnter={() => setActiveSubId(sub.id)}
                                 onFocus={() => setActiveSubId(sub.id)}
                                 onClick={(e) => {
-                                  selectSection(openPanelItem.id, e);
+                                  e.preventDefault();
                                   setOpenMenuId(null);
                                 }}
                                 initial={{ opacity: 0, y: 6 }}
@@ -659,7 +663,11 @@ export default function Navbar({
                         <a
                           href={item.href}
                           onClick={(e) => {
-                            selectSection(item.id, e);
+                            if (item.id === 'home') {
+                              selectSection('home', e);
+                            } else {
+                              e.preventDefault();
+                            }
                             setMobileOpen(false);
                           }}
                           className={`font-display text-[18px] font-bold tracking-[-0.02em] ${
@@ -695,7 +703,7 @@ export default function Navbar({
                                   key={sub.id}
                                   href={sub.href}
                                   onClick={(e) => {
-                                    selectSection(item.id, e);
+                                    e.preventDefault();
                                     setMobileOpen(false);
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"

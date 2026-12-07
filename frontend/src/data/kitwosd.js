@@ -16,8 +16,6 @@ export const ABOUT_SUMMARIES = {
     'Edu-kit: The Educational Hub offers hands-on IT courses alongside resume building, interview preparation, and job placement support to help students launch real careers in tech.',
 };
 
-export const SECTION_ROUTES = ['services', 'courses', 'blog', 'contact', 'about'];
-
 /** Studio & cohort photography used by Hero.jsx. */
 export const MEDIA = {
   studioWide:

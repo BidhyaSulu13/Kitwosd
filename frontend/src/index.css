@@ -40,10 +40,21 @@
     background-color: var(--color-surface);
     scroll-behavior: smooth;
     scroll-padding-top: 7.5rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   body {
     overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -276,7 +287,6 @@
   .kw-stage.pre .kw-fg,
   .kw-stage.pre .kw-hero-ui,
   .kw-stage.is-transitioning .kw-plate-h1,
-  .kw-stage.is-transitioning .kw-plate-s2,
   .kw-stage.is-transitioning .kw-fg,
   .kw-stage.is-transitioning .kw-hero-ui,
   .kw-stage.is-transitioning .kw-s2-ui {
@@ -317,19 +327,6 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-  }
-
-  .kw-stage .kw-plate-s2 {
-    opacity: 0;
-  }
-
-  .kw-stage.is-s2 .kw-plate-h1 {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .kw-stage.is-s2 .kw-plate-s2 {
-    opacity: 1;
   }
 
   .kw-stage-card-img {

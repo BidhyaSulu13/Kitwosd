@@ -4,15 +4,39 @@ import { MotionConfig } from 'motion/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePages from './pages/HomePages';
-import { SECTION_ROUTES } from './data/kitwosd';
+import { useScrolled } from './utils/hooks';
 
 const SearchModal = lazy(() => import('./components/SearchModal'));
 
-const PATH_TO_SECTION = Object.fromEntries([
-  ['/', 'home'],
-  ['/home', 'home'],
-  ...SECTION_ROUTES.map((id) => [`/${id}`, id]),
-]);
+function ScrollToTopButton() {
+  const visible = useScrolled({ collapseAt: 350, expandAt: 280 });
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Scroll to top"
+      className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#22409A] text-white shadow-[0_14px_30px_-8px_rgba(34,64,154,0.48)] ring-2 ring-white/80 transition-all duration-300 hover:bg-[#2563EB] hover:shadow-[0_18px_36px_-8px_rgba(37,99,235,0.55)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-2 ${
+        visible
+          ? 'pointer-events-auto translate-y-0 opacity-100'
+          : 'pointer-events-none translate-y-4 opacity-0'
+      }`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
+  );
+}
 
 function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -20,7 +44,7 @@ function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const activeSection = PATH_TO_SECTION[location.pathname] || 'home';
+  const activeSection = 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);
@@ -33,10 +57,8 @@ function AppShell() {
 
   const handleSelectSection = useCallback(
     (sectionId) => {
-      const targetPath = !sectionId || sectionId === 'home' ? '/' : `/${sectionId}`;
-      if (location.pathname !== targetPath && PATH_TO_SECTION[targetPath]) {
-        navigate(targetPath);
-        return;
+      if (location.pathname !== '/') {
+        navigate('/');
       }
 
       if (!sectionId || sectionId === 'home') {
@@ -70,6 +92,7 @@ function AppShell() {
       />
       <HomePages onSelectSection={handleSelectSection} />
       <Footer onSelectSection={handleSelectSection} />
+      <ScrollToTopButton />
       {searchMounted && (
         <Suspense fallback={null}>
           <SearchModal

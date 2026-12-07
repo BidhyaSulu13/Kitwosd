@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MEDIA, SITE_INFO } from '../../data/kitwosd';
+import { SITE_INFO } from '../../data/kitwosd';
 import { buildSettleKeyframes, CIN, COUT, prefersReducedMotion, QOUT } from '../../utils/embers';
 import { ArrowRight } from '../Primitives';
 import VideoRibbon from './VideoRibbon';
@@ -12,12 +12,6 @@ const HERO_CAPTIONS = [
 ];
 
 const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)];
-
-const S2_CARDS = [
-  { id: 'web', label: 'Web Development', sectionId: 'services', image: MEDIA.dualLaptops },
-  { id: 'mobile', label: 'Mobile Apps', sectionId: 'services', image: MEDIA.tableCollab },
-  { id: 'academy', label: 'Edu-kit Training', sectionId: 'courses', image: MEDIA.cohortLab },
-];
 
 /**
  * Two-state Embers-choreographed Kitwosd Hero stage:
@@ -32,7 +26,6 @@ function Hero({ onSelectSection }) {
 
   const stageRef = useRef(null);
   const plateH1Ref = useRef(null);
-  const plateS2Ref = useRef(null);
   const fgRef = useRef(null);
   const wordRef = useRef(null);
   const logoMarkRef = useRef(null);
@@ -44,16 +37,11 @@ function Hero({ onSelectSection }) {
   const s2TitleRef = useRef(null);
   const s2BodyRef = useRef(null);
   const s2ArrowRef = useRef(null);
-  const s2CardRefs = useRef([]);
 
   const animsRef = useRef([]);
   const timersRef = useRef([]);
-  const lockedRef = useRef(true);
-  const stateRef = useRef('h1'); // logical target: 'h1' | 's2'
-  const wheelAccRef = useRef(0);
-  const wheelResetTimerRef = useRef(null);
-  const inertiaUntilRef = useRef(0);
-  const touchStartYRef = useRef(null);
+  const stateRef = useRef('h1'); // logical state: 'h1' | 's2'
+  const ribbonTargetRef = useRef(0.18); // continuous 0..1 automatic progress for VideoRibbon
 
   const trackAnim = useCallback((el, keyframes, options) => {
     if (!el || typeof el.animate !== 'function') return null;
@@ -77,57 +65,6 @@ function Hero({ onSelectSection }) {
     timersRef.current.push(id);
     return id;
   }, []);
-
-  /**
-   * GPU-composited camera arc panning & cross-dissolving between plate-h1 and plate-s2.
-   */
-  const runCamera = useCallback(
-    (forward, delay, duration) => {
-      const p1 = plateH1Ref.current;
-      const p2 = plateS2Ref.current;
-      if (!p1 || !p2) return;
-
-      const p1Start = forward
-        ? 'translate3d(0%, 0, 0) scale(1)'
-        : 'translate3d(-3.2%, 0, 0) scale(1.08)';
-      const p1End = forward
-        ? 'translate3d(-3.2%, 0, 0) scale(1.08)'
-        : 'translate3d(0%, 0, 0) scale(1)';
-
-      const p2Start = forward
-        ? 'translate3d(3.2%, 0, 0) scale(1.08)'
-        : 'translate3d(0%, 0, 0) scale(1)';
-      const p2End = forward
-        ? 'translate3d(0%, 0, 0) scale(1)'
-        : 'translate3d(3.2%, 0, 0) scale(1.08)';
-
-      trackAnim(
-        p1,
-        [
-          { transform: p1Start, opacity: forward ? 1 : 0 },
-          { transform: p1End, opacity: forward ? 0 : 1 },
-        ],
-        {
-          delay,
-          duration,
-          easing: COUT,
-        }
-      );
-      trackAnim(
-        p2,
-        [
-          { transform: p2Start, opacity: forward ? 0 : 1 },
-          { transform: p2End, opacity: forward ? 1 : 0 },
-        ],
-        {
-          delay,
-          duration,
-          easing: COUT,
-        }
-      );
-    },
-    [trackAnim]
-  );
 
   /** Play Hero entrance choreography (initial load & reverse return). */
   const playHeroIn = useCallback(
@@ -190,8 +127,7 @@ function Hero({ onSelectSection }) {
 
   /** Transition State 1 (Hero) -> State 2 (Showcase) smoothly in ~1.25s. */
   const goS2 = useCallback(() => {
-    if (lockedRef.current || stateRef.current === 's2') return;
-    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (stateRef.current === 's2') return;
 
     if (prefersReducedMotion()) {
       stateRef.current = 's2';
@@ -199,9 +135,7 @@ function Hero({ onSelectSection }) {
       return;
     }
 
-    lockedRef.current = true;
     stateRef.current = 's2';
-    wheelAccRef.current = 0;
     clearTimers();
     cancelAllAnims();
     setPhase('transitioning');
@@ -250,30 +184,22 @@ function Hero({ onSelectSection }) {
       { el: s2TitleRef.current, lag: 0 },
       { el: s2BodyRef.current, lag: 70 },
       { el: s2ArrowRef.current, lag: 110 },
-      { el: s2CardRefs.current[0], lag: 40 },
-      { el: s2CardRefs.current[1], lag: 120 },
-      { el: s2CardRefs.current[2], lag: 200 },
     ];
     s2Entries.forEach(({ el, lag }) => {
       trackAnim(el, s2Frames, { delay: 140 + lag, duration: 1050, easing: 'linear' });
     });
 
-    runCamera(true, 180, 1020);
-
     schedule(() => {
       setPhase('s2');
       requestAnimationFrame(() => {
         cancelAllAnims();
-        lockedRef.current = false;
-        inertiaUntilRef.current = performance.now() + 260;
       });
     }, 1260);
-  }, [cancelAllAnims, clearTimers, runCamera, schedule, trackAnim]);
+  }, [cancelAllAnims, clearTimers, schedule, trackAnim]);
 
   /** Transition State 2 -> State 1 (Hero) smoothly in ~1.25s. */
   const goH1 = useCallback(() => {
-    if (lockedRef.current || stateRef.current === 'h1') return;
-    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (stateRef.current === 'h1') return;
 
     if (prefersReducedMotion()) {
       stateRef.current = 'h1';
@@ -281,9 +207,7 @@ function Hero({ onSelectSection }) {
       return;
     }
 
-    lockedRef.current = true;
     stateRef.current = 'h1';
-    wheelAccRef.current = 0;
     clearTimers();
     cancelAllAnims();
     setPhase('transitioning');
@@ -294,206 +218,102 @@ function Hero({ onSelectSection }) {
       { el: s2TitleRef.current, lag: 60 },
       { el: s2BodyRef.current, lag: 20 },
       { el: s2ArrowRef.current, lag: 0 },
-      { el: s2CardRefs.current[0], lag: 140 },
-      { el: s2CardRefs.current[1], lag: 70 },
-      { el: s2CardRefs.current[2], lag: 0 },
     ];
     s2ExitEntries.forEach(({ el, lag }) => {
       trackAnim(el, s2OutFrames, { delay: lag, duration: 680, easing: 'linear' });
     });
 
-    runCamera(false, 100, 980);
     playHeroIn(240, false);
 
     schedule(() => {
       setPhase('h1');
       requestAnimationFrame(() => {
         cancelAllAnims();
-        lockedRef.current = false;
-        inertiaUntilRef.current = performance.now() + 220;
       });
     }, 1320);
-  }, [cancelAllAnims, clearTimers, playHeroIn, runCamera, schedule, trackAnim]);
+  }, [cancelAllAnims, clearTimers, playHeroIn, schedule, trackAnim]);
 
-  // Initial Load Sequence (fast unlock at 650ms so scrolling never feels ignored)
+  // Initial Load Sequence + Automatic Ribbon-to-Grid Choreography (zero scroll hijacking)
   useEffect(() => {
+    const stage = stageRef.current;
     const reduced = prefersReducedMotion();
     let started = false;
+    let inView = true;
+    let rafId = null;
+    let lastNow = performance.now();
+    let cycleSec = 0;
+
+    const RIBBON_SWEEP_SEC = 5.8;
+    const GRID_LAND_SEC = 2.4;
+    const GRID_HOLD_SEC = 3.6;
+    const RETURN_SEC = 2.2;
+    const CYCLE_TOTAL = RIBBON_SWEEP_SEC + GRID_LAND_SEC + GRID_HOLD_SEC + RETURN_SEC;
 
     const startIntro = () => {
       if (started) return;
       started = true;
       setPhase('h1');
-      if (reduced) {
-        lockedRef.current = false;
-        return;
+      if (!reduced) {
+        playHeroIn(0, true);
+        schedule(() => {
+          if (stateRef.current === 'h1') cancelAllAnims();
+        }, 1250);
       }
-      playHeroIn(0, true);
-      schedule(() => {
-        lockedRef.current = false;
-      }, 650);
-      schedule(() => {
-        if (stateRef.current === 'h1' && !lockedRef.current) {
-          cancelAllAnims();
-        }
-      }, 1250);
     };
 
-    const imgReady = plateH1Ref.current?.decode
-      ? plateH1Ref.current.decode().catch(() => { })
-      : Promise.resolve();
     const fontsReady = document.fonts?.ready || Promise.resolve();
-
-    Promise.all([fontsReady, imgReady]).then(() => {
+    fontsReady.then(() => {
       requestAnimationFrame(() => requestAnimationFrame(startIntro));
     });
+    const failsafe = schedule(startIntro, 1200);
 
-    const failsafe = schedule(startIntro, 1800);
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    if (stage) io.observe(stage);
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+
+      if (started && !reduced && inView && !document.hidden) {
+        cycleSec = (cycleSec + dt) % CYCLE_TOTAL;
+
+        if (cycleSec < RIBBON_SWEEP_SEC) {
+          const t = cycleSec / RIBBON_SWEEP_SEC;
+          ribbonTargetRef.current = 0.18 + t * 0.42;
+          if (stateRef.current !== 'h1') goH1();
+        } else if (cycleSec < RIBBON_SWEEP_SEC + GRID_LAND_SEC) {
+          const t = (cycleSec - RIBBON_SWEEP_SEC) / GRID_LAND_SEC;
+          ribbonTargetRef.current = 0.6 + t * 0.4;
+          if (stateRef.current !== 's2') goS2();
+        } else if (cycleSec < RIBBON_SWEEP_SEC + GRID_LAND_SEC + GRID_HOLD_SEC) {
+          ribbonTargetRef.current = 1;
+        } else {
+          const t = (cycleSec - RIBBON_SWEEP_SEC - GRID_LAND_SEC - GRID_HOLD_SEC) / RETURN_SEC;
+          ribbonTargetRef.current = 1 - t * 0.82;
+          if (stateRef.current !== 'h1') goH1();
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    if (!reduced) {
+      rafId = requestAnimationFrame(tick);
+    }
 
     return () => {
       clearTimeout(failsafe);
+      io.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
       clearTimers();
       cancelAllAnims();
     };
-  }, [cancelAllAnims, clearTimers, playHeroIn, schedule]);
-
-  // Scoped wheel & touch switcher: active inside the Hero stage ABOVE the V-split envelope flaps
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    const isBlockedByOverlay = () => document.body.style.overflow === 'hidden';
-
-    /**
-     * Returns true only when (clientX, clientY) is inside the Hero section
-     * and strictly ABOVE the white V-split envelope flaps at any breakpoint.
-     * Mirrors the exact SVG polygon edges: (0,35) -> (720,395) -> (1440,35) in viewBox 1440x420.
-     */
-    const isInHeroScrollZone = (clientX, clientY) => {
-      const stageRect = stage.getBoundingClientRect();
-      if (
-        clientX < stageRect.left ||
-        clientX > stageRect.right ||
-        clientY < stageRect.top ||
-        clientY > stageRect.bottom
-      ) {
-        return false;
-      }
-
-      const flankRect = flankLRef.current?.getBoundingClientRect();
-      const fgRect = fgRef.current?.getBoundingClientRect() || stageRect;
-      const flankHeight = flankRect?.height || fgRect.height * 0.56;
-      const flankTop = flankRect?.top ?? fgRect.bottom - flankHeight;
-
-      const nx = Math.min(1, Math.max(0, (clientX - fgRect.left) / (fgRect.width || 1)));
-      const distFromCenter = Math.abs(nx - 0.5) * 2;
-      const ySvg = 395 - distFromCenter * 360;
-      const diagonalY = flankTop + (ySvg / 420) * flankHeight;
-
-      return clientY < diagonalY;
-    };
-
-    const accumulateWheel = (direction, delta, onTrigger) => {
-      const sameDir = direction > 0 ? wheelAccRef.current >= 0 : wheelAccRef.current <= 0;
-      wheelAccRef.current = sameDir ? wheelAccRef.current + delta : delta;
-      clearTimeout(wheelResetTimerRef.current);
-      wheelResetTimerRef.current = setTimeout(() => {
-        wheelAccRef.current = 0;
-      }, 220);
-
-      if (direction > 0 ? wheelAccRef.current >= 10 : wheelAccRef.current <= -10) {
-        wheelAccRef.current = 0;
-        onTrigger();
-      }
-    };
-
-    const onWheel = (e) => {
-      if (isBlockedByOverlay()) return;
-      if (window.scrollY > 24 || !isInHeroScrollZone(e.clientX, e.clientY)) return;
-
-      const dy = e.deltaY;
-      if (Math.abs(dy) < 0.5) return;
-
-      const normalized =
-        e.deltaMode === 1 ? dy * 28 : e.deltaMode === 2 ? dy * 320 : dy;
-
-      if (lockedRef.current || performance.now() < inertiaUntilRef.current) {
-        e.preventDefault();
-        return;
-      }
-
-      if (stateRef.current === 'h1' && normalized > 0) {
-        e.preventDefault();
-        accumulateWheel(1, normalized, goS2);
-      } else if (stateRef.current === 's2' && normalized < 0) {
-        e.preventDefault();
-        accumulateWheel(-1, normalized, goH1);
-      }
-    };
-
-    const onKeyDown = (e) => {
-      if (isBlockedByOverlay() || window.scrollY > 24) return;
-      if (!stage.contains(document.activeElement)) return;
-      const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-      if (
-        (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') &&
-        stateRef.current === 'h1'
-      ) {
-        e.preventDefault();
-        goS2();
-      } else if ((e.key === 'ArrowUp' || e.key === 'PageUp') && stateRef.current === 's2') {
-        e.preventDefault();
-        goH1();
-      }
-    };
-
-    const onTouchStart = (e) => {
-      if (isBlockedByOverlay() || window.scrollY > 24) {
-        touchStartYRef.current = null;
-        return;
-      }
-      const touch = e.touches[0];
-      if (!touch || !isInHeroScrollZone(touch.clientX, touch.clientY)) {
-        touchStartYRef.current = null;
-        return;
-      }
-      touchStartYRef.current = touch.clientY;
-    };
-
-    const onTouchMove = (e) => {
-      if (touchStartYRef.current === null || isBlockedByOverlay() || window.scrollY > 24) return;
-      const dy = touchStartYRef.current - (e.touches[0]?.clientY ?? touchStartYRef.current);
-
-      if (lockedRef.current) {
-        e.preventDefault();
-        return;
-      }
-      if (stateRef.current === 'h1' && dy > 18) {
-        e.preventDefault();
-        touchStartYRef.current = null;
-        goS2();
-      } else if (stateRef.current === 's2' && dy < -18) {
-        e.preventDefault();
-        touchStartYRef.current = null;
-        goH1();
-      }
-    };
-
-    stage.addEventListener('wheel', onWheel, { passive: false });
-    stage.addEventListener('keydown', onKeyDown);
-    stage.addEventListener('touchstart', onTouchStart, { passive: true });
-    stage.addEventListener('touchmove', onTouchMove, { passive: false });
-
-    return () => {
-      clearTimeout(wheelResetTimerRef.current);
-      stage.removeEventListener('wheel', onWheel);
-      stage.removeEventListener('keydown', onKeyDown);
-      stage.removeEventListener('touchstart', onTouchStart);
-      stage.removeEventListener('touchmove', onTouchMove);
-    };
-  }, [goH1, goS2]);
+  }, [cancelAllAnims, clearTimers, goH1, goS2, playHeroIn, schedule]);
 
   const stageStateClass =
     phase === 'pre'
@@ -511,23 +331,14 @@ function Hero({ onSelectSection }) {
       aria-label="Kitwosd showcase"
       className={`kw-stage relative h-[calc(100svh-var(--header-h))] max-h-[820px] min-h-[560px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:min-h-[620px] lg:max-h-none lg:min-h-[440px] ${stageStateClass}`}
     >
-      {/* Layer 1: 3D Video Ribbon (plays in State 1 inside the envelope; pauses in State 2) */}
+      {/* Layer 1: Scroll-driven 3D Video Ribbon -> 3x2 Grid */}
       <div
         ref={plateH1Ref}
         aria-hidden="true"
         className="kw-plate-h1 pointer-events-none absolute inset-0 origin-center overflow-hidden bg-[#EFF6FF]"
       >
-        <VideoRibbon active={phase !== 's2'} />
+        <VideoRibbon targetRef={ribbonTargetRef} />
       </div>
-
-      {/* Layer 2: Section 2 Plate */}
-      <img
-        ref={plateS2Ref}
-        src={MEDIA.tableCollab}
-        alt="Kitwosd collaborative product table"
-        decoding="async"
-        className="kw-plate-s2 pointer-events-none absolute inset-0 h-full w-full origin-center object-cover object-center"
-      />
 
       {/* Layer 3: Bright Daylight Sky-Alabaster Editorial Shade */}
       <div
@@ -535,7 +346,7 @@ function Hero({ onSelectSection }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(248,250,252,0.94) 0%, rgba(248,250,252,0.74) 24%, rgba(239,246,255,0.44) 48%, rgba(248,250,252,0.56) 76%, rgba(248,250,252,0.92) 100%)',
+            'linear-gradient(to bottom, rgba(248,250,252,0.88) 0%, rgba(248,250,252,0.42) 26%, rgba(239,246,255,0.28) 50%, rgba(248,250,252,0.48) 76%, rgba(248,250,252,0.90) 100%)',
         }}
       />
 
@@ -601,28 +412,6 @@ function Hero({ onSelectSection }) {
 
       {/* Layer 5: State 1 (Hero) UI — clean centered headline + bottom caption bar */}
       <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-between px-4 pb-3.5 pt-5 sm:px-6 sm:pb-4 sm:pt-7 lg:block lg:p-0">
-        <h1
-          className="font-display overflow-hidden pb-[0.08em] text-center text-[#0F172A] lg:absolute lg:left-[calc(38*var(--u))] lg:right-[calc(38*var(--u))] lg:top-[calc(30*var(--u))]"
-          style={{
-            fontSize: 'clamp(22px, 5.4vw, 42px)',
-            lineHeight: 1.12,
-          }}
-        >
-          <span
-            ref={titleInnerRef}
-            className="flex flex-col items-center justify-center gap-0.5 sm:flex-row sm:gap-4 lg:gap-[calc(18*var(--u))] lg:text-[clamp(26px,calc(44*var(--u)),50px)]"
-          >
-            <span className="font-extrabold tracking-[-0.035em] text-[#0F172A]">KITWOSD</span>
-            <span
-              aria-hidden="true"
-              className="hidden h-[0.66em] w-[1.5px] shrink-0 bg-[#22409A]/35 sm:inline-block"
-            />
-            <span className="bg-gradient-to-r from-[#22409A] via-[#2563EB] to-[#0EA5E9] bg-clip-text font-semibold tracking-[-0.025em] text-transparent">
-              Making Things Possible.
-            </span>
-          </span>
-        </h1>
-
         {/* Bottom 4 Interactive Pillars — full-width 2x2 hairline dock on <lg, mirrored 2-wing V-split bar on lg+ */}
         <div className="pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/94 shadow-[0_16px_38px_-18px_rgba(15,23,42,0.18)] backdrop-blur-md lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[calc(38*var(--u))] lg:shadow-none lg:backdrop-blur-none">
           <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-36 xl:gap-48">
@@ -715,42 +504,6 @@ function Hero({ onSelectSection }) {
               <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
-        </div>
-
-        {/* Section 2 Three Interactive Photography Cards */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:absolute lg:bottom-[calc(44*var(--u))] lg:right-[calc(44*var(--u))] lg:flex lg:gap-[calc(19*var(--u))]">
-          {S2_CARDS.map((card, idx) => (
-            <a
-              key={card.id}
-              ref={(el) => {
-                s2CardRefs.current[idx] = el;
-              }}
-              href={`/${card.sectionId}`}
-              onClick={(e) => {
-                e.preventDefault();
-                onSelectSection?.(card.sectionId);
-              }}
-              className="kw-s2-ui kw-stage-card relative block aspect-[4/4.3] overflow-hidden rounded-xl border border-[#22409A]/20 bg-white shadow-[0_22px_50px_-18px_rgba(15,23,42,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:aspect-[216/246] lg:aspect-auto lg:h-[calc(246*var(--u))] lg:w-[calc(216*var(--u))]"
-            >
-              <img
-                src={card.image}
-                alt={card.label}
-                loading="lazy"
-                className="kw-stage-card-img absolute inset-0 h-full w-full object-cover"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(to bottom, rgba(15,23,42,0) 42%, rgba(15,23,42,0.78) 100%)',
-                }}
-              />
-              <span className="absolute bottom-2.5 left-2.5 right-2 font-display text-[11px] font-bold leading-tight tracking-[-0.01em] text-white sm:bottom-3.5 sm:left-3.5 sm:text-[13.5px] lg:bottom-[calc(14*var(--u))] lg:left-[calc(16*var(--u))] lg:right-auto lg:text-[max(12px,calc(15*var(--u)))]">
-                {card.label}
-              </span>
-            </a>
-          ))}
         </div>
       </div>
     </section>
