@@ -9,6 +9,7 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
 
   return (
     <footer
+      id="footer"
       ref={footerRef}
       className="kw-embers-section relative overflow-hidden bg-white text-[#475569]"
     >
@@ -89,7 +90,9 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                       href={item.href}
                       onClick={(e) => {
                         e.preventDefault();
-                        if (item.id === 'home') onSelectSection?.('home');
+                        const targetId =
+                          item.id === 'about' ? 'team' : item.id === 'contact' ? 'footer' : item.id;
+                        onSelectSection?.(targetId);
                       }}
                       className="kw-trace-host relative inline-block py-0.5 font-medium text-[#334155] transition-colors hover:text-[#22409A]"
                     >

@@ -38,7 +38,7 @@ export function VNotchDivider({ fill = '#FFFFFF' }) {
 }
 
 /**
- * Clean Embers-choreographed section header (01–06) with masked Plus Jakarta Sans
+ * Clean Embers-choreographed section header with masked Plus Jakarta Sans
  * heading, optional description or action slot, and animated hairline divider.
  */
 export function SectionHeader({

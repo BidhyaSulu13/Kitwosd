@@ -22,10 +22,6 @@ export const MEDIA = {
     'https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600',
   tableCollab:
     'https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  dualLaptops:
-    'https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  cohortLab:
-    'https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200',
 };
 
 export const SERVICES = [
@@ -167,33 +163,6 @@ export const NAV_ITEMS = [
   { id: 'blog', label: 'Blog', href: '/blog' },
   { id: 'contact', label: 'Contact', href: '/contact' },
   { id: 'about', label: 'About us', href: '/about' },
-];
-
-export const PROJECTS = [
-  {
-    id: 'nepal-recycle',
-    category: 'Web & Mobile Application',
-    title: 'Nepal Recycle Mobile App & Web',
-    summary:
-      'A waste management and recycling platform featuring real-time GPS bin tracking, fill-level monitoring, and smart collection route optimization to help teams reduce fuel usage and streamline daily pickups.',
-    stack: ['Mobile App', 'Web Dashboard', 'GPS Bin Tracking', 'Route Optimization'],
-    outcome: 'Live at nepalrecyclebank.com',
-    liveUrl: 'https://nepalrecyclebank.com/',
-    image:
-      'https://kitwosd.com/storage/Gallery/projectimage/yHgLY7ksvRycDt1Xeg2vPtqkCn1nyxGUJDwKJxlP.jpg',
-  },
-  {
-    id: 'arya-travels',
-    category: 'Web Development',
-    title: 'Arya Travels',
-    summary:
-      'A custom travel and tour website built for fast international browsing, clear destination packages, and direct booking inquiries.',
-    stack: ['Web Development', 'Responsive UI', 'Travel Portal', 'SEO'],
-    outcome: 'Custom travel showcase & inquiry flow',
-    liveUrl: null,
-    image:
-      'https://kitwosd.com/storage/Gallery/projectimage/BhY4THQQjsoPpx4FBOmRWQ72MJ5jfouWt81PV2ka.jpg',
-  },
 ];
 
 export const CLIENTS = [

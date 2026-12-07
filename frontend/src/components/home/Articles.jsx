@@ -83,7 +83,7 @@ function ArticleDialog({ article, onClose, onSelectSection }) {
               type="button"
               onClick={() => {
                 onClose();
-                onSelectSection?.('contact');
+                onSelectSection?.('footer');
               }}
               className="inline-flex items-center gap-2 rounded-xl bg-[#22409A] px-5 py-2.5 font-display text-[13.5px] font-bold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
             >
@@ -114,7 +114,6 @@ export default function Articles({ onSelectSection }) {
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
-          index="05"
           eyebrow="Our recent news"
           headingId="articles-heading"
           title="Latest news &"

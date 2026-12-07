@@ -529,7 +529,6 @@ export default function Team() {
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
-          index="03"
           eyebrow="Meet the team"
           headingId="team-heading"
           title="The people behind"

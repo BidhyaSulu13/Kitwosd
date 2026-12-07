@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ARTICLES, NAV_ITEMS, PROJECTS, SITE_INFO, TEAM_MEMBERS } from '../data/kitwosd';
+import { ARTICLES, CLIENTS, NAV_ITEMS, SITE_INFO, TEAM_MEMBERS } from '../data/kitwosd';
 import { EASE_OUT, SPRING_SNAPPY } from '../utils/embers';
 import { copyToClipboard, useDialogBehavior } from '../utils/hooks';
 
@@ -8,7 +8,7 @@ const CATEGORIES = [
   { id: 'all', label: 'All' },
   { id: 'services', label: 'Services' },
   { id: 'courses', label: 'Courses' },
-  { id: 'work', label: 'Projects & Team' },
+  { id: 'work', label: 'Clients & Team' },
   { id: 'pages', label: 'Navigation' },
   { id: 'direct', label: 'Direct' },
 ];
@@ -76,21 +76,21 @@ function buildSearchIndex(navItems, siteInfo) {
     }
   });
 
-  PROJECTS.forEach((project) => {
+  CLIENTS.forEach((client) => {
     entries.push({
-      id: `project:${project.id}`,
-      sectionId: 'projects',
+      id: `client:${client.id}`,
+      sectionId: 'clients',
       category: 'work',
-      categoryLabel: 'Project',
-      label: project.title,
-      desc: project.summary,
-      specLabel: project.category,
-      specValue: project.outcome,
-      tags: project.stack,
-      note: project.summary,
-      href: '#projects',
-      actionType: 'section',
-      actionLabel: 'View Project',
+      categoryLabel: 'Client',
+      label: client.name,
+      desc: `Verified Kitwosd partner — ${client.url.replace(/^https?:\/\/|\/$/g, '')}`,
+      specLabel: 'Our Clients',
+      specValue: 'Live Partner',
+      tags: ['Client', 'Partner'],
+      note: `Official Kitwosd client: ${client.name}`,
+      href: client.url,
+      actionType: 'external',
+      actionLabel: 'Visit Client',
     });
   });
 
@@ -98,7 +98,7 @@ function buildSearchIndex(navItems, siteInfo) {
     const focusLine = member.skills.join(' · ');
     entries.push({
       id: `team:${member.id}`,
-      sectionId: 'about',
+      sectionId: 'team',
       category: 'work',
       categoryLabel: 'Team',
       label: member.name,
@@ -134,7 +134,7 @@ function buildSearchIndex(navItems, siteInfo) {
   entries.push(
     {
       id: 'direct:phone',
-      sectionId: 'contact',
+      sectionId: 'footer',
       category: 'direct',
       categoryLabel: 'Direct',
       label: `Call ${siteInfo.phoneDisplay}`,
@@ -142,14 +142,14 @@ function buildSearchIndex(navItems, siteInfo) {
       specLabel: 'Phone Support',
       specValue: siteInfo.phoneDisplay,
       tags: ['Support', 'Toll-Free Inquiry', 'Tel'],
-      note: 'Speak directly with the Kitwosd team about projects or training.',
+      note: 'Speak directly with the Kitwosd team about services or training.',
       href: siteInfo.phoneHref,
       actionType: 'link',
       actionLabel: 'Dial number',
     },
     {
       id: 'direct:email',
-      sectionId: 'contact',
+      sectionId: 'footer',
       category: 'direct',
       categoryLabel: 'Direct',
       label: `Copy ${siteInfo.email}`,
@@ -164,7 +164,7 @@ function buildSearchIndex(navItems, siteInfo) {
     },
     {
       id: 'direct:map',
-      sectionId: 'contact',
+      sectionId: 'footer',
       category: 'direct',
       categoryLabel: 'Direct',
       label: 'Office Location · Lalitpur',
@@ -342,7 +342,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Search services, courses, team, articles, or Lalitpur office..."
+            placeholder="Search services, courses, clients, team, or Lalitpur office..."
             className="w-full bg-transparent font-sans text-[16px] text-[#0F172A] placeholder:text-[#64748B]/75 focus:outline-none sm:text-[15px]"
           />
 

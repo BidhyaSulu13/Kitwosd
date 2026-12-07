@@ -27,7 +27,6 @@ export default function Courses({ onSelectSection }) {
           <div className="lg:col-span-5">
             <SectionHeader
               compact
-              index="04"
               eyebrow="Edu-kit · The Educational Hub"
               headingId="courses-heading"
               title="Courses we provide"
@@ -159,7 +158,7 @@ export default function Courses({ onSelectSection }) {
                   <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-6">
                     <button
                       type="button"
-                      onClick={() => onSelectSection?.('contact')}
+                      onClick={() => onSelectSection?.('footer')}
                       className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#B45309] px-6 font-display text-[13px] font-bold text-white shadow-[0_14px_28px_-10px_rgba(180,83,9,0.42)] transition-colors hover:bg-[#D97706] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:w-auto"
                     >
                       <span className="relative z-10">Ask about syllabus</span>
