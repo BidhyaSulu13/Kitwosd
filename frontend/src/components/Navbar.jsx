@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
 import { EASE_OUT, SPRING_SNAPPY } from '../utils/embers';
 import { usePointerSpotlight } from '../utils/hooks';
+import { useServiceTransition } from '../utils/vasariTransition';
 
 const PANEL_SPRING = {
   type: 'spring',
@@ -131,6 +132,8 @@ export default function Navbar({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { openServiceWithTransition, openCourseWithTransition } =
+    useServiceTransition();
 
   const [hoveredId, setHoveredId] = useState(null);
   const [openMenuId, setOpenMenuId] = useState(null);
@@ -661,7 +664,7 @@ export default function Navbar({
                 onMouseLeave={scheduleClose}
                 className="absolute left-0 right-0 top-full z-50 hidden pt-3 lg:block"
               >
-                <div className="relative mx-auto max-w-[840px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
+                <div className="relative mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={openPanelItem.id}
@@ -716,8 +719,23 @@ export default function Navbar({
                                   }
                                   onClick={(e) => {
                                     e.preventDefault();
+                                    const rowEl = e.currentTarget;
                                     setOpenMenuId(null);
-                                    navigateTo(sub.href, sub.id);
+                                    if (
+                                      openPanelItem.id === 'services' &&
+                                      sub.href?.startsWith('/services/') &&
+                                      openServiceWithTransition
+                                    ) {
+                                      openServiceWithTransition(sub, rowEl);
+                                    } else if (
+                                      openPanelItem.id === 'courses' &&
+                                      sub.href?.startsWith('/courses/') &&
+                                      openCourseWithTransition
+                                    ) {
+                                      openCourseWithTransition(sub, rowEl);
+                                    } else {
+                                      navigateTo(sub.href, sub.id);
+                                    }
                                   }}
                                   initial={{
                                     opacity: 0,
@@ -1024,8 +1042,23 @@ export default function Navbar({
                                   href={sub.href || '#'}
                                   onClick={(e) => {
                                     e.preventDefault();
+                                    const rowEl = e.currentTarget;
                                     setMobileOpen(false);
-                                    navigateTo(sub.href, sub.id);
+                                    if (
+                                      item.id === 'services' &&
+                                      sub.href?.startsWith('/services/') &&
+                                      openServiceWithTransition
+                                    ) {
+                                      openServiceWithTransition(sub, rowEl);
+                                    } else if (
+                                      item.id === 'courses' &&
+                                      sub.href?.startsWith('/courses/') &&
+                                      openCourseWithTransition
+                                    ) {
+                                      openCourseWithTransition(sub, rowEl);
+                                    } else {
+                                      navigateTo(sub.href, sub.id);
+                                    }
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"
                                 >

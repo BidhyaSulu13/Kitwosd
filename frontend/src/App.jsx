@@ -19,6 +19,7 @@ import { MotionConfig } from 'motion/react';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+import { ServiceTransitionProvider } from './components/services/ServiceVasariTransition';
 
 import HomePages from './pages/HomePages';
 import ServicesPage from './pages/ServicesPage';
@@ -273,7 +274,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
-        <AppShell />
+        <ServiceTransitionProvider>
+          <AppShell />
+        </ServiceTransitionProvider>
       </BrowserRouter>
     </MotionConfig>
   );

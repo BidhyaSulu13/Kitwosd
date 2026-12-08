@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight } from './Primitives';
-import { SITE_INFO } from '../data/kitwosd';
-import { useDialogBehavior } from '../utils/hooks';
+import { ArrowRight } from '../Primitives';
+import { SITE_INFO } from '../../data/kitwosd';
+import { useDialogBehavior } from '../../utils/hooks';
 
 function createSampleWeeklyPlan(syllabus, duration) {
   const monthCount = Number.parseInt(duration, 10);

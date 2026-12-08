@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView } from 'motion/react';
-import { ABOUT_SUMMARIES, MILESTONES, TEAM_MEMBERS } from '../../data/kitwosd';
+import { AnimatePresence, motion } from 'motion/react';
+import { ABOUT_SUMMARIES, TEAM_MEMBERS } from '../../data/kitwosd';
 import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../../utils/embers';
 import { SectionHeader } from '../Primitives';
 
@@ -115,46 +115,6 @@ const CARD_BASE_STYLE = {
 };
 const DRAG_SURFACE_STYLE = { touchAction: 'pan-y' };
 const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
-
-/** Scroll-triggered cubic ease-out counter respecting reduced motion. */
-function AnimatedStat({ target, suffix }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-40px' });
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (prefersReducedMotion()) {
-      const id = requestAnimationFrame(() => setValue(target));
-      return () => cancelAnimationFrame(id);
-    }
-
-    let rafId = null;
-    const duration = 950;
-    const start = performance.now();
-
-    const step = (now) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(target * eased));
-      if (progress < 1) {
-        rafId = requestAnimationFrame(step);
-      }
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [inView, target]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {value}
-      {suffix}
-    </span>
-  );
-}
 
 /**
  * Official Kitwosd Team section (03) featuring a single-progress continuous
@@ -771,31 +731,6 @@ export default function Team() {
           <p className="sr-only" aria-live="polite">
             {announcement}
           </p>
-        </div>
-
-        {/* Verified Milestones Bar from kitwosd.com */}
-        <div
-          data-embers="settle"
-          data-lag="180"
-          data-dist="72"
-          className="mt-10 grid grid-cols-2 overflow-hidden rounded-2xl border border-[#CBD5E1]/85 bg-[#EFF6FF]/55 divide-x divide-y divide-[#CBD5E1]/70 lg:grid-cols-4 lg:divide-y-0"
-        >
-          {MILESTONES.map((stat) => (
-            <div
-              key={stat.id}
-              className="flex flex-col items-start gap-2 px-5 py-6 sm:flex-row sm:items-end sm:gap-3.5 sm:px-7 sm:py-7"
-            >
-              <span
-                className="font-display font-bold leading-none tracking-[-0.035em] text-[#22409A]"
-                style={{ fontSize: 'clamp(30px, 3.4vw, 44px)' }}
-              >
-                <AnimatedStat target={stat.target} suffix={stat.suffix} />
-              </span>
-              <span className="border-l border-[#22409A]/35 pl-2.5 text-[12.5px] font-semibold leading-snug text-[#334155] sm:pb-1 sm:pl-3">
-                {stat.label}
-              </span>
-            </div>
-          ))}
         </div>
       </div>
     </section>
