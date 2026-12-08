@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { SERVICES } from '../../data/kitwosd';
 import { SPRING_SNAPPY, useEmbersReveal } from '../../utils/embers';
@@ -33,7 +34,7 @@ const SERVICE_ACCENTS = [
  * Kitwosd Services band: 3-column architectural showcase cards
  * for Web Development, Digital Marketing, and App Development.
  */
-export default function Services({ onSelectSection }) {
+export default function Services() {
   const sectionRef = useEmbersReveal();
   const [activeId, setActiveId] = useState(SERVICES[0]?.id || 'web-development');
   const [spotRef, onPointerMove, onPointerLeave] = usePointerSpotlight('--sx', '--sy', '--sopa');
@@ -126,15 +127,14 @@ export default function Services({ onSelectSection }) {
                     <span className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#64748B]">
                       {service.specLabel}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onSelectSection?.('courses')}
-                      aria-label={`Explore ${service.label} and related courses`}
+                    <Link
+                      to={service.href || '/services'}
+                      aria-label={`Explore ${service.label}`}
                       className={`inline-flex cursor-pointer items-center gap-1.5 font-display text-[12.5px] font-bold transition-transform group-hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] ${accent.text}`}
                     >
                       <span>Learn more</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </article>

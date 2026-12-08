@@ -21,7 +21,7 @@ export function prefersReducedMotion() {
  * steady glide for t < 0.47s followed by a 0.232s exponential settle to 0.
  * Cached by rounded distance + options to avoid redundant keyframe allocations.
  */
-export function buildSettleKeyframes(distancePx, reverse = false, fade = false) {
+function buildSettleKeyframes(distancePx, reverse = false, fade = false) {
   const roundedDist = Math.round(distancePx);
   const cacheKey = `${roundedDist}:${reverse ? 1 : 0}:${fade}`;
   const cached = settleCache.get(cacheKey);

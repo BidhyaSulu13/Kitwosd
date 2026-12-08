@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
 import { EASE_OUT, SPRING_SNAPPY } from '../utils/embers';
@@ -123,6 +124,7 @@ export default function Navbar({
     '--spot'
   );
   const navRef = useRef(null);
+  const navigate = useNavigate();
   const triggerRefs = useRef(new Map());
   const progressBarRef = useRef(null);
   const closeTimerRef = useRef(null);
@@ -388,11 +390,12 @@ export default function Navbar({
                     onFocus={() => setHoveredId(item.id)}
                     onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
                     onClick={(e) => {
-                      if (item.id === 'home') {
-                        selectSection('home', e);
-                      } else {
-                        e.preventDefault();
+                      if (item.id === 'home' || item.id === 'services' || item.id === 'courses') {
+                        selectSection(item.id, e);
+                        setOpenMenuId(null);
+                        return;
                       }
+                      e.preventDefault();
                       if (hasPanel) {
                         if (isOpen) setOpenMenuId(null);
                         else openMenuFor(item, idx);
@@ -482,6 +485,7 @@ export default function Navbar({
                                 onClick={(e) => {
                                   e.preventDefault();
                                   setOpenMenuId(null);
+                                  if (sub.href) navigate(sub.href);
                                 }}
                                 initial={{ opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -663,8 +667,8 @@ export default function Navbar({
                         <a
                           href={item.href}
                           onClick={(e) => {
-                            if (item.id === 'home') {
-                              selectSection('home', e);
+                            if (item.id === 'home' || item.id === 'services' || item.id === 'courses') {
+                              selectSection(item.id, e);
                             } else {
                               e.preventDefault();
                             }
@@ -705,6 +709,7 @@ export default function Navbar({
                                   onClick={(e) => {
                                     e.preventDefault();
                                     setMobileOpen(false);
+                                    if (sub.href) navigate(sub.href);
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"
                                 >

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ABOUT_SUMMARIES, COURSES, SITE_INFO } from '../../data/kitwosd';
 import { EASE_OUT, EASE_SMOOTH, SPRING_SNAPPY, useEmbersReveal } from '../../utils/embers';
@@ -156,14 +157,22 @@ export default function Courses({ onSelectSection }) {
                   </AnimatePresence>
 
                   <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-6">
-                    <button
-                      type="button"
-                      onClick={() => onSelectSection?.('footer')}
-                      className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#B45309] px-6 font-display text-[13px] font-bold text-white shadow-[0_14px_28px_-10px_rgba(180,83,9,0.42)] transition-colors hover:bg-[#D97706] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:w-auto"
-                    >
-                      <span className="relative z-10">Ask about syllabus</span>
-                      <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    </button>
+                    <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+                      <Link
+                        to={activeCourse.href || '/courses'}
+                        className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#B45309] px-6 font-display text-[13px] font-bold text-white shadow-[0_14px_28px_-10px_rgba(180,83,9,0.42)] transition-colors hover:bg-[#D97706] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:w-auto"
+                      >
+                        <span className="relative z-10">Explore course</span>
+                        <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => onSelectSection?.('footer')}
+                        className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 font-display text-[13px] font-bold text-[#0F172A] transition-colors hover:border-[#B45309] hover:text-[#B45309] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:w-auto"
+                      >
+                        Ask about syllabus
+                      </button>
+                    </div>
 
                     <span className="text-[12.5px] font-medium text-[#64748B]">
                       {SITE_INFO.address}

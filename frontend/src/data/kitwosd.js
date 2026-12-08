@@ -16,56 +16,121 @@ export const ABOUT_SUMMARIES = {
     'Edu-kit: The Educational Hub offers hands-on IT courses alongside resume building, interview preparation, and job placement support to help students launch real careers in tech.',
 };
 
+export const WHY_KITWOSD = [
+  {
+    title: 'Start with what matters',
+    description:
+      'We learn about your goals, audience, and day-to-day needs before shaping the work, so the solution fits your business instead of a generic package.',
+  },
+  {
+    title: 'A process shaped to the service',
+    description:
+      'Websites, marketing campaigns, mobile apps, training, and IT decisions each call for a different approach. We shape the work around your goals and connect services when that is useful.',
+  },
+  {
+    title: 'Support beyond launch',
+    description:
+      'We can stay involved after launch with maintenance, campaign reviews, training, or follow-up guidance as your needs change.',
+  },
+];
+
 /** Studio & cohort photography used by Hero.jsx. */
 export const MEDIA = {
   studioWide:
     'https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600',
   tableCollab:
     'https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600',
+  dualLaptops:
+    'https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  cohortLab:
+    'https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200',
 };
-
-export const WHY_KITWOSD = [
-  {
-    title: 'Clear Planning & Scope',
-    description:
-      'We define milestones, timelines, and deliverables upfront so every project moves forward without guesswork.',
-  },
-  {
-    title: 'Modern, Maintainable Code',
-    description:
-      'Clean architecture across React, Django, and Flutter keeps your product fast and easy to extend.',
-  },
-  {
-    title: 'Direct Local Support',
-    description:
-      'Work directly with our Lalitpur team for transparent communication, revisions, and ongoing support.',
-  },
-];
 
 export const SERVICES = [
   {
     id: 'web-development',
     label: 'Web Development',
-    desc: 'Dynamic, responsive, user-friendly websites built from scratch or modernized for your brand.',
-    specLabel: 'What we build',
-    specValue: 'Custom & Responsive Web',
-    aboutHeading: 'Websites built for speed and clarity',
+    desc: 'Need a site for your business? We build responsive websites, online stores, and content-managed platforms.',
     overview:
-      'We design and engineer custom business websites, web portals, and full-stack applications tailored to your exact workflows.',
-    tags: ['Custom Websites', 'Responsive UI', 'MERN & Django', 'E-Commerce'],
-    highlights: ['Responsive across all screens', 'SEO-friendly markup', 'Clean admin & API workflows'],
-    offerings: [
-      { title: 'Custom Business Websites', description: 'Fast, brand-aligned sites built for clear conversion.' },
-      { title: 'Full-Stack Web Apps', description: 'Interactive dashboards and portals powered by MERN or Django.' },
+      'Tell us what your website needs to do, and we’ll help plan and build it—from a new business site or redesign to an online store or content-managed platform. We take care of the structure, design, development, launch, and ongoing improvements, with layouts that work comfortably on phones, tablets, and desktop screens.',
+    highlights: [
+      'New business websites',
+      'Website redesigns',
+      'Online shops and CMS',
     ],
     whyChooseIntro:
-      'Every site we ship balances clean visual craft with maintainable engineering.',
-    whyChooseUs: [
-      { title: 'Tailored to your brand', description: 'No rigid templates — every layout reflects your identity.' },
-      { title: 'Performance & SEO ready', description: 'Structured for fast loading and search visibility.' },
+      'Planning, design, development, and launch support come together in one clear process, shaped around how your customers will use the site.',
+    aboutHeading: 'A website that fits how your business works',
+    specLabel: 'What we build',
+    specValue: 'Custom & Responsive Web',
+    tags: ['Custom Websites', 'Responsive UI', 'MERN & Django', 'E-Commerce'],
+    detailTags: [
+      'Custom website design',
+      'Responsive web',
+      'E-commerce',
+      'WordPress & CMS',
+      'Website maintenance',
+      'Performance & SEO',
     ],
-    detailTags: ['React', 'Django', 'Responsive UI', 'REST APIs', 'E-Commerce'],
-    note: 'We work closely with you to reflect your brand identity and deliver a fast experience across desktop, tablet, and mobile.',
+    note: 'We’ll work with you on the details, from organizing information to keeping every page clear and easy to use.',
+    offerings: [
+      {
+        title: 'Custom website development',
+        description:
+          'A site shaped around your brand, audience, and the actions you want customers to take.',
+      },
+      {
+        title: 'Responsive web design',
+        description:
+          'Layouts and interactions designed to work comfortably on phones, tablets, and desktop screens.',
+      },
+      {
+        title: 'E-commerce websites',
+        description:
+          'Product pages, shopping flows, and checkout experiences for businesses selling online.',
+      },
+      {
+        title: 'Content management systems',
+        description:
+          'Set up a CMS such as WordPress, Joomla, or Drupal so routine content updates are easier to manage.',
+      },
+      {
+        title: 'Website maintenance',
+        description:
+          'Updates, fixes, and improvements to help keep your site useful after launch.',
+      },
+      {
+        title: 'Website migration',
+        description:
+          'Move a site to a new host or platform with a careful transition for its content and links.',
+      },
+      {
+        title: 'Performance and search optimization',
+        description:
+          'Improve loading, mobile usability, and technical foundations that support search visibility.',
+      },
+    ],
+    whyChooseUs: [
+      {
+        title: 'Start with your goals',
+        description:
+          'We learn about your customers and what the site needs to do before planning its pages and features.',
+      },
+      {
+        title: 'Built for everyday use',
+        description:
+          'Clear page layouts and practical content tools make it easier for visitors to find information and for your team to keep it current.',
+      },
+      {
+        title: 'Support beyond launch',
+        description:
+          'When the site is live, we can help with maintenance, updates, and the next improvements your business needs.',
+      },
+    ],
+    gallery: [
+      'https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg',
+      'https://kitwosd.com/storage/Gallery/serviceimage/AfYWBNgqbRZWVp9BFw3TilQ84NEi5sd7iXIYOMZ3.jpg',
+    ],
     image:
       'https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg',
     href: '/services/web-development',
@@ -73,26 +138,95 @@ export const SERVICES = [
   {
     id: 'digital-marketing',
     label: 'Digital Marketing',
-    desc: 'Search engine optimization (SEO) and targeted PPC campaigns to reach customers and generate leads.',
-    specLabel: 'Channels',
-    specValue: 'SEO & Paid Search',
-    aboutHeading: 'Measurable growth across search & social',
+    desc: 'We help the right people find your business through search, ads, social media, and useful content.',
     overview:
-      'We help businesses rank higher organically and run focused paid campaigns that turn local and regional searches into qualified inquiries.',
-    tags: ['SEO', 'Google Ads', 'Social Media', 'Lead Generation'],
-    highlights: ['Technical & on-page SEO', 'Targeted PPC campaigns', 'Transparent lead tracking'],
-    offerings: [
-      { title: 'Search Engine Optimization', description: 'Technical audits, keyword strategy, and on-page improvements.' },
-      { title: 'Paid Search & Social Ads', description: 'Targeted Google and social campaigns focused on ROI.' },
+      'We help your customers find you online. Depending on your goals, we can work on SEO, paid ads, social media, content, and email, then use clear reporting to see what’s working and where to focus next.',
+    highlights: [
+      'Brand awareness',
+      'Relevant website traffic',
+      'Lead generation',
     ],
     whyChooseIntro:
-      'Data-driven execution focused on real customer inquiries rather than vanity metrics.',
-    whyChooseUs: [
-      { title: 'Local market insight', description: 'Campaigns tuned for audiences across Nepal and beyond.' },
-      { title: 'Clear reporting', description: 'Regular updates on rankings, clicks, and conversions.' },
+      'We create a focused way to plan campaigns around your audience, review what is working, and make informed adjustments as results come in.',
+    aboutHeading: 'Help the right people find your business',
+    specLabel: 'Channels',
+    specValue: 'SEO & Paid Search',
+    tags: ['SEO', 'Google Ads', 'Social Media', 'Lead Generation'],
+    detailTags: [
+      'SEO',
+      'Paid search',
+      'Social media',
+      'Content marketing',
+      'Email marketing',
+      'Influencer campaigns',
+      'Online reputation',
+      'Analytics',
     ],
-    detailTags: ['SEO', 'Google Ads', 'Social Media', 'Content Strategy', 'Analytics'],
-    note: 'From ranking higher organically to managing targeted search ads, we help businesses of every size grow their online reach.',
+    note: 'We can start with one channel or bring several together, then review the campaign results with you.',
+    offerings: [
+      {
+        title: 'Search engine optimization',
+        description:
+          'Improve site content and technical details so people can find relevant pages through search.',
+      },
+      {
+        title: 'Paid search campaigns',
+        description:
+          'Plan and manage targeted ads, including campaigns on platforms such as Google Ads.',
+      },
+      {
+        title: 'Social media marketing',
+        description:
+          'Create a consistent presence and campaigns for the social platforms your audience uses.',
+      },
+      {
+        title: 'Content marketing',
+        description:
+          'Plan useful articles, posts, and other content that answers customer questions and supports your brand.',
+      },
+      {
+        title: 'Email marketing',
+        description:
+          'Prepare targeted email campaigns to share updates, follow up with leads, and keep in touch with customers.',
+      },
+      {
+        title: 'Influencer partnerships',
+        description:
+          'Find relevant creators and plan collaborations that fit your business and audience.',
+      },
+      {
+        title: 'Online reputation management',
+        description:
+          'Keep track of reviews and brand mentions, and respond in a timely and thoughtful way.',
+      },
+      {
+        title: 'Analytics and reporting',
+        description:
+          'Review campaign activity and key measures to understand what is working and what to adjust.',
+      },
+    ],
+    whyChooseUs: [
+      {
+        title: 'A plan that fits your goals',
+        description:
+          'We focus on the channels that make sense for your audience, priorities, and available budget.',
+      },
+      {
+        title: 'Clear updates',
+        description:
+          'You can see what work is underway and how campaigns are performing through regular reporting.',
+      },
+      {
+        title: 'Room to improve',
+        description:
+          'We use campaign results to guide the next changes instead of relying on guesswork.',
+      },
+    ],
+    gallery: [
+      'https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg',
+      'https://kitwosd.com/storage/Gallery/serviceimage/Veia1uJSuDHCWHwIUtZosew97kiDkCkb4BUEocu6.jpg',
+      'https://kitwosd.com/storage/Gallery/serviceimage/cFbYvU4KeTkeLY4D8SmgX64sMIw0e5xSc68BJ2AZ.jpg',
+    ],
     image:
       'https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg',
     href: '/services/digital-marketing',
@@ -100,29 +234,263 @@ export const SERVICES = [
   {
     id: 'app-development',
     label: 'App Development',
-    desc: 'User-friendly Android and iOS mobile apps built for startups and established businesses alike.',
-    specLabel: 'Platforms',
-    specValue: 'Android & iOS Apps',
-    aboutHeading: 'Mobile products users enjoy every day',
+    desc: 'From first idea to launch, we build practical mobile apps for Android and iOS.',
     overview:
-      'From initial wireframes to Play Store and App Store delivery, we craft reliable mobile apps powered by Flutter and clean APIs.',
-    tags: ['Flutter', 'Android', 'iOS', 'REST APIs'],
-    highlights: ['Cross-platform Flutter builds', 'Smooth native-feel UI', 'Reliable API integration'],
-    offerings: [
-      { title: 'Android & iOS Apps', description: 'Unified Flutter applications with consistent performance.' },
-      { title: 'Backend & API Sync', description: 'Secure authentication, notifications, and live data sync.' },
+      'Have an app idea or an existing app to improve? We’ll help plan, design, and build a mobile experience for iOS, Android, or both with a cross-platform approach. We can also help after launch with maintenance, improvements, and app-store visibility.',
+    highlights: [
+      'New app ideas',
+      'iOS and Android',
+      'Existing app updates',
     ],
     whyChooseIntro:
-      'Practical mobile engineering focused on reliability, speed, and intuitive user flows.',
-    whyChooseUs: [
-      { title: 'Single codebase efficiency', description: 'Faster updates across Android and iOS together.' },
-      { title: 'End-to-end delivery', description: 'From UI prototyping through testing and store release.' },
+      'Product planning, mobile design, platform choices, testing, and future updates stay connected from the first idea through release.',
+    aboutHeading: 'Turn your app idea into a useful product',
+    specLabel: 'Platforms',
+    specValue: 'Android & iOS Apps',
+    tags: ['Flutter', 'Android', 'iOS', 'REST APIs'],
+    detailTags: [
+      'Custom mobile apps',
+      'iOS',
+      'Android',
+      'Flutter',
+      'React Native',
+      'Mobile UI/UX',
+      'App maintenance',
+      'App store optimization',
     ],
-    detailTags: ['Flutter', 'Dart', 'Android', 'iOS', 'REST APIs'],
-    note: 'Whether launching your first mobile app or upgrading an existing one, we combine thoughtful design with reliable engineering.',
+    note: 'We’ll help you choose an approach that fits your users, platforms, and project goals.',
+    offerings: [
+      {
+        title: 'Custom mobile applications',
+        description:
+          'Shape the features and experience around the problem your app is meant to solve.',
+      },
+      {
+        title: 'iOS app development',
+        description:
+          'Build and prepare an app for people using Apple mobile devices.',
+      },
+      {
+        title: 'Android app development',
+        description:
+          'Create an Android experience designed for usability across supported devices.',
+      },
+      {
+        title: 'Cross-platform development',
+        description:
+          'Use tools such as Flutter or React Native to support iOS and Android from a shared project.',
+      },
+      {
+        title: 'Mobile UI/UX design',
+        description:
+          'Plan screens and interactions so the app feels clear and natural to use.',
+      },
+      {
+        title: 'App maintenance and support',
+        description:
+          'Keep the app updated, address issues, and make improvements as needs change.',
+      },
+      {
+        title: 'App store optimization',
+        description:
+          'Improve app listings and relevant search details to help people understand and find your app.',
+      },
+    ],
+    whyChooseUs: [
+      {
+        title: 'Plan around real users',
+        description:
+          'We begin with the app’s purpose and audience, then shape features around how people will use it.',
+      },
+      {
+        title: 'Choose a practical approach',
+        description:
+          'We help compare iOS, Android, and cross-platform options for the product you want to build.',
+      },
+      {
+        title: 'Keep improving after release',
+        description:
+          'Support can continue after launch with maintenance and updates as your app and audience grow.',
+      },
+    ],
+    gallery: [
+      'https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg',
+      'https://kitwosd.com/storage/Gallery/serviceimage/NvZskKYTtIEBwWTAd7wf3PaoppTfulL49PrlzFSg.jpg',
+      'https://kitwosd.com/storage/Gallery/serviceimage/MKY2e0YiyWNetOPa0WFhBqyLlyy87qCvtf2Zufyc.jpg',
+    ],
     image:
       'https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg',
     href: '/services/app-development',
+  },
+  {
+    id: 'it-training',
+    label: 'IT Training',
+    desc: 'Build practical digital skills through guided courses, hands-on exercises, and projects you can use to show what you have learned.',
+    overview:
+      'Edu-kit offers structured training for people who want to start in technology or strengthen skills they already have. Learn by working through practical topics and projects, with guidance on choosing a course, building a portfolio, and planning your next steps. Explore the current courses to compare subjects and details.',
+    highlights: [
+      'Practical, instructor-guided learning',
+      'Development, design, and marketing courses',
+      'Project and career preparation',
+    ],
+    whyChooseIntro:
+      'A useful course should connect clear foundations with practice. Edu-kit combines guided learning, project work, and next-step support so learners can build skills at a steady pace.',
+    aboutHeading: 'Learn practical skills, one step at a time',
+    specLabel: 'What you can learn',
+    specValue: 'Practical IT Skills',
+    tags: ['Web Development', 'Python & Django', 'Flutter', 'Design & Marketing'],
+    detailTags: [
+      'Web development',
+      'MERN stack',
+      'Python & Django',
+      'Flutter',
+      'Graphic design',
+      'Digital marketing',
+      'Portfolio guidance',
+    ],
+    note: 'Course topics and durations vary. Browse the course pages for current details, prerequisites, and syllabus information.',
+    offerings: [
+      {
+        title: 'Web development',
+        description:
+          'Build frontend skills with HTML, CSS, JavaScript, Bootstrap, and React, or explore full-stack development.',
+      },
+      {
+        title: 'Python and Django',
+        description:
+          'Learn how Python and Django work together to create database-backed websites and applications.',
+      },
+      {
+        title: 'MERN stack development',
+        description:
+          'Practice building full-stack applications using MongoDB, Express, React, and Node.js.',
+      },
+      {
+        title: 'Flutter app development',
+        description:
+          'Learn Dart and Flutter fundamentals for creating mobile applications for Android and iOS.',
+      },
+      {
+        title: 'Graphic design',
+        description:
+          'Develop visual design skills using industry tools and work toward portfolio-ready projects.',
+      },
+      {
+        title: 'Digital marketing',
+        description:
+          'Explore search, content, social media, and campaign measurement through practical course work.',
+      },
+      {
+        title: 'Career preparation',
+        description:
+          'Get guidance on presenting your skills, preparing a resume, and getting ready for interviews.',
+      },
+    ],
+    whyChooseUs: [
+      {
+        title: 'Learn through practice',
+        description:
+          'Work with real tools and exercises as you learn, so concepts become skills you can apply in projects.',
+      },
+      {
+        title: 'Choose a course that fits',
+        description:
+          'Compare course topics and prerequisites, then ask for guidance if you are unsure where to begin.',
+      },
+      {
+        title: 'Plan what comes next',
+        description:
+          'Use project and career preparation support to identify the next skills or portfolio work to focus on.',
+      },
+    ],
+    gallery: [MEDIA.cohortLab, MEDIA.tableCollab, MEDIA.dualLaptops],
+    image: MEDIA.cohortLab,
+    href: '/services/it-training',
+  },
+  {
+    id: 'it-consultation',
+    label: 'IT Consultation',
+    desc: 'Get clear guidance on technology choices, business IT needs, training options, or your next step into an IT career.',
+    overview:
+      'Start with a conversation about the challenge or decision in front of you. Businesses can discuss their current systems, digital goals, team needs, and which Kitwosd services may fit. Individuals can talk through IT career paths, course choices, and the skills to focus on next. We’ll help you compare options and leave with practical next steps, without pushing a one-size-fits-all solution.',
+    highlights: [
+      'Technology and business needs',
+      'IT career and course guidance',
+      'Practical recommendations and next steps',
+    ],
+    whyChooseIntro:
+      'Good advice starts with listening. We take time to understand your goals and constraints, explain options in plain language, and help you decide what makes sense for your situation.',
+    aboutHeading: 'Make your next IT decision with more clarity',
+    specLabel: 'What we discuss',
+    specValue: 'IT Guidance & Planning',
+    tags: ['Business IT', 'Career Guidance', 'Course Selection', 'Digital Planning'],
+    detailTags: [
+      'Technology planning',
+      'Business IT needs',
+      'Service selection',
+      'IT career paths',
+      'Course guidance',
+      'Team training',
+      'Practical next steps',
+    ],
+    note: 'Consultation is guidance to help you evaluate options. Any implementation, training, or other service is discussed separately and based on your needs.',
+    offerings: [
+      {
+        title: 'Understand your IT needs',
+        description:
+          'Talk through your current tools, recurring challenges, and what you want technology to help you accomplish.',
+      },
+      {
+        title: 'Choose a suitable digital service',
+        description:
+          'Discuss whether a website, mobile app, digital marketing, IT support, or a combination best fits your organization.',
+      },
+      {
+        title: 'Plan technology and project priorities',
+        description:
+          'Compare approaches, practical constraints, and possible next steps before committing time or budget.',
+      },
+      {
+        title: 'Discuss team and training needs',
+        description:
+          'Identify useful skills for your team and explore relevant training options for your goals.',
+      },
+      {
+        title: 'Explore IT career directions',
+        description:
+          'Discuss roles, skills, and learning paths that may fit your interests and current experience.',
+      },
+      {
+        title: 'Find the right course to start',
+        description:
+          'Review course subjects and prerequisites to help choose a realistic place to begin learning.',
+      },
+      {
+        title: 'Get to know Kitwosd',
+        description:
+          'Ask about our company, the work we do, and how our services are delivered before deciding whether to work with us.',
+      },
+    ],
+    whyChooseUs: [
+      {
+        title: 'A conversation around your situation',
+        description:
+          'We ask about your goals, current setup, and limitations first, so recommendations relate to the real problem.',
+      },
+      {
+        title: 'Clear options, not unnecessary jargon',
+        description:
+          'We explain trade-offs in accessible language and help you compare choices without assuming you need a particular product.',
+      },
+      {
+        title: 'Useful next steps for companies and learners',
+        description:
+          'Leave with a clearer idea of what to explore next, whether that is a project discussion, a training plan, or an IT learning path.',
+      },
+    ],
+    gallery: [MEDIA.tableCollab, MEDIA.dualLaptops, MEDIA.studioWide],
+    image: MEDIA.tableCollab,
+    href: '/services/it-consultation',
   },
 ];
 
@@ -130,7 +498,7 @@ export const COURSES = [
   {
     id: 'mern-stack',
     label: 'MERN Stack Development',
-    duration: '3 Months',
+    duration: '3 months',
     desc: 'Build full-stack web apps using JavaScript across MongoDB, Express.js, React.js, and Node.js.',
     specLabel: 'What you will learn',
     specValue: 'Full-Stack JavaScript',
@@ -143,7 +511,7 @@ export const COURSES = [
   {
     id: 'python-django',
     label: 'Web Development With Python & Django',
-    duration: '3 Months',
+    duration: '2 months',
     desc: 'Create scalable web applications with Django models, views, templates, authentication, and deployment.',
     specLabel: 'What you will learn',
     specValue: 'Backend & Full-Stack',
@@ -156,7 +524,7 @@ export const COURSES = [
   {
     id: 'web-frontend',
     label: 'Web Development Frontend',
-    duration: '2 Months',
+    duration: '2 months',
     desc: 'Learn HTML, CSS, JavaScript, Bootstrap, and React to build responsive sites and web apps.',
     specLabel: 'What you will learn',
     specValue: 'Frontend Engineering',
@@ -169,7 +537,7 @@ export const COURSES = [
   {
     id: 'flutter-training',
     label: 'Flutter Framework Training',
-    duration: '2.5 Months',
+    duration: '3 months',
     desc: 'Build cross-platform Android and iOS interfaces from a single Dart codebase with Google Flutter.',
     specLabel: 'What you will learn',
     specValue: 'Mobile Development',
@@ -182,7 +550,7 @@ export const COURSES = [
   {
     id: 'graphics-design',
     label: 'Graphics Design',
-    duration: '2 Months',
+    duration: '2 months',
     desc: 'Master Adobe Photoshop, Illustrator, InDesign, and Figma for branding, print layouts, and UI.',
     specLabel: 'What you will learn',
     specValue: 'Visual & Brand Design',
@@ -195,7 +563,7 @@ export const COURSES = [
   {
     id: 'digital-marketing-course',
     label: 'Digital Marketing',
-    duration: '2 Months',
+    duration: '2 months',
     desc: 'Hands-on training covering SEO, SEM, content marketing, social media, and e-commerce campaigns.',
     specLabel: 'What you will learn',
     specValue: 'Online Marketing',
@@ -215,7 +583,7 @@ export const NAV_ITEMS = [
     href: '/services',
     panel: {
       heading: 'Services we provide',
-      summary: 'Custom websites, digital marketing, and mobile apps tailored to your business goals.',
+      summary: 'Websites, mobile apps, digital marketing, practical IT training, and technology guidance for businesses and learners.',
       items: SERVICES,
     },
   },
@@ -232,6 +600,33 @@ export const NAV_ITEMS = [
   { id: 'blog', label: 'Blog', href: '/blog' },
   { id: 'contact', label: 'Contact', href: '/contact' },
   { id: 'about', label: 'About us', href: '/about' },
+];
+
+export const PROJECTS = [
+  {
+    id: 'nepal-recycle',
+    category: 'Web & Mobile Application',
+    title: 'Nepal Recycle Mobile App & Web',
+    summary:
+      'A waste management and recycling platform featuring real-time GPS bin tracking, fill-level monitoring, and smart collection route optimization to help teams reduce fuel usage and streamline daily pickups.',
+    stack: ['Mobile App', 'Web Dashboard', 'GPS Bin Tracking', 'Route Optimization'],
+    outcome: 'Live at nepalrecyclebank.com',
+    liveUrl: 'https://nepalrecyclebank.com/',
+    image:
+      'https://kitwosd.com/storage/Gallery/projectimage/yHgLY7ksvRycDt1Xeg2vPtqkCn1nyxGUJDwKJxlP.jpg',
+  },
+  {
+    id: 'arya-travels',
+    category: 'Web Development',
+    title: 'Arya Travels',
+    summary:
+      'A custom travel and tour website built for fast international browsing, clear destination packages, and direct booking inquiries.',
+    stack: ['Web Development', 'Responsive UI', 'Travel Portal', 'SEO'],
+    outcome: 'Custom travel showcase & inquiry flow',
+    liveUrl: null,
+    image:
+      'https://kitwosd.com/storage/Gallery/projectimage/BhY4THQQjsoPpx4FBOmRWQ72MJ5jfouWt81PV2ka.jpg',
+  },
 ];
 
 export const CLIENTS = [
