@@ -390,7 +390,12 @@ export default function Navbar({
                     onFocus={() => setHoveredId(item.id)}
                     onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
                     onClick={(e) => {
-                      if (item.id === 'home' || item.id === 'services' || item.id === 'courses') {
+                      if (
+                        item.id === 'home' ||
+                        item.id === 'services' ||
+                        item.id === 'courses' ||
+                        item.id === 'contact'
+                      ) {
                         selectSection(item.id, e);
                         setOpenMenuId(null);
                         return;
@@ -667,7 +672,12 @@ export default function Navbar({
                         <a
                           href={item.href}
                           onClick={(e) => {
-                            if (item.id === 'home' || item.id === 'services' || item.id === 'courses') {
+                            if (
+                              item.id === 'home' ||
+                              item.id === 'services' ||
+                              item.id === 'courses' ||
+                              item.id === 'contact'
+                            ) {
                               selectSection(item.id, e);
                             } else {
                               e.preventDefault();

@@ -3,8 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useRef } from 'react
 export const PAPER_GRAIN_URI =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45  0 0 0 0 0.42  0 0 0 0 0.38  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E\")";
 
-export const SHEET_EASE = 'cubic-bezier(0.76, 0, 0.18, 1)';
-export const LINE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+export const SHEET_EASE = 'cubic-bezier(0.65, 0, 0.2, 1)';
+export const LINE_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 export const STAGE_EASE_OUT = 'cubic-bezier(0, 0, 0.58, 1)';
 
 // Exact 7-circle ink-blot coordinates & stagger delays (ms) in 474x900 poster space
@@ -83,7 +83,7 @@ export function useMaskReveal(sectionRef, { immediate = false, triggerKey = '' }
             { clipPath: 'inset(100% 0 0 0 round 16px)', transform: 'scale(0.97)' },
             { clipPath: 'inset(0% 0 0 0 round 16px)', transform: 'scale(1)' },
           ],
-          { duration: 760, delay, easing: LINE_EASE, fill: 'both' }
+          { duration: 860, delay, easing: LINE_EASE, fill: 'both' }
         );
         anim.onfinish = () => anim.cancel();
         anims.push(anim);
@@ -97,7 +97,7 @@ export function useMaskReveal(sectionRef, { immediate = false, triggerKey = '' }
             { transform: 'translate3d(0, 108%, 0)' },
             { transform: 'translate3d(0, 0, 0)' },
           ],
-          { duration: 820, delay, easing: LINE_EASE, fill: 'both' }
+          { duration: 920, delay, easing: LINE_EASE, fill: 'both' }
         );
         anim.onfinish = () => anim.cancel();
         anims.push(anim);
@@ -108,7 +108,7 @@ export function useMaskReveal(sectionRef, { immediate = false, triggerKey = '' }
         const delay = Number(el.getAttribute('data-kw-delay') || 0);
         const anim = el.animate(
           [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-          { duration: 680, delay, easing: LINE_EASE, fill: 'both' }
+          { duration: 760, delay, easing: LINE_EASE, fill: 'both' }
         );
         anim.onfinish = () => anim.cancel();
         anims.push(anim);
@@ -161,7 +161,7 @@ export function useServiceTransition() {
 export function useInkCircles(
   inkCirclesRef,
   triggerDeps,
-  { maxRadius = 620, initialDelay = 120, duration = 1150 } = {}
+  { maxRadius = 620, initialDelay = 120, duration = 1350 } = {}
 ) {
   useEffect(() => {
     const circles = inkCirclesRef.current;

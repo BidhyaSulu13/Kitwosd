@@ -129,12 +129,15 @@ export function ServiceDetailSheet({ activeSheet, sourceCardElRef, onClose }) {
       left: window.innerWidth * 0.35,
     };
 
+    const closeClip = computeClipInset(targetRect);
     const closeAnim = sheetEl.animate(
-      [{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: computeClipInset(targetRect) }],
+      [{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: closeClip }],
       { duration: reduced ? 1 : 850, easing: SHEET_EASE, fill: 'both' }
     );
     animsRef.current = [closeAnim];
     closeAnim.onfinish = () => {
+      sheetEl.style.clipPath = closeClip;
+      sheetEl.style.visibility = 'hidden';
       cancelAnimations();
       isClosingRef.current = false;
       onClose?.();

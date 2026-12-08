@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { SITE_INFO } from '../../data/kitwosd';
 import {
   LINE_EASE,
-  SHEET_EASE,
   prefersReducedMotion,
   useCardTilt,
 } from '../../utils/pageTransitions';
@@ -11,7 +10,6 @@ import { ServiceCarousel } from './Carousel';
 
 /** Editorial hero section + 3D ink-blot gallery carousel for /services/:serviceId. */
 export default function ServiceDetailHero({ service }) {
-  const heroSectionRef = useRef(null);
   const heroLinesRef = useRef([]);
 
   const { registerCard, handleHoverCard, handleLeaveCard } = useCardTilt({
@@ -21,30 +19,19 @@ export default function ServiceDetailHero({ service }) {
   });
 
   useEffect(() => {
-    const heroEl = heroSectionRef.current;
-    if (!heroEl || prefersReducedMotion()) return undefined;
+    if (prefersReducedMotion()) return undefined;
 
     const anims = [];
-    const clipAnim = heroEl.animate(
-      [
-        { clipPath: 'inset(3.5% 3.5% 3.5% 3.5% round 16px)' },
-        { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-      ],
-      { duration: 850, easing: SHEET_EASE, fill: 'both' }
-    );
-    clipAnim.onfinish = () => clipAnim.cancel();
-    anims.push(clipAnim);
-
     heroLinesRef.current.forEach((lineEl, idx) => {
       if (!lineEl) return;
       const anim = lineEl.animate(
         [
-          { transform: 'translate3d(0, 110%, 0)' },
+          { transform: 'translate3d(0, 108%, 0)' },
           { transform: 'translate3d(0, 0, 0)' },
         ],
         {
-          duration: 850,
-          delay: 140 + idx * 65,
+          duration: 820,
+          delay: 80 + idx * 55,
           easing: LINE_EASE,
           fill: 'both',
         }
@@ -69,10 +56,7 @@ export default function ServiceDetailHero({ service }) {
   )}`;
 
   return (
-    <section
-      ref={heroSectionRef}
-      className="border-b border-[#E2E8F0] bg-[#F3F0EA]/65 px-4 py-8 sm:px-6 sm:py-12 lg:px-10 lg:py-14"
-    >
+    <section className="border-b border-[#E2E8F0] bg-[#F3F0EA]/65 px-4 py-8 sm:px-6 sm:py-12 lg:px-10 lg:py-14">
       <div className="mx-auto max-w-[1340px]">
         <div className="inline-block overflow-hidden">
           <Link

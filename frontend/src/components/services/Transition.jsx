@@ -128,7 +128,7 @@ export function ServiceTransitionProvider({ children }) {
     const anims = [];
     const openAnim = sheetEl.animate(
       [{ clipPath: startClip }, { clipPath: fullClip }],
-      { duration: 300, easing: SHEET_EASE, fill: 'both' }
+      { duration: 620, easing: SHEET_EASE, fill: 'both' }
     );
     anims.push(openAnim);
 
@@ -140,8 +140,8 @@ export function ServiceTransitionProvider({ children }) {
           { transform: 'translate3d(0, 0, 0)' },
         ],
         {
-          duration: 280,
-          delay: 50 + idx * 25,
+          duration: 580,
+          delay: 140 + idx * 45,
           easing: LINE_EASE,
           fill: 'both',
         }
@@ -157,30 +157,37 @@ export function ServiceTransitionProvider({ children }) {
         navigateRef.current(item.href);
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
-    }, 310);
+    }, 640);
 
     const revealTimer = window.setTimeout(() => {
       if (!sheetEl) return;
       const wipeAnim = sheetEl.animate(
         [{ clipPath: fullClip }, { clipPath: exitClip }],
-        { duration: 290, easing: SHEET_EASE, fill: 'both' }
+        { duration: 580, easing: SHEET_EASE, fill: 'both' }
       );
       animsRef.current.push(wipeAnim);
       wipeAnim.onfinish = () => {
-        clearTimersAndAnims();
+        sheetEl.style.clipPath = exitClip;
+        sheetEl.style.visibility = 'hidden';
+        timersRef.current.forEach((id) => window.clearTimeout(id));
+        timersRef.current = [];
         startedKeyRef.current = null;
         isBusyRef.current = false;
         setTransition(null);
       };
-    }, 330);
+    }, 760);
 
     // Failsafe cleanup in case tab was backgrounded
     const failsafeTimer = window.setTimeout(() => {
+      if (sheetEl) {
+        sheetEl.style.clipPath = exitClip;
+        sheetEl.style.visibility = 'hidden';
+      }
       clearTimersAndAnims();
       startedKeyRef.current = null;
       isBusyRef.current = false;
       setTransition(null);
-    }, 900);
+    }, 1750);
 
     timersRef.current = [navTimer, revealTimer, failsafeTimer];
 

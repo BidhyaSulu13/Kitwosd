@@ -20,6 +20,9 @@ const CoursesPage = lazy(() =>
 const CourseDetailPage = lazy(() =>
   import('./pages/CoursesPages').then((m) => ({ default: m.CourseDetailPage }))
 );
+const ContactPage = lazy(() =>
+  import('./pages/ContactPages').then((m) => ({ default: m.ContactPage }))
+);
 
 function ScrollToTopButton() {
   const visible = useScrolled({ collapseAt: 350, expandAt: 280 });
@@ -62,7 +65,15 @@ function AppShell() {
     location.pathname === '/services' || location.pathname.startsWith('/services/');
   const isCoursePage =
     location.pathname === '/courses' || location.pathname.startsWith('/courses/');
-  const activeSection = isServicePage ? 'services' : isCoursePage ? 'courses' : 'home';
+  const isContactPage =
+    location.pathname === '/contact' || location.pathname.startsWith('/contact/');
+  const activeSection = isServicePage
+    ? 'services'
+    : isCoursePage
+      ? 'courses'
+      : isContactPage
+        ? 'contact'
+        : 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);
@@ -82,6 +93,11 @@ function AppShell() {
 
       if (sectionId === 'courses') {
         navigate('/courses');
+        return;
+      }
+
+      if (sectionId === 'contact') {
+        navigate('/contact');
         return;
       }
 
@@ -145,6 +161,7 @@ function AppShell() {
           <Route path="/services/:serviceId" element={<ServiceDetailPage />} />
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route
             path="*"
             element={
