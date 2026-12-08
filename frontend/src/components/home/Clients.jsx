@@ -17,9 +17,9 @@ const CLIENT_THEMES = [
     displayName: 'Naya Naya\nKhabar',
     sector: 'Digital News Portal',
     domain: 'nayanayakhabar.com',
-    bg: '#FCE4E5',
-    glow: '#EB8B8F',
-    ink: '#A61F24',
+    bg: '#E0F0FF',
+    glow: '#3871C1',
+    ink: '#1D4ED8',
   },
   {
     ...CLIENTS[2],
