@@ -15,7 +15,7 @@ export default function HomePages({ onSelectSection }) {
       <Services />
       <Clients />
       <Team />
-      <Courses onSelectSection={onSelectSection} />
+      <Courses />
       <Articles onSelectSection={onSelectSection} />
     </main>
   );

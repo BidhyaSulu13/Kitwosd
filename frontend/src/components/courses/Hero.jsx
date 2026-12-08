@@ -22,7 +22,7 @@ export default function CoursesHero() {
             data-kw-delay="40"
             className="font-service block text-xs font-bold uppercase tracking-[0.16em] text-[#22409A] will-change-transform"
           >
-            Edu-kit Ãƒâ€šÃ‚Â· The Educational Hub
+            Edu-kit · The Educational Hub
           </p>
         </div>
         <h1 className="font-service max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.045em] text-[#0F172A] sm:text-5xl lg:text-7xl">
@@ -48,7 +48,7 @@ export default function CoursesHero() {
             className="block text-sm leading-7 text-[#64748B] will-change-transform sm:text-base"
           >
             Explore practical training in design, web development, mobile apps, and digital
-            marketing. Open a course to see what youÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ll learn, its duration, and where the skills
+            marketing. Open a course to see what you’ll learn, its duration, and where the skills
             can take you.
           </p>
         </div>

@@ -38,6 +38,9 @@
     font-family: var(--font-sans);
     color: var(--color-muted);
     background-color: var(--color-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
     scroll-padding-top: 7.5rem;
     scrollbar-width: none;
@@ -391,12 +394,12 @@
 
   .kw-chevron-pulse {
     stroke-dasharray: 220 740;
-    animation: kwChevronOnce 2.8s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: kwChevronFlow 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
   .kw-chevron-pulse-delay {
     stroke-dasharray: 180 770;
-    animation: kwChevronOnce 2.8s 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: kwChevronFlow 4.2s 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
   @keyframes kwAuraSettle {
@@ -410,17 +413,20 @@
     }
   }
 
-  @keyframes kwChevronOnce {
+  @keyframes kwChevronFlow {
     0% {
-      stroke-dashoffset: 900;
-      opacity: 0;
+      stroke-dashoffset: 960;
+      opacity: 0.25;
     }
     25% {
+      opacity: 0.95;
+    }
+    80% {
       opacity: 0.85;
     }
     100% {
       stroke-dashoffset: 0;
-      opacity: 0;
+      opacity: 0.25;
     }
   }
 

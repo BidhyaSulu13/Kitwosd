@@ -7,7 +7,6 @@ import { useDialogBehavior } from '../../utils/hooks';
 function createSampleWeeklyPlan(syllabus, duration) {
   const monthCount = Number.parseInt(duration, 10);
   const weekCount = monthCount * 4;
-  const sessionCount = weekCount * 5;
   const lessons = syllabus.flatMap((module) =>
     module.topics.map((topic) => ({
       module: module.title,
@@ -19,48 +18,30 @@ function createSampleWeeklyPlan(syllabus, duration) {
     return [];
   }
 
-  const sessions = Array.from({ length: sessionCount }, () => []);
+  const weeks = Array.from({ length: weekCount }, () => []);
   lessons.forEach((lesson, index) => {
-    const sessionIndex = lessons.length === 1
-      ? 0
-      : Math.round(index * (sessionCount - 1) / (lessons.length - 1));
-    sessions[sessionIndex].push(lesson);
+    const weekIndex = Math.min(
+      weekCount - 1,
+      Math.floor(index * weekCount / lessons.length)
+    );
+    weeks[weekIndex].push(lesson);
   });
 
-  return Array.from({ length: weekCount }, (_, weekIndex) => {
-    const days = Array.from({ length: 5 }, (_, dayIndex) => {
-      const sessionIndex = weekIndex * 5 + dayIndex;
-      const dayLessons = sessions[sessionIndex];
-      const practiceLesson =
-        lessons[Math.min(
-          lessons.length - 1,
-          Math.floor(sessionIndex * lessons.length / sessionCount)
-        )];
-      const lessonList = dayLessons.length
-        ? dayLessons
-        : [practiceLesson];
-      const modules = [...new Set(lessonList.map((lesson) => lesson.module))];
-
-      return {
-        number: dayIndex + 1,
-        focus: dayLessons.length
-          ? modules.join(' Ãƒâ€šÃ‚Â· ')
-          : 'Guided practice and review',
-        isPractice: dayLessons.length === 0,
-        topics: dayLessons.length
-          ? dayLessons.map((lesson) => lesson.topic)
-          : [`Practice and review: ${practiceLesson.topic}`],
-        modules,
-      };
-    });
-    const weekModules = [...new Set(days.flatMap((day) => day.modules))];
+  return weeks.map((weekLessons, index) => {
+    const modules = weekLessons.reduce((groups, lesson) => {
+      const module = groups.find((group) => group.title === lesson.module);
+      if (module) {
+        module.topics.push(lesson.topic);
+      } else {
+        groups.push({ title: lesson.module, topics: [lesson.topic] });
+      }
+      return groups;
+    }, []);
 
     return {
-      number: weekIndex + 1,
-      focus: weekModules.length > 2
-        ? `${weekModules[0]} and related topics`
-        : weekModules.join(' Ãƒâ€šÃ‚Â· '),
-      days,
+      number: index + 1,
+      focus: [...new Set(weekLessons.map((lesson) => lesson.module))].join(' · '),
+      modules,
     };
   });
 }
@@ -126,7 +107,7 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
               {course.label}
             </h2>
             <p className="mt-2 text-sm text-[#64748B]">
-              {course.duration} Ãƒâ€šÃ‚Â· {weeks.length} weeks Ãƒâ€šÃ‚Â· 5 study days per week
+              {course.duration} · {weeks.length} weeks
             </p>
           </div>
           <button
@@ -142,9 +123,9 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-7">
           <div className="mb-5 rounded-xl border-l-2 border-[#60A5FA] bg-[#EFF6FF] px-4 py-3.5">
             <p className="text-sm leading-6 text-[#334155]">
-              This is an illustrative 5-day learning plan arranged from the
-              published course topics and duration. Session order and timing
-              may vary; contact Edu-kit to confirm the current schedule.
+              This is an illustrative weekly outline based on the published
+              course topics and duration. The exact schedule may vary; contact
+              Edu-kit to confirm the current course plan.
             </p>
           </div>
 
@@ -168,29 +149,14 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
                 </summary>
 
                 <div className="divide-y divide-[#E2E8F0] border-t border-[#E2E8F0] px-4 sm:px-5">
-                  {week.days.map((day, dayIndex) => (
-                    <details
-                      key={day.number}
-                      open={weekIndex === 0 && dayIndex === 0}
-                      className="group/day py-3"
-                    >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-1 text-sm text-[#334155] transition-colors hover:text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] [&::-webkit-details-marker]:hidden">
-                        <span className="font-display font-semibold">
-                          Day {day.number}
-                        </span>
-                        <span className="flex min-w-0 items-center gap-3">
-                          <span className="truncate text-right text-xs text-[#64748B]">
-                            {day.focus}
-                          </span>
-                          <Chevron className="h-3.5 w-3.5 shrink-0 text-[#22409A] transition-transform duration-200 group-open/day:rotate-180" />
-                        </span>
-                      </summary>
-                      <div className="mt-3 border-l-2 border-[#BFDBFE] pl-4">
+                  <div className="space-y-4 py-4">
+                    {week.modules.map((module) => (
+                      <section key={module.title}>
                         <p className="font-display text-[10px] font-bold uppercase tracking-[0.12em] text-[#22409A]">
-                          {day.isPractice ? 'Practice and review' : 'Topics'}
+                          {module.title}
                         </p>
                         <ul className="mt-2 space-y-2">
-                          {day.topics.map((topic) => (
+                          {module.topics.map((topic) => (
                             <li
                               key={topic}
                               className="flex items-start gap-2.5 text-sm leading-6 text-[#64748B]"
@@ -203,9 +169,9 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
                             </li>
                           ))}
                         </ul>
-                      </div>
-                    </details>
-                  ))}
+                      </section>
+                    ))}
+                  </div>
                 </div>
               </details>
             ))}
@@ -213,7 +179,7 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
         </div>
 
         <footer className="border-t border-[#E2E8F0] bg-white px-5 py-4 text-sm leading-6 text-[#64748B] sm:px-8">
-          Need the confirmed schedule? Use ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œAsk about this courseÃƒÂ¢Ã¢â€šÂ¬Ã‚Â on the
+          Need the confirmed schedule? Use “Ask about this course” on the
           course page to contact Edu-kit.
         </footer>
       </motion.aside>
@@ -285,7 +251,7 @@ export function CourseInquiryModal({ course, onClose }) {
               Ask about {course.label}
             </h2>
             <p className="mt-2 text-sm leading-6 text-[#64748B]">
-              Share a few details and weÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ll prepare an email with your course
+              Share a few details and we’ll prepare an email with your course
               question.
             </p>
           </div>
@@ -334,7 +300,7 @@ export function CourseInquiryModal({ course, onClose }) {
             <textarea
               className={`${fieldClassName} min-h-24 resize-y`}
               name="message"
-              defaultValue={`IÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢m interested in the ${course.label} course. Please share the upcoming schedule and enrollment details.`}
+              defaultValue={`I’m interested in the ${course.label} course. Please share the upcoming schedule and enrollment details.`}
               required
             />
           </label>

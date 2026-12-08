@@ -38,7 +38,7 @@ export default function CourseDetailBody({
                 data-kw-delay="20"
                 className="font-service block text-xs font-bold uppercase tracking-[0.16em] text-[#22409A] will-change-transform"
               >
-                What youÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ll take away
+                What you’ll take away
               </p>
             </div>
             <div className="mt-2 overflow-hidden">
@@ -80,7 +80,7 @@ export default function CourseDetailBody({
                 data-kw-delay="20"
                 className="font-service block text-xs font-bold uppercase tracking-[0.16em] text-[#22409A] will-change-transform"
               >
-                What weÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ll cover
+                What we’ll cover
               </p>
             </div>
             <div className="mt-2 overflow-hidden">

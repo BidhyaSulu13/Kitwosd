@@ -228,7 +228,7 @@ export function ServiceTransitionProvider({ children }) {
                 }}
                 className="font-service block text-[10.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[#22409A] will-change-transform"
               >
-                {SITE_INFO.brand.toUpperCase()} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â {activeKind === 'course' ? 'EDU-KIT COURSE' : 'SERVICE'}
+                {SITE_INFO.brand.toUpperCase()} — {activeKind === 'course' ? 'EDU-KIT COURSE' : 'SERVICE'}
               </span>
             </div>
             <div className="overflow-hidden">
@@ -251,7 +251,7 @@ export function ServiceTransitionProvider({ children }) {
                 }}
                 className="font-service mb-3 block text-[10.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[#22409A] will-change-transform"
               >
-                {activeKind === 'course' ? `Duration ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${activeItem.duration}` : activeItem.specLabel}
+                {activeKind === 'course' ? `Duration · ${activeItem.duration}` : activeItem.specLabel}
               </p>
             </div>
             <div className="overflow-hidden">

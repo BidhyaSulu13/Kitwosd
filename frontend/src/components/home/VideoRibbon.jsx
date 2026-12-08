@@ -28,8 +28,8 @@ const GZ = 8;
 const RIB_A = 0.12;
 const RIB_B = 0.50;
 
-const TEX_W = 960;
-const TEX_H = 572;
+const TEX_W = 1280;
+const TEX_H = 762;
 
 const VERTEX_SHADER = `
   varying vec2 vUv;
@@ -192,9 +192,10 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
 
       const tex = new THREE.CanvasTexture(cardCanvas);
       tex.colorSpace = THREE.NoColorSpace;
-      tex.minFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = false;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      tex.generateMipmaps = true;
 
       const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
       const mat = new THREE.ShaderMaterial({
@@ -247,7 +248,7 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
       W = canvas.clientWidth || window.innerWidth;
       H = canvas.clientHeight || window.innerHeight;
       asp = W / Math.max(1, H);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
       renderer.setSize(W, H, false);
       camera.aspect = asp;
       camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : FOV;

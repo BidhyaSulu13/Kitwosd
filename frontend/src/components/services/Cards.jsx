@@ -235,7 +235,7 @@ export function WhyKitwosdCard({
                 data-kw-delay={delay + 80}
                 className="font-service block text-[10.5px] font-semibold uppercase leading-none tracking-[0.14em] text-[#22409A] will-change-transform"
               >
-                0{index + 1} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â KITWOSD PRINCIPLE
+                0{index + 1} — KITWOSD PRINCIPLE
               </span>
             </div>
 

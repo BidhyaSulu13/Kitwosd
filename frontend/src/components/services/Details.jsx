@@ -78,7 +78,7 @@ export default function ServiceDetailBody({ service }) {
                   data-kw-delay="150"
                   className="block text-sm leading-6 text-[#64748B] will-change-transform"
                 >
-                  WeÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ll shape the work around what you need. Here are the areas we can help you
+                  We’ll shape the work around what you need. Here are the areas we can help you
                   with.
                 </p>
               </div>

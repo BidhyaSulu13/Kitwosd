@@ -7,8 +7,8 @@ export function PaperGrainOverlay({ sheet = false }) {
       aria-hidden="true"
       className={
         sheet
-          ? 'pointer-events-none absolute inset-0 z-[2] bg-repeat bg-[length:220px_220px] opacity-55 mix-blend-multiply'
-          : 'pointer-events-none fixed inset-0 z-[45] bg-repeat bg-[length:220px_220px] opacity-[0.42] mix-blend-multiply'
+          ? 'pointer-events-none absolute inset-0 z-[2] bg-repeat bg-[length:220px_220px] opacity-20 mix-blend-multiply'
+          : 'pointer-events-none fixed inset-0 z-[45] bg-repeat bg-[length:220px_220px] opacity-[0.14] mix-blend-multiply'
       }
       style={{ backgroundImage: PAPER_GRAIN_URI }}
     />

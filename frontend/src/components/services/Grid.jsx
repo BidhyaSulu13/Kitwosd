@@ -24,11 +24,11 @@ export default function ServicesCatalog() {
         ...reason,
         cardPayload: {
           id: `why-${idx}`,
-          eyebrow: `0${idx + 1} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Why Choose Kitwosd`,
+          eyebrow: `0${idx + 1} — Why Choose Kitwosd`,
           title: reason.title,
           meta: 'Strategy  /  Tailored Process  /  Support Beyond Launch',
           description: reason.description,
-          note: 'Kitwosd IT Support Center & Edu-kit Hub ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Lalitpur, Nepal.',
+          note: 'Kitwosd IT Support Center & Edu-kit Hub — Lalitpur, Nepal.',
           image: WHY_MEDIA[idx % WHY_MEDIA.length],
           primaryHref: '/services/it-consultation',
           primaryLabel: 'Book an IT consultation',

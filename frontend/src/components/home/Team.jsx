@@ -164,8 +164,8 @@ export default function Team() {
     const stage = stageRef.current;
     if (!stage) return;
     const w = stage.clientWidth || 1000;
-    const cardW = clamp(w * 0.34, 240, 380);
-    const stepPx = Math.max(cardW * 0.96, w * 0.33);
+    const cardW = w < 540 ? clamp(w * 0.62, 210, 260) : clamp(w * 0.34, 240, 380);
+    const stepPx = w < 540 ? cardW * 1.04 : Math.max(cardW * 0.96, w * 0.33);
     engineRef.current.cardW = cardW;
     engineRef.current.stepPx = stepPx;
 
@@ -222,9 +222,12 @@ export default function Team() {
       const zIndex = Math.round(50 - absOffset * 10);
       const offScreen = Math.abs(x) > w * 0.62 + cardW * 0.5;
 
-      el.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(
-        2
-      )}px), 0) scale(${scale.toFixed(4)})`;
+      el.style.transform =
+        absOffset < 0.002
+          ? 'translate3d(-50%, -50%, 0)'
+          : `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(
+              2
+            )}px), 0) scale(${scale.toFixed(4)})`;
       el.style.filter = blur <= 0.06 ? 'none' : `blur(${blur.toFixed(2)}px)`;
       el.style.opacity = offScreen ? '0' : opacity.toFixed(3);
       el.style.zIndex = String(zIndex);
