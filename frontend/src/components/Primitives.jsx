@@ -20,7 +20,7 @@ export function ArrowRight({ className = 'h-4 w-4' }) {
 export function VNotchDivider({ fill = '#FFFFFF' }) {
   return (
     <svg
-      viewBox="0 0 800 46"
+      viewBox="0 0  800 46"
       preserveAspectRatio="none"
       aria-hidden="true"
       className="pointer-events-none absolute bottom-0 left-0 h-7 w-full"

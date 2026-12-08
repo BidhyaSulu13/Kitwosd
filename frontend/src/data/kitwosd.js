@@ -24,6 +24,24 @@ export const MEDIA = {
     'https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600',
 };
 
+export const WHY_KITWOSD = [
+  {
+    title: 'Clear Planning & Scope',
+    description:
+      'We define milestones, timelines, and deliverables upfront so every project moves forward without guesswork.',
+  },
+  {
+    title: 'Modern, Maintainable Code',
+    description:
+      'Clean architecture across React, Django, and Flutter keeps your product fast and easy to extend.',
+  },
+  {
+    title: 'Direct Local Support',
+    description:
+      'Work directly with our Lalitpur team for transparent communication, revisions, and ongoing support.',
+  },
+];
+
 export const SERVICES = [
   {
     id: 'web-development',
@@ -31,11 +49,26 @@ export const SERVICES = [
     desc: 'Dynamic, responsive, user-friendly websites built from scratch or modernized for your brand.',
     specLabel: 'What we build',
     specValue: 'Custom & Responsive Web',
+    aboutHeading: 'Websites built for speed and clarity',
+    overview:
+      'We design and engineer custom business websites, web portals, and full-stack applications tailored to your exact workflows.',
     tags: ['Custom Websites', 'Responsive UI', 'MERN & Django', 'E-Commerce'],
+    highlights: ['Responsive across all screens', 'SEO-friendly markup', 'Clean admin & API workflows'],
+    offerings: [
+      { title: 'Custom Business Websites', description: 'Fast, brand-aligned sites built for clear conversion.' },
+      { title: 'Full-Stack Web Apps', description: 'Interactive dashboards and portals powered by MERN or Django.' },
+    ],
+    whyChooseIntro:
+      'Every site we ship balances clean visual craft with maintainable engineering.',
+    whyChooseUs: [
+      { title: 'Tailored to your brand', description: 'No rigid templates — every layout reflects your identity.' },
+      { title: 'Performance & SEO ready', description: 'Structured for fast loading and search visibility.' },
+    ],
+    detailTags: ['React', 'Django', 'Responsive UI', 'REST APIs', 'E-Commerce'],
     note: 'We work closely with you to reflect your brand identity and deliver a fast experience across desktop, tablet, and mobile.',
     image:
       'https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg',
-    href: '/services',
+    href: '/services/web-development',
   },
   {
     id: 'digital-marketing',
@@ -43,11 +76,26 @@ export const SERVICES = [
     desc: 'Search engine optimization (SEO) and targeted PPC campaigns to reach customers and generate leads.',
     specLabel: 'Channels',
     specValue: 'SEO & Paid Search',
+    aboutHeading: 'Measurable growth across search & social',
+    overview:
+      'We help businesses rank higher organically and run focused paid campaigns that turn local and regional searches into qualified inquiries.',
     tags: ['SEO', 'Google Ads', 'Social Media', 'Lead Generation'],
+    highlights: ['Technical & on-page SEO', 'Targeted PPC campaigns', 'Transparent lead tracking'],
+    offerings: [
+      { title: 'Search Engine Optimization', description: 'Technical audits, keyword strategy, and on-page improvements.' },
+      { title: 'Paid Search & Social Ads', description: 'Targeted Google and social campaigns focused on ROI.' },
+    ],
+    whyChooseIntro:
+      'Data-driven execution focused on real customer inquiries rather than vanity metrics.',
+    whyChooseUs: [
+      { title: 'Local market insight', description: 'Campaigns tuned for audiences across Nepal and beyond.' },
+      { title: 'Clear reporting', description: 'Regular updates on rankings, clicks, and conversions.' },
+    ],
+    detailTags: ['SEO', 'Google Ads', 'Social Media', 'Content Strategy', 'Analytics'],
     note: 'From ranking higher organically to managing targeted search ads, we help businesses of every size grow their online reach.',
     image:
       'https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg',
-    href: '/services',
+    href: '/services/digital-marketing',
   },
   {
     id: 'app-development',
@@ -55,11 +103,26 @@ export const SERVICES = [
     desc: 'User-friendly Android and iOS mobile apps built for startups and established businesses alike.',
     specLabel: 'Platforms',
     specValue: 'Android & iOS Apps',
+    aboutHeading: 'Mobile products users enjoy every day',
+    overview:
+      'From initial wireframes to Play Store and App Store delivery, we craft reliable mobile apps powered by Flutter and clean APIs.',
     tags: ['Flutter', 'Android', 'iOS', 'REST APIs'],
+    highlights: ['Cross-platform Flutter builds', 'Smooth native-feel UI', 'Reliable API integration'],
+    offerings: [
+      { title: 'Android & iOS Apps', description: 'Unified Flutter applications with consistent performance.' },
+      { title: 'Backend & API Sync', description: 'Secure authentication, notifications, and live data sync.' },
+    ],
+    whyChooseIntro:
+      'Practical mobile engineering focused on reliability, speed, and intuitive user flows.',
+    whyChooseUs: [
+      { title: 'Single codebase efficiency', description: 'Faster updates across Android and iOS together.' },
+      { title: 'End-to-end delivery', description: 'From UI prototyping through testing and store release.' },
+    ],
+    detailTags: ['Flutter', 'Dart', 'Android', 'iOS', 'REST APIs'],
     note: 'Whether launching your first mobile app or upgrading an existing one, we combine thoughtful design with reliable engineering.',
     image:
       'https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg',
-    href: '/services',
+    href: '/services/app-development',
   },
 ];
 
@@ -67,6 +130,7 @@ export const COURSES = [
   {
     id: 'mern-stack',
     label: 'MERN Stack Development',
+    duration: '3 Months',
     desc: 'Build full-stack web apps using JavaScript across MongoDB, Express.js, React.js, and Node.js.',
     specLabel: 'What you will learn',
     specValue: 'Full-Stack JavaScript',
@@ -74,11 +138,12 @@ export const COURSES = [
     note: 'Master database design, backend APIs, and modern frontends using one language so you can build and deploy real-world apps.',
     image:
       'https://kitwosd.com/storage/Gallery/course/6ogAa7RXocj81CZZsgipPym26XbYT3Oki6acUoMg.jpg',
-    href: '/courses',
+    href: '/courses/mern-stack',
   },
   {
     id: 'python-django',
     label: 'Web Development With Python & Django',
+    duration: '3 Months',
     desc: 'Create scalable web applications with Django models, views, templates, authentication, and deployment.',
     specLabel: 'What you will learn',
     specValue: 'Backend & Full-Stack',
@@ -86,11 +151,12 @@ export const COURSES = [
     note: 'Go from setting up Python to managing databases, integrating frontend templates, and shipping production Django apps.',
     image:
       'https://kitwosd.com/storage/Gallery/course/JBxuMe4HTO2CmDFnnVvcPifbKOwVcXAnuGZI4L5B.png',
-    href: '/courses',
+    href: '/courses/python-django',
   },
   {
     id: 'web-frontend',
     label: 'Web Development Frontend',
+    duration: '2 Months',
     desc: 'Learn HTML, CSS, JavaScript, Bootstrap, and React to build responsive sites and web apps.',
     specLabel: 'What you will learn',
     specValue: 'Frontend Engineering',
@@ -98,11 +164,12 @@ export const COURSES = [
     note: 'Start from core web fundamentals and finish with fully functional, responsive single-page applications ready to publish online.',
     image:
       'https://kitwosd.com/storage/Gallery/course/vQvibFNRpjMLhbUt66lTQsOA5tfgZuYAzjXukXCW.png',
-    href: '/courses',
+    href: '/courses/web-frontend',
   },
   {
     id: 'flutter-training',
     label: 'Flutter Framework Training',
+    duration: '2.5 Months',
     desc: 'Build cross-platform Android and iOS interfaces from a single Dart codebase with Google Flutter.',
     specLabel: 'What you will learn',
     specValue: 'Mobile Development',
@@ -110,11 +177,12 @@ export const COURSES = [
     note: 'Learn how to create smooth, reusable mobile interfaces and integrate Flutter cleanly into real mobile workflows.',
     image:
       'https://kitwosd.com/storage/Gallery/course/gZjplXf4hH28mWNZ8YrsJxZFRg4KUKT3DVtzE4Yn.png',
-    href: '/courses',
+    href: '/courses/flutter-training',
   },
   {
     id: 'graphics-design',
     label: 'Graphics Design',
+    duration: '2 Months',
     desc: 'Master Adobe Photoshop, Illustrator, InDesign, and Figma for branding, print layouts, and UI.',
     specLabel: 'What you will learn',
     specValue: 'Visual & Brand Design',
@@ -122,11 +190,12 @@ export const COURSES = [
     note: 'Build a strong foundation in color, typography, brand identity, and print/digital design from concept to finished portfolio pieces.',
     image:
       'https://kitwosd.com/storage/Gallery/course/dkthJwqIAMaqzCu2TFz4PyFWGZeR2tyffbmdG1bT.png',
-    href: '/courses',
+    href: '/courses/graphics-design',
   },
   {
     id: 'digital-marketing-course',
     label: 'Digital Marketing',
+    duration: '2 Months',
     desc: 'Hands-on training covering SEO, SEM, content marketing, social media, and e-commerce campaigns.',
     specLabel: 'What you will learn',
     specValue: 'Online Marketing',
@@ -134,7 +203,7 @@ export const COURSES = [
     note: 'Practice data-driven marketing strategies built for real campaigns and measurable business growth.',
     image:
       'https://kitwosd.com/storage/Gallery/course/o7zBsolPhH5iBefGhRn5emj3hTwPmSgKyK68wEMK.png',
-    href: '/courses',
+    href: '/courses/digital-marketing-course',
   },
 ];
 

@@ -57,7 +57,7 @@
     height: 0;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1, h2, h3, h4, .font-display, .font-service {
     font-family: var(--font-display);
   }
 }
@@ -357,6 +357,45 @@
       linear-gradient(to right, rgba(34, 64, 154, 0.055) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(34, 64, 154, 0.055) 1px, transparent 1px);
     background-size: 64px 64px;
+  }
+
+  .kw-aura-breath {
+    animation: kwAuraSettle 1.6s var(--ease) both;
+  }
+
+  .kw-chevron-pulse {
+    stroke-dasharray: 220 740;
+    animation: kwChevronOnce 2.8s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .kw-chevron-pulse-delay {
+    stroke-dasharray: 180 770;
+    animation: kwChevronOnce 2.8s 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes kwAuraSettle {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes kwChevronOnce {
+    0% {
+      stroke-dashoffset: 900;
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.85;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
   }
 
   .kw-surface-spot {

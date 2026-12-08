@@ -11,6 +11,7 @@ const HERO_CAPTIONS = [
   { num: '04', title: 'IT Training', sub: 'Hands-on in Lalitpur', sectionId: 'courses' },
 ];
 
+const HERO_BRAND_LETTERS = ['K', 'I', 'T', 'W', 'O', 'S', 'D'];
 const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)];
 
 /**
@@ -51,6 +52,17 @@ function Hero({ onSelectSection }) {
   const lockedRef = useRef(true);
   const stateRef = useRef('h1'); // logical target: 'h1' | 's2'
   const ribbonTargetRef = useRef(0.15); // automatic 0..1 progress inside State 1
+  const ribbonExitRef = useRef(0); // 0 -> 1 staggered dissolve of 3-2-1 cards into Welcome headline
+  const welcomeRef = useRef(null);
+  const welcomeRingRef = useRef(null);
+  const welcomeFlareRef = useRef(null);
+  const welcomeHaloRef = useRef(null);
+  const welcomeRuleTopRef = useRef(null);
+  const welcomeRuleBotRef = useRef(null);
+  const welcomeLineRef = useRef(null);
+  const welcomeBrandRef = useRef(null);
+  const welcomeLetterRefs = useRef([]);
+  const welcomeGlintRef = useRef(null);
   const wheelAccRef = useRef(0);
   const wheelResetTimerRef = useRef(null);
   const inertiaUntilRef = useRef(0);
@@ -392,16 +404,25 @@ function Hero({ onSelectSection }) {
     let wingSec = 0;
     let wingFocus = 0;
 
-    const FORWARD_SEC = 3.2;
-    const WING_DELAY_AFTER_IMAGES = 0.25;
-    const WING_DURATION = 1.45;
+    const FORWARD_SEC = 3.8;
+    const EXIT_START_SEC = 3.95;
+    const EXIT_DURATION = 1.15;
+    const WELCOME_START_SEC = 4.25;
+    const WELCOME_DURATION = 1.10;
+    const WING_START_SEC = 5.20;
+    const WING_DURATION = 1.35;
+    const TOTAL_INTRO_SEC = Math.max(
+      EXIT_START_SEC + EXIT_DURATION,
+      WING_START_SEC + WING_DURATION,
+      WELCOME_START_SEC + WELCOME_DURATION
+    );
     const CURVE_STEPS = 120;
-    // Action-movie speed ramp: fast entry -> dramatic ~9.5x bullet-time slow-mo near camera -> snap back to fast settle
+    // Smooth cinematic speed ramp: glides through the near arc, then eases cleanly into the 3-2-1 settle
     const timeAtC = [0];
     for (let i = 1; i <= CURVE_STEPS; i++) {
       const c = (i - 0.5) / CURVE_STEPS;
-      const slow = 1 + 8.5 * Math.exp(-(((c - 0.22) / 0.065) ** 2));
-      const endEase = 1 + 0.15 * (Math.exp(-((c / 0.06) ** 2)) + Math.exp(-(((1 - c) / 0.06) ** 2)));
+      const slow = 1 + 4.8 * Math.exp(-(((c - 0.2) / 0.095) ** 2));
+      const endEase = 1 + 0.55 * Math.exp(-(((1 - c) / 0.14) ** 2)) + 0.2 * Math.exp(-((c / 0.08) ** 2));
       timeAtC.push(timeAtC[i - 1] + slow * endEase);
     }
     const totalT = timeAtC[CURVE_STEPS];
@@ -419,6 +440,44 @@ function Hero({ onSelectSection }) {
       setPhase('h1');
       if (reduced) {
         ribbonTargetRef.current = 1;
+        ribbonExitRef.current = 1;
+        if (welcomeRef.current) {
+          welcomeRef.current.style.opacity = '1';
+          welcomeRef.current.style.filter = 'none';
+        }
+        if (welcomeHaloRef.current) {
+          welcomeHaloRef.current.style.opacity = '1';
+          welcomeHaloRef.current.style.transform = 'scale(1)';
+        }
+        if (welcomeRingRef.current) {
+          welcomeRingRef.current.style.opacity = '0';
+        }
+        if (welcomeFlareRef.current) {
+          welcomeFlareRef.current.style.opacity = '0';
+        }
+        [welcomeRuleTopRef.current, welcomeRuleBotRef.current].forEach((el) => {
+          if (el) {
+            el.style.opacity = '1';
+            el.style.transform = 'scaleX(1)';
+          }
+        });
+        if (welcomeLineRef.current) {
+          welcomeLineRef.current.style.opacity = '1';
+          welcomeLineRef.current.style.transform = 'none';
+          welcomeLineRef.current.style.letterSpacing = '-0.025em';
+        }
+        if (welcomeBrandRef.current) {
+          welcomeBrandRef.current.style.letterSpacing = '0.04em';
+        }
+        welcomeLetterRefs.current.forEach((el) => {
+          if (el) {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
+          }
+        });
+        if (welcomeGlintRef.current) {
+          welcomeGlintRef.current.style.opacity = '0';
+        }
         lockedRef.current = false;
         return;
       }
@@ -453,20 +512,90 @@ function Hero({ onSelectSection }) {
       let settled = false;
 
       if (started && !reduced && inView && !document.hidden && stateRef.current === 'h1') {
-        cycleSec = Math.min(FORWARD_SEC + WING_DELAY_AFTER_IMAGES + WING_DURATION, cycleSec + dt);
+        cycleSec = Math.min(TOTAL_INTRO_SEC, cycleSec + dt);
         const ribbonT = Math.min(1, cycleSec / FORWARD_SEC);
         ribbonTargetRef.current =
           cycleSec >= FORWARD_SEC ? 1 : 0.15 + cinematicCurve(ribbonT) * 0.85;
 
-        // Keep "Build Bold" and "What We Deliver" hidden until ALL image animations finish,
-        // then execute their entrance + 1 -> 2 -> 3 popup sequence
-        if (cycleSec > FORWARD_SEC + WING_DELAY_AFTER_IMAGES) {
-          wingSec = Math.min(WING_DURATION, cycleSec - FORWARD_SEC - WING_DELAY_AFTER_IMAGES);
+        if (cycleSec > EXIT_START_SEC) {
+          ribbonExitRef.current = Math.min(1, (cycleSec - EXIT_START_SEC) / EXIT_DURATION);
+        } else {
+          ribbonExitRef.current = 0;
+        }
+
+        // Overlap wing entrance smoothly as the final 3-2-1 cards settle
+        if (cycleSec > WING_START_SEC) {
+          wingSec = Math.min(WING_DURATION, cycleSec - WING_START_SEC);
           wingFocus = wingSec / WING_DURATION;
         } else {
           wingFocus = 0;
         }
-        if (cycleSec >= FORWARD_SEC + WING_DELAY_AFTER_IMAGES + WING_DURATION) {
+
+        const welcomeRaw =
+          cycleSec > WELCOME_START_SEC
+            ? Math.min(1, (cycleSec - WELCOME_START_SEC) / WELCOME_DURATION)
+            : 0;
+        const welcomeEase = 1 - (1 - welcomeRaw) ** 4;
+        // Convergence shockwave ring & optical flare triggered as the 6 cards implode into center
+        const burstRaw =
+          cycleSec > EXIT_START_SEC + 0.35
+            ? Math.min(1, (cycleSec - (EXIT_START_SEC + 0.35)) / 0.95)
+            : 0;
+        const ringEase = 1 - (1 - burstRaw) ** 3;
+        const ringAlpha = burstRaw > 0 && burstRaw < 1 ? Math.sin(burstRaw * Math.PI) * 0.72 : 0;
+        if (welcomeRingRef.current) {
+          welcomeRingRef.current.style.opacity = ringAlpha.toFixed(3);
+          welcomeRingRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${(0.18 + ringEase * 1.45).toFixed(4)})`;
+        }
+        const flareAlpha = burstRaw > 0 && burstRaw < 0.75 ? Math.sin((burstRaw / 0.75) * Math.PI) * 0.95 : 0;
+        if (welcomeFlareRef.current) {
+          welcomeFlareRef.current.style.opacity = flareAlpha.toFixed(3);
+          welcomeFlareRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${(0.35 + ringEase * 0.95).toFixed(4)})`;
+        }
+        if (welcomeRef.current) {
+          welcomeRef.current.style.opacity = welcomeRaw > 0 ? '1' : '0';
+          welcomeRef.current.style.transform = `perspective(900px) scale(${(0.88 + 0.12 * welcomeEase).toFixed(4)}) rotateX(${(7 * (1 - welcomeEase)).toFixed(2)}deg)`;
+        }
+        if (welcomeHaloRef.current) {
+          welcomeHaloRef.current.style.opacity = welcomeEase.toFixed(3);
+          welcomeHaloRef.current.style.transform = `scale(${(0.75 + 0.25 * welcomeEase).toFixed(4)})`;
+        }
+        const ruleT = Math.min(1, Math.max(0, (welcomeRaw - 0.1) / 0.55));
+        const ruleEase = 1 - (1 - ruleT) ** 3;
+        [welcomeRuleTopRef.current, welcomeRuleBotRef.current].forEach((el) => {
+          if (!el) return;
+          el.style.opacity = ruleEase.toFixed(3);
+          el.style.transform = `scaleX(${ruleEase.toFixed(4)})`;
+        });
+        const lineT = Math.min(1, welcomeRaw / 0.48);
+        const lineEase = 1 - (1 - lineT) ** 4;
+        if (welcomeLineRef.current) {
+          welcomeLineRef.current.style.opacity = lineEase.toFixed(3);
+          welcomeLineRef.current.style.transform = `translate3d(0, ${(108 * (1 - lineEase)).toFixed(2)}%, 0)`;
+          welcomeLineRef.current.style.letterSpacing = `${(-0.025 + 0.085 * (1 - lineEase)).toFixed(4)}em`;
+        }
+        const brandT = Math.min(1, Math.max(0, (welcomeRaw - 0.08) / 0.72));
+        const brandEase = 1 - (1 - brandT) ** 4;
+        if (welcomeBrandRef.current) {
+          welcomeBrandRef.current.style.letterSpacing = `${(0.04 + 0.1 * (1 - brandEase)).toFixed(4)}em`;
+        }
+        welcomeLetterRefs.current.forEach((el, idx) => {
+          if (!el) return;
+          const lStart = 0.08 + idx * 0.055;
+          const lT = Math.min(1, Math.max(0, (welcomeRaw - lStart) / 0.44));
+          const lEase = 1 - (1 - lT) ** 4;
+          el.style.opacity = lEase.toFixed(3);
+          el.style.transform = `translate3d(0, ${(112 * (1 - lEase)).toFixed(2)}%, 0) scale(${(0.92 + 0.08 * lEase).toFixed(4)})`;
+        });
+        const glintT = Math.min(1, Math.max(0, (welcomeRaw - 0.52) / 0.46));
+        const glintPos = -120 + glintT * 340;
+        const glintAlpha = Math.sin(glintT * Math.PI);
+        if (welcomeGlintRef.current) {
+          welcomeGlintRef.current.style.opacity = glintT > 0 && glintT < 1 ? glintAlpha.toFixed(3) : '0';
+          welcomeGlintRef.current.style.backgroundPosition = `${glintPos.toFixed(1)}% 0`;
+        }
+
+        if (cycleSec >= TOTAL_INTRO_SEC) {
           wingFocus = 1;
           settled = true;
         }
@@ -684,19 +813,77 @@ function Hero({ onSelectSection }) {
       aria-label="Kitwosd showcase"
       className={`kw-stage relative h-[calc(100svh-var(--header-h))] max-h-[820px] min-h-[560px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:min-h-[620px] lg:max-h-none lg:min-h-[440px] ${stageStateClass}`}
     >
-      {/* Layer 0: Persistent Studio Background Image + Subtle Daylight Grid */}
-      <img
-        src={MEDIA.studioWide}
-        alt=""
+      {/* Layer 0: Clean Animated Architectural Daylight Backdrop */}
+      <div
         aria-hidden="true"
-        fetchPriority="high"
-        decoding="async"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
+        className="kw-aura-breath pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 54% at 50% 34%, rgba(147,197,253,0.38) 0%, rgba(219,234,254,0.26) 44%, transparent 78%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="kw-arch-grid pointer-events-none absolute inset-0 opacity-35 [mask-image:radial-gradient(ellipse_78%_70%_at_50%_42%,#000_25%,transparent_100%)]"
+        className="kw-arch-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_82%_74%_at_50%_40%,#000_25%,transparent_100%)]"
       />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 760"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+      >
+        <defs>
+          <linearGradient id="kwStageBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3B82F6" stopOpacity="0" />
+            <stop offset="45%" stopColor="#22409A" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.7" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 120 40 L 720 610 L 1320 40"
+          fill="none"
+          stroke="rgba(34,64,154,0.08)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M 280 20 L 720 470 L 1160 20"
+          fill="none"
+          stroke="rgba(34,64,154,0.07)"
+          strokeWidth="1"
+        />
+        <path
+          d="M 120 40 L 720 610"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          className="kw-chevron-pulse"
+        />
+        <path
+          d="M 1320 40 L 720 610"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          className="kw-chevron-pulse"
+        />
+        <path
+          d="M 280 20 L 720 470"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          className="kw-chevron-pulse-delay"
+        />
+        <path
+          d="M 1160 20 L 720 470"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          className="kw-chevron-pulse-delay"
+        />
+      </svg>
 
       {/* Layer 2: Section 2 Plate */}
       <img
@@ -713,7 +900,7 @@ function Hero({ onSelectSection }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(248,250,252,0.88) 0%, rgba(248,250,252,0.52) 28%, rgba(239,246,255,0.42) 52%, rgba(248,250,252,0.56) 78%, rgba(248,250,252,0.92) 100%)',
+            'linear-gradient(to bottom, rgba(248,250,252,0.82) 0%, rgba(248,250,252,0.36) 28%, rgba(239,246,255,0.28) 52%, rgba(248,250,252,0.48) 78%, rgba(248,250,252,0.92) 100%)',
         }}
       />
 
@@ -723,7 +910,108 @@ function Hero({ onSelectSection }) {
         aria-hidden="true"
         className="kw-plate-h1 pointer-events-none absolute inset-0 origin-center overflow-hidden"
       >
-        <VideoRibbon targetRef={ribbonTargetRef} active={phase !== 's2'} />
+        <VideoRibbon targetRef={ribbonTargetRef} exitRef={ribbonExitRef} active={phase !== 's2'} />
+      </div>
+
+      {/* Layer 1B: Centered "Welcome to KITWOSD" headline revealed cleanly after the 3-2-1 cards dissolve */}
+      <div
+        aria-hidden={phase === 's2'}
+        className={`pointer-events-none absolute inset-x-0 top-[14%] z-[5] flex justify-center px-4 text-center transition-opacity duration-300 sm:top-[18%] lg:top-[21%] ${
+          phase === 's2' ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        <div
+          ref={welcomeRef}
+          className="relative flex flex-col items-center"
+          style={{ opacity: 0 }}
+        >
+          <div
+            ref={welcomeRingRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-56 w-56 rounded-full border border-[#2563EB]/45 shadow-[0_0_40px_rgba(37,99,235,0.28)] will-change-transform sm:h-72 sm:w-72"
+            style={{ opacity: 0, transform: 'translate3d(-50%, -50%, 0) scale(0.18)' }}
+          />
+          <div
+            ref={welcomeFlareRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-44 w-44 rounded-full will-change-transform sm:h-60 sm:w-60"
+            style={{
+              opacity: 0,
+              transform: 'translate3d(-50%, -50%, 0) scale(0.35)',
+              background:
+                'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(147,197,253,0.6) 42%, transparent 72%)',
+            }}
+          />
+          <div
+            ref={welcomeHaloRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-14 -inset-y-8 -z-10 rounded-full will-change-transform"
+            style={{
+              opacity: 0,
+              transform: 'scale(0.75)',
+              background:
+                'radial-gradient(ellipse 70% 60% at 50% 52%, rgba(147,197,253,0.34) 0%, rgba(219,234,254,0.16) 50%, transparent 78%)',
+            }}
+          />
+
+          <div
+            ref={welcomeRuleTopRef}
+            aria-hidden="true"
+            className="mb-3 h-px w-24 origin-center bg-gradient-to-r from-transparent via-[#22409A]/45 to-transparent will-change-transform sm:w-32"
+            style={{ opacity: 0, transform: 'scaleX(0)' }}
+          />
+
+          <div className="overflow-hidden py-0.5">
+            <p
+              ref={welcomeLineRef}
+              className="font-display text-2xl font-medium tracking-[-0.025em] text-[#0F172A] will-change-transform sm:text-4xl lg:text-[clamp(1.75rem,3.1vw,2.75rem)]"
+              style={{ opacity: 0, transform: 'translate3d(0, 108%, 0)' }}
+            >
+              Welcome to
+            </p>
+          </div>
+
+          <div className="relative mt-1 overflow-hidden px-2 py-1">
+            <h2
+              ref={welcomeBrandRef}
+              className="font-display flex items-center justify-center text-5xl font-extrabold leading-none tracking-[0.04em] sm:text-6xl lg:text-[clamp(3.25rem,6.4vw,5.5rem)]"
+            >
+              {HERO_BRAND_LETTERS.map((letter, idx) => (
+                <span
+                  key={letter + idx}
+                  ref={(el) => {
+                    welcomeLetterRefs.current[idx] = el;
+                  }}
+                  className="inline-block bg-gradient-to-b from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent will-change-transform"
+                  style={{ opacity: 0, transform: 'translate3d(0, 112%, 0) scale(0.92)' }}
+                >
+                  {letter}
+                </span>
+              ))}
+            </h2>
+            <span
+              ref={welcomeGlintRef}
+              aria-hidden="true"
+              className="font-display pointer-events-none absolute inset-0 flex items-center justify-center bg-clip-text text-5xl font-extrabold leading-none tracking-[0.04em] text-transparent sm:text-6xl lg:text-[clamp(3.25rem,6.4vw,5.5rem)]"
+              style={{
+                opacity: 0,
+                backgroundImage:
+                  'linear-gradient(112deg, transparent 36%, rgba(255,255,255,0.92) 50%, transparent 64%)',
+                backgroundSize: '220% 100%',
+                backgroundPosition: '-120% 0',
+              }}
+            >
+              KITWOSD
+            </span>
+          </div>
+
+          <div
+            ref={welcomeRuleBotRef}
+            aria-hidden="true"
+            className="mt-3.5 h-px w-36 origin-center bg-gradient-to-r from-transparent via-[#0EA5E9]/50 to-transparent will-change-transform sm:w-52"
+            style={{ opacity: 0, transform: 'scaleX(0)' }}
+          />
+        </div>
       </div>
 
       {/* Layer 4: Foreground Box (V-Split Flanks + Wax-Seal Logo Emblem at the V Apex) */}
@@ -787,15 +1075,16 @@ function Hero({ onSelectSection }) {
         </div>
       </div>
 
-      {/* Layer 5: State 1 (Hero) UI — side wings framing the 3-2-1 arrow + bottom caption bar */}
-      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-end px-4 pb-3.5 pt-5 sm:px-6 sm:pb-4 sm:pt-7 lg:block lg:p-0">
-        {/* Left Wing: High-Impact Architectural Headline & CTAs (lg+ only) */}
-        <div
-          ref={wingLRef}
-          className={`hidden lg:block lg:absolute lg:left-[calc(28*var(--u))] lg:top-[11%] lg:w-[20%] lg:max-w-[280px] transition-opacity duration-300 ${
-            phase === 's2' ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
-          }`}
-        >
+      {/* Layer 5: State 1 (Hero) UI — side wings aligned with navbar edges + bottom caption bar */}
+      <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-end px-4 pb-3.5 pt-5 sm:px-6 sm:pb-4 sm:pt-7 lg:px-10 lg:py-0">
+        <div className="hidden lg:relative lg:mx-auto lg:block lg:h-full lg:w-full lg:max-w-[1340px]">
+          {/* Left Wing: High-Impact Architectural Headline & CTAs (lg+ only) */}
+          <div
+            ref={wingLRef}
+            className={`lg:absolute lg:left-0 lg:top-[11%] lg:w-[22%] lg:max-w-[280px] transition-opacity duration-300 ${
+              phase === 's2' ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
+            }`}
+          >
           <div ref={wingLInnerRef} className="will-change-transform">
             <h2 className="font-display text-[clamp(28px,calc(38*var(--u)),44px)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#0F172A]">
               <span className="block overflow-hidden">
@@ -866,13 +1155,13 @@ function Hero({ onSelectSection }) {
           </div>
         </div>
 
-        {/* Right Wing: Kinetic Studio Capability Matrix (lg+ only) */}
-        <div
-          ref={wingRRef}
-          className={`hidden lg:block lg:absolute lg:right-[calc(28*var(--u))] lg:top-[11%] lg:w-[20%] lg:max-w-[280px] transition-opacity duration-300 ${
-            phase === 's2' ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
-          }`}
-        >
+          {/* Right Wing: Kinetic Studio Capability Matrix (lg+ only) */}
+          <div
+            ref={wingRRef}
+            className={`lg:absolute lg:right-0 lg:top-[11%] lg:w-[22%] lg:max-w-[280px] transition-opacity duration-300 ${
+              phase === 's2' ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
+            }`}
+          >
           <div ref={wingRInnerRef} className="will-change-transform" style={{ '--wing-p': 0 }}>
             <div className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#475569]">
               What We Deliver
@@ -972,6 +1261,7 @@ function Hero({ onSelectSection }) {
                 </button>
               </div>
             </div>
+          </div>
           </div>
         </div>
 

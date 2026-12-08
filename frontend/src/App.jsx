@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import Header from './components/Header';
@@ -43,8 +43,13 @@ function AppShell() {
   const [searchMounted, setSearchMounted] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const pendingSectionRef = useRef(null);
 
-  const activeSection = 'home';
+  const activeSection = location.pathname.startsWith('/services')
+    ? 'services'
+    : location.pathname.startsWith('/courses')
+      ? 'courses'
+      : 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);
@@ -58,7 +63,9 @@ function AppShell() {
   const handleSelectSection = useCallback(
     (sectionId) => {
       if (location.pathname !== '/') {
+        pendingSectionRef.current = sectionId || 'home';
         navigate('/');
+        return;
       }
 
       if (!sectionId || sectionId === 'home') {
@@ -69,6 +76,23 @@ function AppShell() {
     },
     [location.pathname, navigate]
   );
+
+  useEffect(() => {
+    const pending = pendingSectionRef.current;
+    if (location.pathname === '/' && pending) {
+      pendingSectionRef.current = null;
+      requestAnimationFrame(() => {
+        if (pending === 'home') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.getElementById(pending)?.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
