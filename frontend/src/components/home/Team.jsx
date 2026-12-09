@@ -665,17 +665,17 @@ export default function Team() {
                       whileTap={{ scale: 0.88 }}
                       transition={DOT_SPRING}
                       onClick={() => jumpToSlide(idx)}
-                      className={`relative h-2.5 cursor-pointer overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D222B] ${
+                      className={`relative h-1.5 cursor-pointer overflow-hidden rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D222B] ${
                         selected
                           ? 'w-7 border border-[#CBD5E1] bg-white'
-                          : 'w-2.5 bg-[#1D222B]/20 hover:bg-[#1D222B]/40'
+                          : 'w-3 bg-[#1D222B]/20 hover:bg-[#1D222B]/40'
                       }`}
                     >
                       {selected && (
                         <motion.span
                           layoutId="kw-team-dot-pill"
                           transition={DOT_SPRING}
-                          className="absolute inset-0 rounded-full bg-white"
+                          className="absolute inset-0 rounded-[2px] bg-white"
                           aria-hidden="true"
                         />
                       )}
@@ -696,7 +696,7 @@ export default function Team() {
                               opacity: 0,
                               transition: { duration: 0.22, ease: EASE_OUT },
                             }}
-                            className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]"
+                            className="absolute inset-0 origin-left rounded-[2px] bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]"
                             aria-hidden="true"
                           />
                         )}

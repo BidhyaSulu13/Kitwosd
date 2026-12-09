@@ -58,19 +58,7 @@ export default function ServiceDetailHero({ service }) {
   return (
     <section className="border-b border-[#E2E8F0] bg-[#F3F0EA]/65 px-4 py-8 sm:px-6 sm:py-12 lg:px-10 lg:py-14">
       <div className="mx-auto max-w-[1340px]">
-        <div className="inline-block overflow-hidden">
-          <Link
-            to="/services"
-            ref={(el) => {
-              heroLinesRef.current[0] = el;
-            }}
-            className="font-service block text-xs font-bold uppercase tracking-[0.1em] text-[#64748B] transition-colors will-change-transform hover:text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
-          >
-            Back to all services
-          </Link>
-        </div>
-
-        <div className="mt-7 grid items-center gap-8 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
           <div key={service.id}>
             <div className="overflow-hidden">
               <p
@@ -157,12 +145,8 @@ export default function ServiceDetailHero({ service }) {
                   {service.highlights.map((highlight) => (
                     <li
                       key={highlight}
-                      className="font-sans inline-flex items-center gap-2 text-sm leading-6 text-[#475569]"
+                      className="font-sans border-l-2 border-[#3B82F6]/60 pl-2.5 text-sm leading-6 text-[#475569]"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3B82F6]"
-                      />
                       {highlight}
                     </li>
                   ))}

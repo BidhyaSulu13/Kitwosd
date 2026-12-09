@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { clamp, lerp, prefersReducedMotion } from '../../utils/pageTransitions';
 
 const STATE_COUNT = 6; // States 0..5
-const AUTO_ADVANCE_MS = 1800;
-const TWEEN_DURATION_MS = 500;
+const LAST_FRAME_IDX = STATE_COUNT - 1;
+const PHASE_DURATION_SEC = 1.65; // Crisp continuous visual motion across phases
+const FRAME_HOLD_SEC = 1.5; // Hold on first (0) and last (5) frames
 
-const STEP_LABELS = [
-  'Overview',
-  'Core Skills',
-  'Gather',
-  'Curriculum',
-  'Distill',
-  'Outcomes',
-];
+const smooth01 = (t) => {
+  const c = clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+};
 
 function splitHeadline(label) {
   const words = label.trim().split(/\s+/);
@@ -492,7 +489,7 @@ function interpolateStates(a, b, t) {
   };
 }
 
-export default function CourseShowcaseStage({ course, details, onOpenSyllabus }) {
+export default function CourseShowcaseStage({ course, details }) {
   const stageRef = useRef(null);
 
   const bgFieldRef = useRef(null);
@@ -510,19 +507,13 @@ export default function CourseShowcaseStage({ course, details, onOpenSyllabus })
   const plinthRefs = useRef([]);
   const tinRefs = useRef([]);
   const lidRefs = useRef([]);
+  const narrativeRefs = useRef([]);
 
   const modelRef = useRef(null);
-  const [activeStep, setActiveStep] = useState(0);
-  const activeStepRef = useRef(0);
-
-  // Tween state for automatic 4s progression + manual step clicks
-  const tweenRef = useRef({
-    fromIdx: 0,
-    toIdx: 0,
-    startAt: 0,
-    duration: TWEEN_DURATION_MS,
-    running: false,
-  });
+  const flowPosRef = useRef(0);
+  const holdSecRef = useRef(FRAME_HOLD_SEC);
+  const lastHoldPendingRef = useRef(true);
+  const lastNowRef = useRef(0);
 
   const modules = useMemo(() => buildModuleItems(course), [course]);
   const [line1, line2] = useMemo(() => splitHeadline(course.label), [course.label]);
@@ -535,6 +526,27 @@ export default function CourseShowcaseStage({ course, details, onOpenSyllabus })
       careers[1]?.title || careers[2]?.title || 'Career Ready',
     ];
   }, [course.duration, details]);
+
+  const storyChapters = useMemo(
+    () => [
+      {
+        chapter: '01 — Foundation',
+        topic: 'Core Stack & Six Pillars',
+        narrative: `Master the core tools, mental models, and practical modules inside ${course.label}.`,
+      },
+      {
+        chapter: '02 — Practice',
+        topic: 'Mentored Labs to Pure Craft',
+        narrative: 'Live reviews, guided workflows, and real sprints filter theory into production skill.',
+      },
+      {
+        chapter: '03 — Outcomes',
+        topic: 'Built for Real Roles',
+        narrative: `Graduate ready for ${outcomeTitles[0]} with portfolio-grade engineering craft.`,
+      },
+    ],
+    [course.label, outcomeTitles]
+  );
 
   const rebuildModel = useCallback(() => {
     const stageEl = stageRef.current;
@@ -551,69 +563,92 @@ export default function CourseShowcaseStage({ course, details, onOpenSyllabus })
     return () => window.removeEventListener('resize', onResize);
   }, [rebuildModel]);
 
-  const transitionToState = useCallback((nextIdx) => {
-    const target = ((nextIdx % STATE_COUNT) + STATE_COUNT) % STATE_COUNT;
-    const current = activeStepRef.current;
-    activeStepRef.current = target;
-    setActiveStep(target);
-
-    if (prefersReducedMotion() || current === target) {
-      tweenRef.current = {
-        fromIdx: target,
-        toIdx: target,
-        startAt: performance.now(),
-        duration: 1,
-        running: false,
-      };
-      return;
-    }
-
-    tweenRef.current = {
-      fromIdx: current,
-      toIdx: target,
-      startAt: performance.now(),
-      duration: TWEEN_DURATION_MS,
-      running: true,
-    };
-  }, []);
-
-  // Automatically advance every 4 seconds without requiring scrolling or clicking
-  useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
-    const timer = window.setInterval(() => {
-      transitionToState((activeStepRef.current + 1) % STATE_COUNT);
-    }, AUTO_ADVANCE_MS);
-    return () => window.clearInterval(timer);
-  }, [transitionToState]);
-
-  const handleManualStep = useCallback(
-    (idx) => {
-      transitionToState(idx);
-    },
-    [transitionToState]
-  );
-
-  // Single requestAnimationFrame loop driving Smart-Animate interpolation
+  // Single continuous requestAnimationFrame loop — pauses cleanly on first & last frame
   useEffect(() => {
     let rafId = 0;
+    lastNowRef.current = performance.now();
 
     const renderFrame = (now) => {
+      const dt = clamp((now - lastNowRef.current) / 1000, 0, 0.05);
+      lastNowRef.current = now;
+
       const model = modelRef.current;
       if (model) {
-        const tw = tweenRef.current;
-        let f;
-        if (tw.running) {
-          const p = clamp((now - tw.startAt) / tw.duration, 0, 1);
-          // cubic-bezier(0, 0, 0.58, 1) ease-out curve
-          const eased = 1 - Math.pow(1 - p, 2.2);
-          f = interpolateStates(model.states[tw.fromIdx], model.states[tw.toIdx], eased);
-          if (p >= 1) {
-            tw.running = false;
-            tw.fromIdx = tw.toIdx;
+        const reduced = prefersReducedMotion();
+        let pos = flowPosRef.current;
+
+        if (!reduced && !document.hidden) {
+          if (holdSecRef.current > 0) {
+            holdSecRef.current = Math.max(0, holdSecRef.current - dt);
+          } else {
+            const nextPos = pos + dt / PHASE_DURATION_SEC;
+            if (pos <= LAST_FRAME_IDX && nextPos >= LAST_FRAME_IDX && lastHoldPendingRef.current) {
+              pos = LAST_FRAME_IDX;
+              flowPosRef.current = LAST_FRAME_IDX;
+              lastHoldPendingRef.current = false;
+              holdSecRef.current = FRAME_HOLD_SEC;
+            } else if (nextPos >= STATE_COUNT) {
+              pos = 0;
+              flowPosRef.current = 0;
+              lastHoldPendingRef.current = true;
+              holdSecRef.current = FRAME_HOLD_SEC;
+            } else {
+              pos = nextPos;
+              flowPosRef.current = pos;
+            }
           }
-        } else {
-          f = model.states[tw.toIdx];
         }
+
+        const baseIdx = Math.floor(pos) % STATE_COUNT;
+        const nextIdx = (baseIdx + 1) % STATE_COUNT;
+        const rawT = pos - Math.floor(pos);
+        // C1-smooth pacing: pauses at frame 0 and frame 5 (last), zero pauses between 1..4
+        const flowT = reduced
+          ? 0
+          : baseIdx === 0
+            ? 2 * rawT * rawT - rawT * rawT * rawT
+            : baseIdx === LAST_FRAME_IDX - 1
+              ? rawT + rawT * rawT - rawT * rawT * rawT
+              : baseIdx === LAST_FRAME_IDX
+                ? 3 * rawT * rawT - 2 * rawT * rawT * rawT
+                : rawT;
+        const f = interpolateStates(model.states[baseIdx], model.states[nextIdx], flowT);
+
+        // 3 cohesive story acts synced to the 6-state timeline for ~3.5-4s reading windows
+        const actStates = [
+          // Act 0 (Foundation: spans States 0..1)
+          pos >= 5.65
+            ? { a: smooth01((pos - 5.65) / 0.35), y: (1 - smooth01((pos - 5.65) / 0.35)) * 12 }
+            : pos <= 1.5
+              ? { a: 1, y: 0 }
+              : pos <= 1.85
+                ? { a: 1 - smooth01((pos - 1.5) / 0.35), y: -smooth01((pos - 1.5) / 0.35) * 12 }
+                : { a: 0, y: -12 },
+          // Act 1 (Practice: spans States 2..4)
+          pos < 1.5 || pos > 4.3
+            ? { a: 0, y: pos < 1.5 ? 12 : -12 }
+            : pos < 1.85
+              ? { a: smooth01((pos - 1.5) / 0.35), y: (1 - smooth01((pos - 1.5) / 0.35)) * 12 }
+              : pos <= 3.95
+                ? { a: 1, y: 0 }
+                : { a: 1 - smooth01((pos - 3.95) / 0.35), y: -smooth01((pos - 3.95) / 0.35) * 12 },
+          // Act 2 (Outcomes: spans State 5)
+          pos < 3.95
+            ? { a: 0, y: 12 }
+            : pos < 4.3
+              ? { a: smooth01((pos - 3.95) / 0.35), y: (1 - smooth01((pos - 3.95) / 0.35)) * 12 }
+              : pos <= 5.65
+                ? { a: 1, y: 0 }
+                : { a: 1 - smooth01((pos - 5.65) / 0.35), y: -smooth01((pos - 5.65) / 0.35) * 12 },
+        ];
+
+        narrativeRefs.current.forEach((el, idx) => {
+          const st = actStates[idx];
+          if (!el || !st) return;
+          el.style.opacity = st.a.toFixed(3);
+          el.style.transform =
+            Math.abs(st.y) < 0.05 ? 'none' : `translate3d(0, ${st.y.toFixed(2)}px, 0)`;
+        });
 
         const { u, ox, oy, W, dunesTopFrame, funW, funH, blendsFs, headFs, isPort } = model;
         const px = (fx) => ox + fx * u;
@@ -927,11 +962,6 @@ export default function CourseShowcaseStage({ course, details, onOpenSyllabus })
                   opacity: 0,
                 }}
               >
-                <span
-                  className={`mb-1 inline-block h-2 w-2 rounded-full ${
-                    k === 1 ? 'bg-[#0EA5E9]' : 'bg-[#22409A]'
-                  }`}
-                />
                 <span className="font-service text-xs font-semibold leading-tight sm:text-sm">
                   {outcomeTitles[k]}
                 </span>
@@ -989,30 +1019,34 @@ export default function CourseShowcaseStage({ course, details, onOpenSyllabus })
           </svg>
         </div>
 
-        {/* Interactive Step Pills (auto-cycles every 4s) */}
-        <div className="pointer-events-auto absolute bottom-4 left-1/2 z-[20] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-[#CBD5E1] bg-white/92 px-3 py-1.5 backdrop-blur-md shadow-sm">
-          {STEP_LABELS.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => handleManualStep(idx)}
-              className={`shrink-0 rounded-full px-2.5 py-1 font-service text-[10px] font-bold uppercase tracking-[0.1em] transition-colors ${
-                activeStep === idx
-                  ? 'bg-[#22409A] text-white'
-                  : 'text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#22409A]'
-              }`}
+        {/* Integrated Animated Story Narrative / Topic synced to the stage timeline */}
+        <div
+          aria-live="off"
+          className="pointer-events-none absolute left-5 top-5 z-[4] max-w-[240px] sm:left-10 sm:top-8 sm:max-w-[330px] lg:left-12 lg:top-9"
+        >
+          {storyChapters.map((item, idx) => (
+            <div
+              key={item.chapter}
+              ref={(el) => {
+                narrativeRefs.current[idx] = el;
+              }}
+              className={idx === 0 ? 'relative' : 'absolute inset-0'}
+              style={{ opacity: idx === 0 ? 1 : 0 }}
             >
-              <span className="hidden sm:inline">{label}</span>
-              <span className="sm:hidden">{idx + 1}</span>
-            </button>
+              <div className="flex items-center gap-2.5">
+                <span className="h-[1.5px] w-4 bg-[#22409A]/70" aria-hidden="true" />
+                <span className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-[#22409A]">
+                  {item.chapter}
+                </span>
+              </div>
+              <p className="font-service mt-1 text-[17px] font-semibold leading-snug tracking-[-0.02em] text-[#0F172A] sm:text-[21px]">
+                {item.topic}
+              </p>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#475569] sm:text-[13px]">
+                {item.narrative}
+              </p>
+            </div>
           ))}
-          <button
-            type="button"
-            onClick={onOpenSyllabus}
-            className="ml-1 shrink-0 rounded-full bg-[#0F172A] px-3 py-1 font-service text-[10px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#22409A]"
-          >
-            Syllabus
-          </button>
         </div>
       </div>
     </section>

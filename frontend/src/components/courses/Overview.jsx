@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import {
   LINE_EASE,
   prefersReducedMotion,
@@ -59,19 +58,7 @@ export default function CourseDetailHero({
   return (
     <section className="border-b border-[#E2E8F0] bg-[#F3F0EA]/65 px-4 py-8 sm:px-6 sm:py-12 lg:px-10 lg:py-14">
       <div className="mx-auto max-w-[1340px]">
-        <div className="inline-block overflow-hidden">
-          <Link
-            to="/courses"
-            ref={(el) => {
-              heroLinesRef.current[0] = el;
-            }}
-            className="font-service block text-xs font-bold uppercase tracking-[0.1em] text-[#64748B] transition-colors will-change-transform hover:text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
-          >
-            Back to all courses
-          </Link>
-        </div>
-
-        <div className="mt-7 grid items-center gap-8 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
           <div key={course.id}>
             <div className="overflow-hidden">
               <p
@@ -124,11 +111,7 @@ export default function CourseDetailHero({
                 }}
                 className="flex flex-wrap items-center gap-x-5 gap-y-2 will-change-transform"
               >
-                <span className="font-display inline-flex items-center gap-2 text-sm font-semibold text-[#1E3A8A]">
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]"
-                  />
+                <span className="font-display inline-flex items-center text-sm font-semibold text-[#1E3A8A]">
                   Duration: {course.duration}
                 </span>
                 <span className="text-sm text-[#64748B]">{course.specValue}</span>

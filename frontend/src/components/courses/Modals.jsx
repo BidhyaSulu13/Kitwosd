@@ -159,12 +159,8 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
                           {module.topics.map((topic) => (
                             <li
                               key={topic}
-                              className="flex items-start gap-2.5 text-sm leading-6 text-[#64748B]"
+                              className="border-l-2 border-[#93C5FD] pl-3 text-sm leading-6 text-[#64748B]"
                             >
-                              <span
-                                aria-hidden="true"
-                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#60A5FA]"
-                              />
                               {topic}
                             </li>
                           ))}

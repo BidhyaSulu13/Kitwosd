@@ -345,7 +345,10 @@ export default function Navbar({
               ref={navRef}
               aria-label="Primary navigation"
               onMouseEnter={clearTimer}
-              onMouseLeave={() => setHoveredId(null)}
+              onMouseLeave={() => {
+                setHoveredId(null);
+                scheduleClose();
+              }}
               onBlur={(e) => {
                 if (!navRef.current?.contains(e.relatedTarget)) {
                   setHoveredId(null);
@@ -451,11 +454,14 @@ export default function Navbar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.985 }}
                 transition={PANEL_SPRING}
-                onMouseEnter={clearTimer}
-                onMouseLeave={scheduleClose}
-                className="absolute left-0 right-0 top-full z-50 hidden pt-3 lg:block"
+                className="pointer-events-none absolute left-0 right-0 top-full z-50 hidden lg:block"
               >
-                <div className="relative mx-auto max-w-[840px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
+                <div
+                  onMouseEnter={clearTimer}
+                  onMouseLeave={scheduleClose}
+                  className="pointer-events-auto mx-auto max-w-[840px] pt-3"
+                >
+                  <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={openPanelItem.id}
@@ -599,6 +605,7 @@ export default function Navbar({
                       </div>
                     </motion.div>
                   </AnimatePresence>
+                  </div>
                 </div>
               </motion.div>
             )}
