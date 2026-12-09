@@ -1,10 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
+
 import Header from './components/Header';
 import Footer from './components/Footer';
 import { ServiceTransitionProvider } from './components/services/Transition';
 import HomePages from './pages/HomePages';
+import ServicesPage from './pages/ServicesPage';
+import ServiceDetailPage from './pages/ServiceDetailPage';
+import CoursesPage from './pages/CoursesPage';
+import CourseDetailPage from './pages/CourseDetailPage';
+
 import { useScrolled } from './utils/hooks';
 
 const SearchModal = lazy(() => import('./components/SearchModal'));
@@ -24,15 +30,24 @@ const ContactPage = lazy(() =>
   import('./pages/ContactPages').then((m) => ({ default: m.ContactPage }))
 );
 
+// Scroll to Top Button
 function ScrollToTopButton() {
-  const visible = useScrolled({ collapseAt: 350, expandAt: 280 });
+  const visible = useScrolled({
+    collapseAt: 350,
+    expandAt: 280,
+  });
 
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth',
+        })
+      }
       aria-label="Scroll to top"
-      className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#22409A] text-white shadow-[0_14px_30px_-8px_rgba(34,64,154,0.48)] ring-2 ring-white/80 transition-all duration-300 hover:bg-[#2563EB] hover:shadow-[0_18px_36px_-8px_rgba(37,99,235,0.55)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-2 ${
+      className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-[#22409A] text-white shadow-[0_14px_30px_-8px_rgba(34,64,154,0.48)] ring-2 ring-white/80 transition-all duration-300 hover:bg-[#2563EB] active:scale-95 ${
         visible
           ? 'pointer-events-auto translate-y-0 opacity-100'
           : 'pointer-events-none translate-y-4 opacity-0'
@@ -54,9 +69,11 @@ function ScrollToTopButton() {
   );
 }
 
+// Main Application Layout
 function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
+
   const location = useLocation();
   const navigate = useNavigate();
   const pendingSectionRef = useRef(null);
@@ -75,15 +92,18 @@ function AppShell() {
         ? 'contact'
         : 'home';
 
+  // Open Search
   const openSearch = useCallback(() => {
     setSearchMounted(true);
     setSearchOpen(true);
   }, []);
 
+  // Close Search
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
   }, []);
 
+  // Navigation handler
   const handleSelectSection = useCallback(
     (sectionId) => {
       if (sectionId === 'services') {
@@ -108,14 +128,20 @@ function AppShell() {
       }
 
       if (!sectionId || sectionId === 'home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth',
+        });
       } else {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+        document
+          .getElementById(sectionId)
+          ?.scrollIntoView({ behavior: 'smooth' });
       }
     },
     [location.pathname, navigate]
   );
 
+  // Keyboard shortcut: Ctrl + K
   useEffect(() => {
     const pending = pendingSectionRef.current;
     if (location.pathname === '/' && pending) {
@@ -135,19 +161,36 @@ function AppShell() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === 'k'
+      ) {
         e.preventDefault();
+
         setSearchMounted(true);
         setSearchOpen((prev) => !prev);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
+
+  // Scroll to top whenever route changes
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant',
+    });
+  }, [location.pathname]);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
+
+      {/* Global Header and Navbar */}
       <Header
         activeSection={activeSection}
         onSelectSection={handleSelectSection}
@@ -184,7 +227,11 @@ function AppShell() {
         </Routes>
       </Suspense>
       <Footer onSelectSection={handleSelectSection} />
+
+      {/* Scroll to Top */}
       <ScrollToTopButton />
+
+      {/* Search Modal */}
       {searchMounted && (
         <Suspense fallback={null}>
           <SearchModal
@@ -194,10 +241,12 @@ function AppShell() {
           />
         </Suspense>
       )}
+
     </div>
   );
 }
 
+// Root Application
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
