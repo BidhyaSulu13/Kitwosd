@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MEDIA, MILESTONES, SITE_INFO } from '../../data/kitwosd';
 import { CIN, COUT, prefersReducedMotion, QOUT } from '../../utils/embers';
 import { ArrowRight } from '../Primitives';
+import SkyFlockLayer from '../SkyFlockLayer';
 import VideoRibbon from './VideoRibbon';
 
 const HERO_CAPTIONS = [
@@ -23,6 +24,7 @@ const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)
 function Hero({ onSelectSection }) {
   // 'pre' | 'h1' | 'transitioning' | 's2'
   const [phase, setPhase] = useState('pre');
+  const [heroSettled, setHeroSettled] = useState(() => prefersReducedMotion());
 
   const stageRef = useRef(null);
   const plateH1Ref = useRef(null);
@@ -384,6 +386,7 @@ function Hero({ onSelectSection }) {
 
     schedule(() => {
       setPhase('h1');
+      setHeroSettled(true);
       requestAnimationFrame(() => {
         cancelAllAnims();
         lockedRef.current = false;
@@ -554,7 +557,10 @@ function Hero({ onSelectSection }) {
         }
         if (welcomeRef.current) {
           welcomeRef.current.style.opacity = welcomeRaw > 0 ? '1' : '0';
-          welcomeRef.current.style.transform = `perspective(900px) scale(${(0.88 + 0.12 * welcomeEase).toFixed(4)}) rotateX(${(7 * (1 - welcomeEase)).toFixed(2)}deg)`;
+          welcomeRef.current.style.transform =
+            welcomeEase >= 0.999
+              ? 'none'
+              : `perspective(900px) scale(${(0.88 + 0.12 * welcomeEase).toFixed(4)}) rotateX(${(7 * (1 - welcomeEase)).toFixed(2)}deg)`;
         }
         if (welcomeHaloRef.current) {
           welcomeHaloRef.current.style.opacity = welcomeEase.toFixed(3);
@@ -571,7 +577,10 @@ function Hero({ onSelectSection }) {
         const lineEase = 1 - (1 - lineT) ** 4;
         if (welcomeLineRef.current) {
           welcomeLineRef.current.style.opacity = lineEase.toFixed(3);
-          welcomeLineRef.current.style.transform = `translate3d(0, ${(108 * (1 - lineEase)).toFixed(2)}%, 0)`;
+          welcomeLineRef.current.style.transform =
+            lineEase >= 0.999
+              ? 'none'
+              : `translate3d(0, ${(108 * (1 - lineEase)).toFixed(2)}%, 0)`;
           welcomeLineRef.current.style.letterSpacing = `${(-0.025 + 0.085 * (1 - lineEase)).toFixed(4)}em`;
         }
         const brandT = Math.min(1, Math.max(0, (welcomeRaw - 0.08) / 0.72));
@@ -585,7 +594,10 @@ function Hero({ onSelectSection }) {
           const lT = Math.min(1, Math.max(0, (welcomeRaw - lStart) / 0.44));
           const lEase = 1 - (1 - lT) ** 4;
           el.style.opacity = lEase.toFixed(3);
-          el.style.transform = `translate3d(0, ${(112 * (1 - lEase)).toFixed(2)}%, 0) scale(${(0.92 + 0.08 * lEase).toFixed(4)})`;
+          el.style.transform =
+            lEase >= 0.999
+              ? 'none'
+              : `translate3d(0, ${(112 * (1 - lEase)).toFixed(2)}%, 0) scale(${(0.92 + 0.08 * lEase).toFixed(4)})`;
         });
         const glintT = Math.min(1, Math.max(0, (welcomeRaw - 0.52) / 0.46));
         const glintPos = -120 + glintT * 340;
@@ -598,6 +610,7 @@ function Hero({ onSelectSection }) {
         if (cycleSec >= TOTAL_INTRO_SEC) {
           wingFocus = 1;
           settled = true;
+          setHeroSettled(true);
         }
 
         const eased = 1 - (1 - wingFocus) ** 3;
@@ -611,7 +624,8 @@ function Hero({ onSelectSection }) {
         }
         if (wingRInnerRef.current) {
           wingRInnerRef.current.style.opacity = wingOpacity;
-          wingRInnerRef.current.style.transform = `translate3d(${wingShift}px, 0, 0) scale(${wingScale})`;
+          wingRInnerRef.current.style.transform =
+            eased >= 0.999 ? 'none' : `translate3d(${wingShift}px, 0, 0) scale(${wingScale})`;
           wingRInnerRef.current.style.filter = wingBlur > 0.05 ? `blur(${wingBlur}px)` : 'none';
           wingRInnerRef.current.style.setProperty('--wing-p', barScale);
         }
@@ -625,7 +639,7 @@ function Hero({ onSelectSection }) {
           const dropOut = 1 - (1 - u) ** 3;
           const dropY = (-108 * (1 - dropOut)).toFixed(2);
           el.style.opacity = dropOut.toFixed(3);
-          el.style.transform = `translate3d(0, ${dropY}%, 0)`;
+          el.style.transform = u >= 0.999 ? 'none' : `translate3d(0, ${dropY}%, 0)`;
         });
 
         // Sequential 1 -> 2 -> 3 popup animation for the right-wing capability cards
@@ -639,7 +653,8 @@ function Hero({ onSelectSection }) {
           const itemScale = (0.84 + 0.16 * back).toFixed(4);
           const itemY = (22 * (1 - popOut)).toFixed(2);
           el.style.opacity = popOut.toFixed(3);
-          el.style.transform = `translate3d(0, ${itemY}px, 0) scale(${itemScale})`;
+          el.style.transform =
+            u >= 0.999 ? 'none' : `translate3d(0, ${itemY}px, 0) scale(${itemScale})`;
         });
       }
 
@@ -811,7 +826,7 @@ function Hero({ onSelectSection }) {
       id="home"
       ref={stageRef}
       aria-label="Kitwosd showcase"
-      className={`kw-stage relative h-[calc(100svh-var(--header-h))] max-h-[820px] min-h-[560px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:min-h-[620px] lg:max-h-none lg:min-h-[440px] ${stageStateClass}`}
+      className={`kw-stage relative h-[calc(100svh-var(--header-h))] max-h-[660px] min-h-[540px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:max-h-[760px] sm:min-h-[600px] lg:max-h-none lg:min-h-[440px] ${stageStateClass}`}
     >
       {/* Layer 0: Clean Animated Architectural Daylight Backdrop */}
       <div
@@ -826,65 +841,6 @@ function Hero({ onSelectSection }) {
         aria-hidden="true"
         className="kw-arch-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_82%_74%_at_50%_40%,#000_25%,transparent_100%)]"
       />
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 760"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
-      >
-        <defs>
-          <linearGradient id="kwStageBeam" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3B82F6" stopOpacity="0" />
-            <stop offset="45%" stopColor="#22409A" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.7" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M 120 40 L 720 610 L 1320 40"
-          fill="none"
-          stroke="rgba(34,64,154,0.08)"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M 280 20 L 720 470 L 1160 20"
-          fill="none"
-          stroke="rgba(34,64,154,0.07)"
-          strokeWidth="1"
-        />
-        <path
-          d="M 120 40 L 720 610"
-          fill="none"
-          stroke="url(#kwStageBeam)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          className="kw-chevron-pulse"
-        />
-        <path
-          d="M 1320 40 L 720 610"
-          fill="none"
-          stroke="url(#kwStageBeam)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          className="kw-chevron-pulse"
-        />
-        <path
-          d="M 280 20 L 720 470"
-          fill="none"
-          stroke="url(#kwStageBeam)"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          className="kw-chevron-pulse-delay"
-        />
-        <path
-          d="M 1160 20 L 720 470"
-          fill="none"
-          stroke="url(#kwStageBeam)"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          className="kw-chevron-pulse-delay"
-        />
-      </svg>
-
       {/* Layer 2: Section 2 Plate */}
       <img
         ref={plateS2Ref}
@@ -904,6 +860,78 @@ function Hero({ onSelectSection }) {
         }}
       />
 
+      {/* Layer 3B: Architectural V-Chevron Beams (visible throughout closed-envelope State 1) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 760"
+        preserveAspectRatio="none"
+        className={`pointer-events-none absolute inset-0 z-[2] h-full w-full transition-opacity duration-500 ${
+          phase === 's2' ? 'opacity-0' : 'opacity-95'
+        }`}
+      >
+        <defs>
+          <linearGradient id="kwStageBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3B82F6" stopOpacity="0" />
+            <stop offset="45%" stopColor="#22409A" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0.9" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 120 40 L 720 610 L 1320 40"
+          fill="none"
+          stroke="rgba(34,64,154,0.16)"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M 280 20 L 720 470 L 1160 20"
+          fill="none"
+          stroke="rgba(14,165,233,0.14)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M 120 40 L 720 610"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          className="kw-chevron-pulse"
+        />
+        <path
+          d="M 1320 40 L 720 610"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          className="kw-chevron-pulse"
+        />
+        <path
+          d="M 280 20 L 720 470"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="kw-chevron-pulse-delay"
+        />
+        <path
+          d="M 1160 20 L 720 470"
+          fill="none"
+          stroke="url(#kwStageBeam)"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="kw-chevron-pulse-delay"
+        />
+      </svg>
+
+      {/* Layer 3C: Living Daylight Sky Flock shown softly after Hero intro finishes */}
+      <SkyFlockLayer
+        containerRef={stageRef}
+        variant="hero"
+        active={phase === 'h1' && heroSettled}
+        enableRandomEvents
+        obstacleRadius={145}
+        className="z-[3]"
+      />
+
       {/* Layer 1: Automatic VideoRibbon -> 3x2 Grid inside State 1 (renders crisp above the background veil) */}
       <div
         ref={plateH1Ref}
@@ -916,7 +944,7 @@ function Hero({ onSelectSection }) {
       {/* Layer 1B: Centered "Welcome to KITWOSD" headline revealed cleanly after the 3-2-1 cards dissolve */}
       <div
         aria-hidden={phase === 's2'}
-        className={`pointer-events-none absolute inset-x-0 top-[14%] z-[5] flex justify-center px-4 text-center transition-opacity duration-300 sm:top-[18%] lg:top-[21%] ${
+        className={`pointer-events-none absolute inset-x-0 top-[7%] z-[25] flex justify-center px-4 text-center transition-opacity duration-300 sm:top-[12%] lg:z-[5] lg:top-[21%] ${
           phase === 's2' ? 'opacity-0' : 'opacity-100'
         }`}
       >
@@ -957,9 +985,11 @@ function Hero({ onSelectSection }) {
           <div
             ref={welcomeRuleTopRef}
             aria-hidden="true"
-            className="mb-3 h-px w-24 origin-center bg-gradient-to-r from-transparent via-[#22409A]/45 to-transparent will-change-transform sm:w-32"
+            className="relative mb-3 h-[2px] w-28 origin-center overflow-hidden bg-gradient-to-r from-transparent via-[#22409A]/35 to-transparent will-change-transform sm:w-40"
             style={{ opacity: 0, transform: 'scaleX(0)' }}
-          />
+          >
+            <span className="kw-rule-sweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#0EA5E9] to-transparent" />
+          </div>
 
           <div className="overflow-hidden py-0.5">
             <p
@@ -1008,22 +1038,56 @@ function Hero({ onSelectSection }) {
           <div
             ref={welcomeRuleBotRef}
             aria-hidden="true"
-            className="mt-3.5 h-px w-36 origin-center bg-gradient-to-r from-transparent via-[#0EA5E9]/50 to-transparent will-change-transform sm:w-52"
+            className="relative mt-3.5 h-[2px] w-40 origin-center overflow-hidden bg-gradient-to-r from-transparent via-[#0EA5E9]/45 to-transparent will-change-transform sm:w-56"
             style={{ opacity: 0, transform: 'scaleX(0)' }}
-          />
+          >
+            <span className="kw-rule-sweep-rev pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#22409A] to-transparent" />
+          </div>
+
+          <div
+            className={`mt-4 flex max-w-[340px] flex-col items-center gap-3 sm:max-w-[440px] lg:hidden ${
+              phase === 's2' ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
+          >
+            <p className="text-[13px] font-medium leading-relaxed text-[#334155] sm:text-[14.5px]">
+              Making things possible — custom web, mobile apps &amp; career-ready IT training in Lalitpur.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onSelectSection?.('services')}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#22409A] px-4 py-2 font-display text-[12px] font-semibold text-white shadow-[0_12px_26px_-10px_rgba(34,64,154,0.55)] transition-all hover:bg-[#1B337A]"
+              >
+                <span>Our Services</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectSection?.('courses')}
+                className="inline-flex items-center rounded-full border border-[#22409A]/25 bg-white/95 px-4 py-2 font-display text-[12px] font-semibold text-[#0F172A] shadow-sm transition-all hover:border-[#22409A] hover:text-[#22409A]"
+              >
+                Edu-kit Courses
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Layer 4: Foreground Box (V-Split Flanks + Wax-Seal Logo Emblem at the V Apex) */}
       <div
         ref={fgRef}
-        className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[62%] overflow-hidden sm:h-[60%] lg:h-[min(100%,calc(720*var(--s)))]"
+        className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[58%] overflow-hidden sm:h-[56%] lg:h-[min(100%,calc(720*var(--s)))]"
       >
+        {/* Mobile/Tablet lower frosted apron beneath the elevated V-flanks */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-[120px] bg-gradient-to-b from-[#DBEAFE]/92 to-[#EFF6FF]/96 sm:h-[86px] lg:hidden"
+        />
         {/* Left V-Split Frosted Architectural Flank */}
         <div
           ref={flankLRef}
           aria-hidden="true"
-          className="absolute bottom-0 left-0 h-[56%] w-full"
+          className="absolute bottom-[118px] left-0 h-[52%] w-full sm:bottom-[84px] sm:h-[52%] lg:bottom-0 lg:h-[56%]"
           style={{ clipPath: 'inset(0 50% 0 0)' }}
         >
           <svg viewBox="0 0 1440 420" preserveAspectRatio="none" className="h-full w-full">
@@ -1043,7 +1107,7 @@ function Hero({ onSelectSection }) {
         <div
           ref={flankRRef}
           aria-hidden="true"
-          className="absolute bottom-0 left-0 h-[56%] w-full"
+          className="absolute bottom-[118px] left-0 h-[52%] w-full sm:bottom-[84px] sm:h-[52%] lg:bottom-0 lg:h-[56%]"
           style={{ clipPath: 'inset(0 0 0 50%)' }}
         >
           <svg viewBox="0 0 1440 420" preserveAspectRatio="none" className="h-full w-full">
@@ -1266,7 +1330,7 @@ function Hero({ onSelectSection }) {
         </div>
 
         {/* Bottom 4 Interactive Pillars — full-width 2x2 hairline dock on <lg, mirrored 2-wing V-split bar on lg+ */}
-        <div className="pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/94 shadow-[0_16px_38px_-18px_rgba(15,23,42,0.18)] backdrop-blur-md lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[calc(38*var(--u))] lg:shadow-none lg:backdrop-blur-none">
+        <div className="pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/96 shadow-[0_16px_38px_-18px_rgba(15,23,42,0.18)] lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[calc(38*var(--u))] lg:shadow-none">
           <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-36 xl:gap-48">
             {HERO_CAPTION_WINGS.map((pair, wingIdx) => (
               <div
@@ -1318,7 +1382,7 @@ function Hero({ onSelectSection }) {
       <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between gap-3 overflow-y-auto px-3.5 pb-3.5 pt-4 sm:gap-4 sm:px-6 sm:pb-6 sm:pt-8 lg:block lg:overflow-visible lg:p-0">
         <div
           ref={s2CardRef}
-          className="kw-s2-ui pointer-events-auto flex flex-col items-start gap-2.5 rounded-2xl border border-white/80 bg-white/88 p-4 shadow-[0_24px_60px_-22px_rgba(15,23,42,0.22)] backdrop-blur-md sm:gap-4 sm:p-6 lg:absolute lg:left-[calc(54*var(--u))] lg:top-[calc(52*var(--u))] lg:w-[clamp(290px,calc(376*var(--u)),420px)] lg:gap-[calc(18*var(--u))] lg:p-[calc(28*var(--u))]"
+          className="kw-s2-ui pointer-events-auto flex flex-col items-start gap-2.5 rounded-2xl border border-white/80 bg-white/95 p-4 shadow-[0_24px_60px_-22px_rgba(15,23,42,0.22)] sm:gap-4 sm:p-6 lg:absolute lg:left-[calc(54*var(--u))] lg:top-[calc(52*var(--u))] lg:w-[clamp(290px,calc(376*var(--u)),420px)] lg:gap-[calc(18*var(--u))] lg:p-[calc(28*var(--u))]"
         >
           <h2
             ref={s2TitleRef}
@@ -1370,7 +1434,7 @@ function Hero({ onSelectSection }) {
         {/* Right/Bottom Studio & Edu-kit Snapshot Panel */}
         <div
           ref={s2PanelRef}
-          className="kw-s2-ui pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/92 shadow-[0_26px_64px_-22px_rgba(15,23,42,0.22)] backdrop-blur-md lg:absolute lg:bottom-[calc(44*var(--u))] lg:right-[calc(44*var(--u))] lg:w-[clamp(360px,calc(540*var(--u)),600px)]"
+          className="kw-s2-ui pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/96 shadow-[0_26px_64px_-22px_rgba(15,23,42,0.22)] lg:absolute lg:bottom-[calc(44*var(--u))] lg:right-[calc(44*var(--u))] lg:w-[clamp(360px,calc(540*var(--u)),600px)]"
         >
           <div className="grid grid-cols-2 divide-x divide-y divide-[#E2E8F0] border-b border-[#E2E8F0] sm:grid-cols-4 sm:divide-y-0">
             {MILESTONES.map((stat, statIdx) => {

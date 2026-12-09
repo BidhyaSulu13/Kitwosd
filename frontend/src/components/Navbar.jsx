@@ -141,6 +141,14 @@ export default function Navbar({
   const [activeSubId, setActiveSubId] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(null);
+  const [previousPathname, setPreviousPathname] = useState(location.pathname);
+
+  if (previousPathname !== location.pathname) {
+    setPreviousPathname(location.pathname);
+    setMobileOpen(false);
+    setMobileExpanded(null);
+    setOpenMenuId(null);
+  }
 
   const [shellRef, handleShellPointerMove, clearShellSpotlight] =
     usePointerSpotlight('--mx', '--my', '--spot');
@@ -429,13 +437,6 @@ export default function Navbar({
       document.removeEventListener('pointerdown', onPointerDown);
   }, [shellRef]);
 
-  // Close mobile menu after route changes
-  useEffect(() => {
-    setMobileOpen(false);
-    setMobileExpanded(null);
-    setOpenMenuId(null);
-  }, [location.pathname]);
-
   // --------------------------------------------------
   // Render
   // --------------------------------------------------
@@ -519,7 +520,10 @@ export default function Navbar({
               ref={navRef}
               aria-label="Primary navigation"
               onMouseEnter={clearTimer}
-              onMouseLeave={() => setHoveredId(null)}
+              onMouseLeave={() => {
+                setHoveredId(null);
+                scheduleClose();
+              }}
               onBlur={(e) => {
                 if (!navRef.current?.contains(e.relatedTarget)) {
                   setHoveredId(null);
@@ -660,11 +664,14 @@ export default function Navbar({
                   scale: 0.985,
                 }}
                 transition={PANEL_SPRING}
-                onMouseEnter={clearTimer}
-                onMouseLeave={scheduleClose}
-                className="absolute left-0 right-0 top-full z-50 hidden pt-3 lg:block"
+                className="pointer-events-none absolute left-0 right-0 top-full z-50 hidden lg:block"
               >
-                <div className="relative mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
+                <div
+                  onMouseEnter={clearTimer}
+                  onMouseLeave={scheduleClose}
+                  className="pointer-events-auto mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain pt-3"
+                >
+                  <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={openPanelItem.id}
@@ -880,6 +887,7 @@ export default function Navbar({
                       </div>
                     </motion.div>
                   </AnimatePresence>
+                  </div>
                 </div>
               </motion.div>
             )}

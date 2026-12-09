@@ -295,7 +295,10 @@ export default function Clients() {
             bowlEl.style.height = `${size.toFixed(1)}px`;
             bowlEl.style.zIndex = String(zIdx);
             bowlEl.style.opacity = hidden ? '0' : '1';
-            bowlEl.style.transform = `translate3d(${(x * m.u - size / 2).toFixed(2)}px, ${(y * m.u - size / 2).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+            bowlEl.style.transform =
+              ad < 0.002
+                ? `translate3d(${Math.round(x * m.u - size / 2)}px, ${Math.round(y * m.u - size / 2)}px, 0)`
+                : `translate3d(${(x * m.u - size / 2).toFixed(2)}px, ${(y * m.u - size / 2).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           }
 
           if (shEl) {

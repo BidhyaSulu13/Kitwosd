@@ -1,20 +1,497 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Link } from 'react-router-dom';
 import { SERVICES } from '../../data/kitwosd';
-import { EASE_OUT, EASE_SMOOTH, SPRING_SNAPPY, useEmbersReveal } from '../../utils/embers';
-import { usePointerSpotlight } from '../../utils/hooks';
-import { ArrowRight, SectionHeader, VNotchDivider } from '../Primitives';
+import { useEmbersReveal } from '../../utils/embers';
+import { SectionHeader } from '../Primitives';
+
+const cn = (...classes) => classes.filter(Boolean).join(' ');
+const size = (value) => (typeof value === 'number' ? `${value}px` : value);
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+const SHARES = [0.34, 0.22, 0.22, 0.22];
+const STRETCHED = [0.46, 0.34, 0.34, 0.34];
+const SQUEEZE_HOVER = [0.28, 0.18, 0.18, 0.18];
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const read = () => setReduced(query.matches);
+    read();
+    query.addEventListener('change', read);
+    return () => query.removeEventListener('change', read);
+  }, []);
+
+  return reduced;
+}
+
+function Picture({ slide, front, still }) {
+  const box = {
+    width: 'var(--sq-hero)',
+    minWidth: '100%',
+    transform: front
+      ? 'translate3d(-50%, 0, 0) scale(1)'
+      : 'translate3d(-50%, 0, 0) scale(1.07)',
+    filter: front ? 'brightness(1) saturate(1)' : 'brightness(0.84) saturate(0.88)',
+    transition: still
+      ? 'none'
+      : 'transform var(--sq-ms) var(--sq-ease), filter var(--sq-ms) var(--sq-ease)',
+  };
+
+  if (slide.image) {
+    return (
+      <img
+        src={slide.image}
+        alt={slide.imageAlt ?? ''}
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-y-0 left-1/2 h-full max-w-none object-cover will-change-transform group-hover/sq-panel:brightness-100"
+        style={box}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-y-0 left-1/2 will-change-transform"
+      style={{ background: slide.background, ...box }}
+    />
+  );
+}
+
+function Arrow({ back = false, label, onClick }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="grid size-9 cursor-pointer place-items-center rounded-md bg-[var(--sq-fill)] text-[var(--sq-on-fill)] transition-opacity hover:opacity-85 outline-none focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path
+          d={
+            back
+              ? 'M9.6 2.6 5.1 7.1h9.1v1.8H5.1l4.5 4.5-1.2 1.2-6-6L1.8 8l.6-.6 6-6 1.2 1.2Z'
+              : 'M6.4 2.6l4.5 4.5H1.8v1.8h9.1l-4.5 4.5 1.2 1.2 6-6 .6-.6-.6-.6-6-6-1.2 1.2Z'
+          }
+        />
+      </svg>
+    </button>
+  );
+}
+
+function Action({ slide, shown }) {
+  const inside = (
+    <>
+      {slide.action}
+      <svg
+        width="6"
+        height="9"
+        viewBox="0 0 6 9"
+        fill="none"
+        aria-hidden="true"
+        className="transition-transform duration-200 group-hover/sq-action:translate-x-0.5"
+      >
+        <path
+          d="M1.2 1 4.7 4.5 1.2 8"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </>
+  );
+
+  const dress =
+    'group/sq-action font-display inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[var(--sq-fill)] px-4 py-2.5 text-sm font-semibold text-[var(--sq-on-fill)] transition-opacity hover:opacity-85 outline-none focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+
+  if (slide.href) {
+    if (slide.href.startsWith('/')) {
+      return (
+        <Link
+          to={slide.href}
+          tabIndex={shown ? 0 : -1}
+          onClick={slide.onAction}
+          className={dress}
+        >
+          {inside}
+        </Link>
+      );
+    }
+
+    return (
+      <a
+        href={slide.href}
+        target={slide.target}
+        rel={slide.target === '_blank' ? 'noreferrer' : undefined}
+        tabIndex={shown ? 0 : -1}
+        onClick={slide.onAction}
+        className={dress}
+      >
+        {inside}
+      </a>
+    );
+  }
+
+  return (
+    <button type="button" tabIndex={shown ? 0 : -1} onClick={slide.onAction} className={dress}>
+      {inside}
+    </button>
+  );
+}
+
+function SqueezeCarousel({
+  slides,
+  defaultIndex = 0,
+  onIndexChange,
+  height = 'clamp(220px, 32cqi, 380px)',
+  slatWidth = 8,
+  slatGap = 8,
+  gap = 16,
+  radius = 12,
+  duration = 1100,
+  hoverGrow = true,
+  autoplay = false,
+  interval = 6000,
+  controls = true,
+  accent = '#22409A',
+  accentForeground = '#FFFFFF',
+  label = 'Featured',
+  panelClassName,
+  className,
+  style,
+  ...props
+}) {
+  const count = slides.length;
+  const wrap = useCallback((i) => ((i % count) + count) % count, [count]);
+
+  const slats = clamp(count - 4, 1, 3);
+  const visible = Math.min(count, 4 + slats);
+
+  const reduced = useReducedMotion();
+  const ms = reduced ? 0 : duration;
+
+  const ids = useId();
+  const rootRef = useRef(null);
+  const seed = useRef(visible);
+  const strip = useRef(null);
+  const swipeRef = useRef({ active: false, x: 0 });
+  const [isCompact, setIsCompact] = useState(false);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return undefined;
+    const check = () => setIsCompact(el.clientWidth > 0 && el.clientWidth < 720);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const [cards, setCards] = useState(() =>
+    Array.from({ length: visible }, (_, p) => ({
+      key: p,
+      slide: wrap(defaultIndex + p),
+    }))
+  );
+  const [column, setColumn] = useState(0);
+  const columnRef = useRef(0);
+  const forward = useRef(true);
+  const [slid, setSlid] = useState(0);
+  const [still, setStill] = useState(false);
+  const [hover, setHover] = useState(-1);
+
+  const open = cards[-column]?.slide ?? defaultIndex;
+  const timers = useRef([]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const settle = useCallback(() => {
+    setCards((current) =>
+      forward.current ? current.slice(-visible) : current.slice(0, visible)
+    );
+    columnRef.current = 0;
+    setColumn(0);
+    setSlid(0);
+    setStill(true);
+  }, [visible]);
+
+  useLayoutEffect(() => {
+    if (!still) return undefined;
+    const id = requestAnimationFrame(() => setStill(false));
+    return () => cancelAnimationFrame(id);
+  }, [still]);
+
+  const step = useCallback(
+    (by) => {
+      if (count < 2 || by === 0) return;
+
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      forward.current = by > 0;
+
+      if (by > 0) {
+        setCards((current) => [
+          ...current,
+          ...Array.from({ length: by }, (_, k) => ({
+            key: seed.current++,
+            slide: wrap(current[current.length - 1].slide + 1 + k),
+          })),
+        ]);
+        columnRef.current -= by;
+        setColumn(columnRef.current);
+        setSlid((s) => s - by);
+      } else {
+        setCards((current) => [
+          ...Array.from({ length: -by }, (_, k) => ({
+            key: seed.current++,
+            slide: wrap(current[0].slide - (-by - k)),
+          })),
+          ...current,
+        ]);
+        setSlid((s) => s + by);
+        setStill(true);
+        timers.current.push(window.setTimeout(() => setSlid(0), 0));
+      }
+
+      timers.current.push(window.setTimeout(settle, ms + 20));
+    },
+    [count, ms, settle, wrap]
+  );
+
+  useEffect(() => {
+    onIndexChange?.(open);
+  }, [onIndexChange, open]);
+
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!autoplay || paused || reduced || count < 2) return undefined;
+    const timer = window.setTimeout(() => step(1), interval);
+    return () => clearTimeout(timer);
+  }, [autoplay, paused, reduced, count, open, interval, step]);
+
+  const onKeyDown = (event) => {
+    const moves = { ArrowRight: 1, ArrowLeft: -1 };
+    const by = moves[event.key];
+    if (by === undefined) return;
+    event.preventDefault();
+    step(by);
+  };
+
+  if (!count) return null;
+
+  const activeCols = isCompact ? 2 : 4;
+  const activeSlats = Math.max(0, visible - activeCols);
+  const slat = size(isCompact ? Math.min(slatWidth, 6) : slatWidth);
+  const activeGap = isCompact ? Math.min(gap, 10) : gap;
+  const activeSlatGap = isCompact ? Math.min(slatGap, 6) : slatGap;
+  const shares = hoverGrow && !isCompact && hover >= 0 && hover < activeCols && !reduced ? null : SHARES;
+
+  const shareOf = (col) => {
+    if (isCompact) return col === 0 ? 0.55 : 0.45;
+    if (shares) return SHARES[col];
+    return hover === col ? STRETCHED[col] : SQUEEZE_HOVER[col];
+  };
+
+  const widthOf = (col) => {
+    if (col < 0 || col >= activeCols) return slat;
+    if (col === 0) return `calc(var(--sq-hero) + var(--sq-room) * ${shareOf(0)})`;
+    return `calc(var(--sq-room) * ${shareOf(col)})`;
+  };
+
+  const vars = {
+    '--sq-h': isCompact ? 'clamp(220px, 56cqi, 320px)' : size(height),
+    '--sq-gap': size(activeGap),
+    '--sq-slat-gap': size(activeSlatGap),
+    '--sq-radius': size(radius),
+    '--sq-ms': `${ms}ms`,
+    '--sq-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
+    '--sq-fill': accent,
+    '--sq-on-fill': accentForeground,
+    '--sq-hero': isCompact ? 'min(calc(var(--sq-h) * 1.45), 68cqi)' : 'calc(var(--sq-h) * 16 / 9)',
+    '--sq-room': `max(0px, calc(100cqi - var(--sq-hero) - ${activeSlats} * var(--sq-slat-gap) - ${activeCols - 1} * var(--sq-gap) - ${activeSlats} * ${slat}))`,
+  };
+
+  const move = `translateX(calc(${slid} * (${slat} + var(--sq-gap))))`;
+
+  return (
+    <div
+      ref={rootRef}
+      className={cn('flex w-full flex-col', className)}
+      style={{
+        containerType: 'inline-size',
+        ...vars,
+        ...style,
+      }}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => {
+        setPaused(false);
+        setHover(-1);
+      }}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      {...props}
+    >
+      {controls && count > 1 && (
+        <div className="mb-4 flex justify-end gap-2">
+          <Arrow back label="Previous service" onClick={() => step(-1)} />
+          <Arrow label="Next service" onClick={() => step(1)} />
+        </div>
+      )}
+
+      <div
+        className="w-full overflow-hidden"
+        style={{ height: 'var(--sq-h)', touchAction: 'pan-y' }}
+        onPointerDown={(e) => {
+          swipeRef.current = { active: true, x: e.clientX };
+        }}
+        onPointerUp={(e) => {
+          if (!swipeRef.current.active) return;
+          swipeRef.current.active = false;
+          const dx = e.clientX - swipeRef.current.x;
+          if (Math.abs(dx) > 36) step(dx < 0 ? 1 : -1);
+        }}
+        onPointerCancel={() => {
+          swipeRef.current.active = false;
+        }}
+      >
+        <div
+          ref={strip}
+          role="tablist"
+          aria-label={label}
+          aria-orientation="horizontal"
+          onKeyDown={onKeyDown}
+          className="flex h-full w-max"
+          style={{
+            transform: move,
+            transition: still ? 'none' : 'transform var(--sq-ms) var(--sq-ease)',
+          }}
+        >
+          {cards.map((card, place) => {
+            const col = place + column;
+            const slide = slides[card.slide];
+            const front = col === 0;
+
+            return (
+              <button
+                key={card.key}
+                type="button"
+                role="tab"
+                id={`${ids}-tab-${card.key}`}
+                aria-selected={front}
+                aria-controls={`${ids}-panel`}
+                aria-label={slide.title}
+                tabIndex={front ? 0 : -1}
+                onMouseMove={() => hoverGrow && !isCompact && setHover(col)}
+                onClick={() => col > 0 && step(col)}
+                className={cn(
+                  'group/sq-panel relative isolate h-full shrink-0 cursor-pointer overflow-hidden bg-[#EFF6FF] p-0',
+                  'outline-none focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+                  panelClassName
+                )}
+                style={{
+                  width: widthOf(col),
+                  marginLeft:
+                    place === 0 ? 0 : col < activeCols ? 'var(--sq-gap)' : 'var(--sq-slat-gap)',
+                  borderRadius: `min(var(--sq-radius), calc(${widthOf(col)} / 2))`,
+                  transitionProperty: 'width, margin-left, border-radius',
+                  transitionDuration: still ? '0s' : 'var(--sq-ms)',
+                  transitionTimingFunction: 'var(--sq-ease)',
+                }}
+              >
+                <Picture slide={slide} front={front} still={still} />
+
+                {slide.overlay && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end p-4 pt-16 sm:p-6 sm:pt-20"
+                    style={{
+                      opacity: front ? 1 : 0,
+                      transform: front ? 'translate3d(0, 0, 0)' : 'translate3d(0, 14px, 0)',
+                      transition: still
+                        ? 'none'
+                        : 'opacity var(--sq-ms) var(--sq-ease), transform var(--sq-ms) var(--sq-ease)',
+                      backgroundImage: 'linear-gradient(to top, rgb(15 23 42 / 0.68), transparent)',
+                    }}
+                  >
+                    {slide.overlay}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div id={`${ids}-panel`} role="tabpanel" aria-live="polite" className="mt-6 grid sm:mt-7">
+        {slides.map((slide, i) => {
+          const shown = i === open;
+
+          return (
+            <div
+              key={slide.id ?? i}
+              aria-hidden={!shown}
+              className="col-start-1 row-start-1 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-10"
+              style={{
+                opacity: shown ? 1 : 0,
+                transform: shown ? 'translate3d(0, 0, 0)' : 'translate3d(0, 14px, 0)',
+                visibility: shown ? 'visible' : 'hidden',
+                pointerEvents: shown ? 'auto' : 'none',
+                transition:
+                  'opacity var(--sq-ms) var(--sq-ease), transform var(--sq-ms) var(--sq-ease), visibility var(--sq-ms)',
+              }}
+            >
+              <p className="max-w-[46rem] text-[15px] leading-[1.6] text-balance sm:text-[17px]">
+                <span className="font-display font-bold text-[#0F172A]">{slide.title}</span>{' '}
+                {slide.description && <span className="text-[#475569]">{slide.description}</span>}
+              </p>
+
+              {slide.action && <Action slide={slide} shown={shown} />}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const SERVICE_SLIDES = SERVICES.map((service) => ({
+  id: service.id,
+  title: `${service.label}.`,
+  description: service.desc,
+  image: service.image,
+  imageAlt: service.label,
+  action: 'Explore service',
+  href: '/services',
+  overlay: (
+    <div className="flex flex-col gap-1">
+      <span className="font-display text-[11px] font-bold uppercase tracking-[0.12em] text-white/80">
+        {service.specValue}
+      </span>
+      <span className="font-display text-base font-bold tracking-tight text-white sm:text-lg">
+        {service.label}
+      </span>
+    </div>
+  ),
+}));
 
 /**
- * Official Kitwosd Services band (01) featuring Web Development, Digital Marketing,
- * and App Development with live kitwosd.com photography and interactive ledger.
+ * Kitwosd Services band: interactive SqueezeCarousel showcasing all 5 core services.
  */
-export default function Services({ onSelectSection }) {
+export default function Services() {
   const sectionRef = useEmbersReveal();
-  const [activeId, setActiveId] = useState(SERVICES[0]?.id || 'web-development');
-  const [spotRef, onPointerMove, onPointerLeave] = usePointerSpotlight('--sx', '--sy', '--sopa');
-
-  const activeService = SERVICES.find((s) => s.id === activeId) || SERVICES[0];
 
   return (
     <section
@@ -25,156 +502,31 @@ export default function Services({ onSelectSection }) {
     >
       <div
         aria-hidden="true"
-        className="kw-arch-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,#000_25%,transparent_100%)]"
+        className="kw-arch-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,#000_25%,transparent_100%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
-          index="01"
           eyebrow="What we're offering"
           headingId="services-heading"
           title="Services we're providing"
           accent="to our customers."
-          description="Our IT education and software development services bring together practical engineering, digital marketing, and hands-on training tailored for real results."
+          description="Practical software engineering, digital growth, and mobile builds crafted for businesses across Nepal."
         />
 
-        {/* Interactive Ledger + Live kitwosd.com Photography Plate */}
-        <div
-          ref={spotRef}
-          onPointerMove={onPointerMove}
-          onPointerLeave={onPointerLeave}
-          data-embers="settle"
-          data-lag="80"
-          data-dist="90"
-          className="kw-surface-spot relative mt-10 grid overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/95 shadow-[0_32px_74px_-28px_rgba(15,23,42,0.12)] lg:grid-cols-12"
-        >
-          {/* Left 7 Cols: 3 Official Kitwosd Services */}
-          <div className="relative z-10 flex flex-col divide-y divide-[#E2E8F0] lg:col-span-7 lg:border-r lg:border-[#E2E8F0]">
-            {SERVICES.map((service, idx) => {
-              const isSelected = service.id === activeService?.id;
-              return (
-                <button
-                  key={service.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onMouseEnter={() => setActiveId(service.id)}
-                  onFocus={() => setActiveId(service.id)}
-                  onClick={() => setActiveId(service.id)}
-                  className={`group relative flex flex-1 w-full items-center justify-between gap-4 px-5 py-6 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22409A] sm:px-7 sm:py-7 ${
-                    isSelected ? 'bg-[#EFF6FF]/65' : 'bg-transparent hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="kw-service-rail"
-                      transition={SPRING_SNAPPY}
-                      className="pointer-events-none absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-[#22409A]"
-                      aria-hidden="true"
-                    />
-                  )}
-
-                  <div className="flex items-start gap-4 sm:items-center sm:gap-5">
-                    <span
-                      className={`font-display shrink-0 text-[24px] font-semibold tabular-nums leading-none tracking-[-0.03em] transition-colors sm:text-[28px] ${
-                        isSelected ? 'text-[#22409A]' : 'text-[#94A3B8] group-hover:text-[#22409A]/70'
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
-
-                    <div className="border-l border-[#CBD5E1] pl-4">
-                      <h3
-                        className={`font-display text-[18px] font-bold tracking-[-0.02em] transition-colors sm:text-[21px] ${
-                          isSelected ? 'text-[#22409A]' : 'text-[#0F172A]'
-                        }`}
-                      >
-                        {service.label}
-                      </h3>
-                      <p className="mt-1.5 max-w-[480px] text-[13.5px] leading-relaxed text-[#475569]">
-                        {service.desc}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-all duration-300 sm:inline-flex ${
-                      isSelected
-                        ? 'border-[#22409A] bg-[#22409A] text-white'
-                        : 'border-[#E2E8F0] bg-white text-[#64748B] group-hover:border-[#22409A]/40 group-hover:text-[#22409A]'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right 5 Cols: Live kitwosd.com Service Image & Details */}
-          {activeService && (
-            <div className="kw-stage-card relative z-10 flex flex-col justify-between bg-[#F8FAFC] lg:col-span-5">
-              <div className="relative h-56 overflow-hidden bg-[#DBEAFE] sm:h-64 lg:h-72">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.img
-                    key={activeService.id}
-                    src={activeService.image}
-                    alt={activeService.label}
-                    loading="lazy"
-                    decoding="async"
-                    initial={{ opacity: 0, scale: 1.07 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.45, ease: EASE_OUT }}
-                    className="kw-stage-card-img h-full w-full object-cover"
-                  />
-                </AnimatePresence>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/45 via-transparent to-transparent"
-                />
-                <VNotchDivider fill="#F8FAFC" />
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={activeService.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                  >
-                    <p className="text-[14.5px] leading-relaxed text-[#334155]">
-                      {activeService.note}
-                    </p>
-
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {activeService.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 font-display text-[11.5px] font-bold text-[#0F172A]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-
-                <div className="mt-6 border-t border-[#E2E8F0] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => onSelectSection?.('contact')}
-                    className="kw-cta-sheen group relative inline-flex h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#22409A] px-5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-white shadow-[0_14px_28px_-10px_rgba(34,64,154,0.48)] transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
-                  >
-                    <span className="relative z-10">Talk about {activeService.label}</span>
-                    <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+        <div data-embers="settle" data-lag="80" data-dist="64" className="mt-8 sm:mt-10">
+          <SqueezeCarousel
+            slides={SERVICE_SLIDES}
+            label="Services we provide"
+            height="clamp(220px, 32cqi, 380px)"
+            radius={12}
+            duration={1100}
+            controls={false}
+            autoplay
+            interval={4200}
+            accent="#22409A"
+            accentForeground="#FFFFFF"
+          />
         </div>
       </div>
     </section>

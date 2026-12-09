@@ -39,6 +39,9 @@
     font-family: var(--font-sans);
     color: var(--color-muted);
     background-color: var(--color-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
     scroll-padding-top: 7.5rem;
     scrollbar-width: none;
@@ -58,7 +61,7 @@
     height: 0;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1, h2, h3, h4, .font-display, .font-service {
     font-family: var(--font-display);
   }
 }
@@ -286,12 +289,39 @@
 
   .kw-stage.pre .kw-plate-h1,
   .kw-stage.pre .kw-fg,
+  .kw-reveal-pending [data-kw-slide] {
+    transform: translate3d(0, 108%, 0);
+  }
+
+  .kw-reveal-pending [data-kw-rule] {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .kw-reveal-pending [data-kw-card-scale] {
+    clip-path: inset(100% 0 0 0 round 16px);
+  }
+
   .kw-stage.pre .kw-hero-ui,
   .kw-stage.is-transitioning .kw-plate-h1,
+  .kw-stage.is-transitioning .kw-plate-s2,
   .kw-stage.is-transitioning .kw-fg,
   .kw-stage.is-transitioning .kw-hero-ui,
   .kw-stage.is-transitioning .kw-s2-ui {
     will-change: transform, opacity;
+  }
+
+  .kw-reveal-pending [data-kw-slide] {
+    transform: translate3d(0, 108%, 0);
+  }
+
+  .kw-reveal-pending [data-kw-rule] {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .kw-reveal-pending [data-kw-card-scale] {
+    clip-path: inset(100% 0 0 0 round 16px);
   }
 
   .kw-stage.pre .kw-hero-ui,
@@ -330,6 +360,19 @@
     pointer-events: none;
   }
 
+  .kw-stage .kw-plate-s2 {
+    opacity: 0;
+  }
+
+  .kw-stage.is-s2 .kw-plate-h1 {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .kw-stage.is-s2 .kw-plate-s2 {
+    opacity: 1;
+  }
+
   .kw-stage-card-img {
     transition: transform 0.9s var(--ease);
   }
@@ -344,6 +387,84 @@
       linear-gradient(to right, rgba(34, 64, 154, 0.055) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(34, 64, 154, 0.055) 1px, transparent 1px);
     background-size: 64px 64px;
+  }
+
+  .kw-aura-breath {
+    animation: kwAuraSettle 1.6s var(--ease) both;
+  }
+
+  .kw-chevron-pulse {
+    stroke-dasharray: 220 740;
+    animation: kwChevronFlow 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .kw-chevron-pulse-delay {
+    stroke-dasharray: 180 770;
+    animation: kwChevronFlow 4.2s 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .kw-rule-sweep {
+    animation: kwRuleSweep 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .kw-rule-sweep-rev {
+    animation: kwRuleSweepRev 2.8s 0.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  @keyframes kwRuleSweep {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0.2;
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes kwRuleSweepRev {
+    0% {
+      transform: translateX(100%);
+      opacity: 0.2;
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(-100%);
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes kwAuraSettle {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes kwChevronFlow {
+    0% {
+      stroke-dashoffset: 960;
+      opacity: 0.25;
+    }
+    25% {
+      opacity: 0.95;
+    }
+    80% {
+      opacity: 0.85;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0.25;
+    }
   }
 
   .kw-surface-spot {
@@ -452,6 +573,19 @@
     scroll-behavior: auto;
   }
 
+  .kw-reveal-pending [data-kw-slide] {
+    transform: translate3d(0, 108%, 0);
+  }
+
+  .kw-reveal-pending [data-kw-rule] {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .kw-reveal-pending [data-kw-card-scale] {
+    clip-path: inset(100% 0 0 0 round 16px);
+  }
+
   .kw-stage.pre .kw-hero-ui,
   .kw-stage.pre .kw-fg,
   .kw-embers-section [data-embers] {
@@ -461,6 +595,13 @@
 
   .kw-stage.pre .kw-plate-h1 {
     transform: none !important;
+  }
+
+  .kw-reveal-pending [data-kw-slide],
+  .kw-reveal-pending [data-kw-rule],
+  .kw-reveal-pending [data-kw-card-scale] {
+    transform: none !important;
+    clip-path: none !important;
   }
 
   *, *::before, *::after {

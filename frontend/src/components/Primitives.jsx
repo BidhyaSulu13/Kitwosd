@@ -20,7 +20,7 @@ export function ArrowRight({ className = 'h-4 w-4' }) {
 export function VNotchDivider({ fill = '#FFFFFF' }) {
   return (
     <svg
-      viewBox="0 0 800 46"
+      viewBox="0 0  800 46"
       preserveAspectRatio="none"
       aria-hidden="true"
       className="pointer-events-none absolute bottom-0 left-0 h-7 w-full"
@@ -38,11 +38,10 @@ export function VNotchDivider({ fill = '#FFFFFF' }) {
 }
 
 /**
- * Clean Embers-choreographed section header (01–06) with masked Plus Jakarta Sans
+ * Clean Embers-choreographed section header with masked Plus Jakarta Sans
  * heading, optional description or action slot, and animated hairline divider.
  */
 export function SectionHeader({
-  index,
   eyebrow,
   headingId,
   title,
@@ -56,11 +55,9 @@ export function SectionHeader({
   const titleMarkup = (
     <>
       <div className="overflow-hidden">
-        <div data-embers="caption" className="inline-flex items-center gap-3">
-          <span className="font-display text-[20px] font-bold tabular-nums leading-none tracking-[-0.02em] text-[#22409A]">
-            {index}
-          </span>
-          <span className="border-l border-[#22409A]/35 pl-3 font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
+        <div data-embers="caption" className="inline-flex items-center gap-2.5">
+          <span className="h-[2px] w-5 rounded-full bg-[#22409A]/65" aria-hidden="true" />
+          <span className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
             {eyebrow}
           </span>
         </div>
