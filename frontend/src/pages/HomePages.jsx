@@ -12,7 +12,7 @@ export default function HomePages({ onSelectSection }) {
   return (
     <main className="bg-[#F8FAFC] pt-[var(--header-h)]">
       <Hero onSelectSection={onSelectSection} />
-      <Services onSelectSection={onSelectSection} />
+      <Services />
       <Clients />
       <Team />
       <Courses />

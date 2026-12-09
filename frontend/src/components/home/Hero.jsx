@@ -841,6 +841,7 @@ function Hero({ onSelectSection }) {
         aria-hidden="true"
         className="kw-arch-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_82%_74%_at_50%_40%,#000_25%,transparent_100%)]"
       />
+
       {/* Layer 2: Section 2 Plate */}
       <img
         ref={plateS2Ref}
@@ -1083,6 +1084,7 @@ function Hero({ onSelectSection }) {
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-[120px] bg-gradient-to-b from-[#DBEAFE]/92 to-[#EFF6FF]/96 sm:h-[86px] lg:hidden"
         />
+
         {/* Left V-Split Frosted Architectural Flank */}
         <div
           ref={flankLRef}
@@ -1123,10 +1125,10 @@ function Hero({ onSelectSection }) {
           </svg>
         </div>
 
-        {/* Scaled-down Logo Seal anchored right over the V apex (clears 2x2 mobile dock cleanly) */}
+        {/* Wax-Seal Logo Emblem anchored directly over the V apex */}
         <div
           ref={wordRef}
-          className="absolute inset-x-0 bottom-[31%] z-10 flex items-center justify-center sm:bottom-[26%] lg:bottom-[4.5%]"
+          className="absolute inset-x-0 bottom-[126px] z-10 flex items-center justify-center sm:bottom-[92px] lg:bottom-[4.5%]"
         >
           <img
             ref={logoMarkRef}

@@ -200,6 +200,9 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                       onClick={(e) => {
                         e.preventDefault();
                         if (item.id === 'home') onSelectSection?.('home');
+                        const targetId =
+                          item.id === 'about' ? 'team' : item.id === 'contact' ? 'footer' : item.id;
+                        onSelectSection?.(targetId);
                       }}
                       className="kw-trace-host relative inline-block py-0.5 font-medium text-[#334155] transition-colors hover:text-[#22409A]"
                     >
