@@ -199,6 +199,7 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                       href={item.href}
                       onClick={(e) => {
                         e.preventDefault();
+                        if (item.id === 'home') onSelectSection?.('home');
                         const targetId =
                           item.id === 'about' ? 'team' : item.id === 'contact' ? 'footer' : item.id;
                         onSelectSection?.(targetId);

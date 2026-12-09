@@ -735,13 +735,20 @@ export const ARTICLES = [
     title: 'Why Every Business Needs an IT Company in Nepal',
     excerpt:
       'From startups and local retailers to growing enterprises, businesses across Nepal rely on websites, mobile apps, business software, and automation to work smarter and reach more customers.',
+    keyIdeas: [
+      'Choose technology around real business needs.',
+      'Prioritize reliable operations, customer experience, and data protection.',
+      'Plan for support and growth beyond the initial launch.',
+    ],
+    highlights:
+      'The right IT partner combines practical technology with clear, ongoing guidance.',
+    focus: 'Identify one process or customer experience that technology could improve first.',
     body: [
       'Technology has become an essential part of modern business. From small startups and local retailers to large enterprises, businesses in Nepal are increasingly using websites, mobile applications, business software, cloud services, digital marketing, and automation to improve their operations and reach more customers.',
       'As competition continues to grow, simply having a good product or service is no longer enough. Businesses need the right technology to operate efficiently, provide better customer experiences, protect their data, and scale cleanly.',
       'Partnering with a dependable IT company in Nepal gives teams both the technical foundation and ongoing guidance to grow with confidence.',
     ],
     readTime: '4 min read',
-    url: 'https://kitwosd.com/blogdetails/19',
     image:
       'https://kitwosd.com/storage/Gallery/blog/sBJsiiNDpbmrJoUs3Ba229FtvCqT6yLZoDcPtEun.png',
   },
@@ -752,13 +759,188 @@ export const ARTICLES = [
     title: 'IT Company in Nepal – Your Trusted Technology Partner',
     excerpt:
       'As Nepal embraces digital transformation, choosing a reliable technical partner helps organizations turn ideas into websites, apps, and sustainable digital products.',
+    keyIdeas: [
+      'Start with outcomes, users, and constraints.',
+      'Look for clear communication and dependable delivery.',
+      'Include maintenance and support in the project plan.',
+    ],
+    highlights:
+      'A good technology partnership stays connected from the first idea through future improvements.',
+    focus: 'Prepare your goals, budget range, timeline, and questions before evaluating partners.',
     body: [
       "As Nepal continues its digital transformation, businesses of every size are embracing technology to improve efficiency, reach more customers, and increase profitability. Whether you're a startup, educational institution, healthcare provider, retail business, or enterprise, partnering with the right IT company in Nepal shapes your digital journey.",
       'Kitwosd IT Support Center is dedicated to delivering innovative, reliable, and affordable technology solutions — helping organizations turn ideas into practical digital products across software development, web development, mobile apps, digital marketing, and IT consulting.',
     ],
     readTime: '3 min read',
-    url: 'https://kitwosd.com/blogdetails/18',
     image:
       'https://kitwosd.com/storage/Gallery/blog/SLe1qpzAgpYDvsnHBLIvapUqjYYYWWtJdB7T39sA.png',
+  },
+  {
+    id: 'business-website-better-questions',
+    category: 'Digital Strategy',
+    date: '09 December 2026',
+    title: 'A Better Business Website Starts With Better Questions',
+    excerpt:
+      'Before choosing colors or features, get clear on the people your website serves, what they need to do, and how you will know the site is working.',
+    keyIdeas: [
+      'Define the audience and the main action each page should support.',
+      'Use customer questions to shape page structure and content.',
+      'Measure outcomes such as inquiries and completed bookings.',
+    ],
+    highlights:
+      'A focused website journey is more useful than a long feature list without a clear purpose.',
+    focus: 'Write down the three most important things a visitor should understand or do.',
+    body: [
+      'A business website is most useful when it answers real customer questions and makes the next step obvious. Start by writing down who the site is for, what those visitors need to learn, and which actions matter most—calling, booking, requesting a quote, or buying.',
+      'Use those answers to shape the page structure. A focused home page, clear service pages, useful proof such as case studies, and easy-to-find contact details are often a better starting point than a long list of features.',
+      'Plan for mobile from the beginning. Keep navigation simple, use readable type, compress large images, and make buttons comfortable to tap. Test the most important journey on a phone before launch.',
+      'After launch, review a few meaningful signals: successful inquiries, completed bookings, and the pages visitors use before contacting you. Improve the parts that cause hesitation instead of redesigning the whole site on guesswork.',
+    ],
+    readTime: '4 min read',
+    image: MEDIA.tableCollab,
+  },
+  {
+    id: 'small-steps-business-automation',
+    category: 'Automation',
+    date: '09 December 2026',
+    title: 'Small Steps to Useful Business Automation',
+    excerpt:
+      'The best first automation is usually a repeated, rules-based task with a clear owner—not a large system that tries to change everything at once.',
+    keyIdeas: [
+      'Choose a frequent, predictable process with a clear pain point.',
+      'Map the current steps before selecting a tool.',
+      'Keep a person responsible for exceptions and corrections.',
+    ],
+    highlights:
+      'Small, measurable automations are easier to adopt and maintain than broad, rushed changes.',
+    focus: 'Pick one repetitive task and define a simple measure of time saved or errors reduced.',
+    body: [
+      'Automation works best when it removes a specific source of friction. Look for work that happens often, follows predictable steps, and takes time away from customers or higher-value decisions.',
+      'Map the current process before selecting software. Note where information enters, who checks it, what can go wrong, and what the finished result should look like. This often reveals that a simpler form, shared workflow, or notification can solve the problem.',
+      'Choose one small process and agree on a measure of success, such as fewer repeated data entries or a shorter response time. Keep a person responsible for exceptions and make it easy to correct a mistake.',
+      'Once the workflow is reliable, document it and decide what to improve next. Gradual automation is easier to maintain, easier for a team to adopt, and less likely to lock a business into the wrong tool.',
+    ],
+    readTime: '4 min read',
+    image: MEDIA.dualLaptops,
+  },
+  {
+    id: 'mobile-apps-real-customer-needs',
+    category: 'Mobile Products',
+    date: '09 December 2026',
+    title: 'Designing Mobile Apps Around Real Customer Needs',
+    excerpt:
+      'A useful app begins with one customer problem and a small set of dependable tasks. Start there, then let feedback guide what comes next.',
+    keyIdeas: [
+      'Understand the customer problem before writing a feature list.',
+      'Test the shortest key journey with real users.',
+      'Prioritize speed, clarity, and useful feedback after each action.',
+    ],
+    highlights:
+      'A dependable core experience builds more trust than rarely used extra features.',
+    focus: 'Sketch the main task from opening the app to reaching a successful result.',
+    body: [
+      'It is tempting to begin an app project with a feature list. A stronger first step is to understand what customers currently find difficult and how they solve it today.',
+      'Describe the main user and the task they need to complete. Sketch the shortest path through the app, then test that flow with a few people before committing to a large build. Their questions and pauses can expose unclear labels or unnecessary steps.',
+      'Prioritize the essential experience: quick loading, readable screens, clear feedback after an action, and helpful empty or error states. These details build trust more reliably than adding features that are rarely used.',
+      'After release, collect feedback responsibly and review whether people can complete the key task. Use those observations to plan improvements in small, testable releases.',
+    ],
+    readTime: '4 min read',
+    image: MEDIA.studioWide,
+  },
+  {
+    id: 'learning-tech-through-projects',
+    category: 'IT Education',
+    date: '09 December 2026',
+    title: 'Why Real Projects Make IT Skills Stick',
+    excerpt:
+      'Practice turns lessons into decisions. Small, finished projects help learners connect concepts, build confidence, and explain what they can do.',
+    keyIdeas: [
+      'Use manageable projects to connect concepts with practical decisions.',
+      'Make progress visible through testing, notes, and feedback.',
+      'Reflect on what changed and why.',
+    ],
+    highlights:
+      'Finished, well-explained projects give learners concrete evidence of their skills.',
+    focus: 'Choose a small project that can be completed, tested, and presented in clear stages.',
+    body: [
+      'Learning a programming language or design tool is only one part of building an IT skill. Learners also need to practice planning work, solving unfamiliar problems, and improving a result after feedback.',
+      'A manageable project gives those skills a purpose. A simple website, a small data dashboard, or a mobile screen prototype can bring together research, implementation, testing, and presentation without making the first milestone overwhelming.',
+      'Keep the work visible: use version control where appropriate, write down decisions, test the result, and ask someone else to try it. A short reflection on what changed and why is valuable evidence of learning.',
+      'Over time, a collection of finished projects helps learners identify their strengths and discuss their process with confidence. The goal is not a perfect portfolio; it is steady progress and the ability to keep learning.',
+    ],
+    readTime: '4 min read',
+    image: MEDIA.cohortLab,
+  },
+  {
+    id: 'protecting-small-business-data',
+    category: 'Cybersecurity',
+    date: '08 December 2026',
+    title: 'Practical Ways to Protect Your Business Data',
+    excerpt:
+      'A few consistent habits—strong sign-ins, reliable backups, and clear access rules—can reduce common risks without slowing a team down.',
+    keyIdeas: [
+      'Use unique passwords and multi-factor authentication.',
+      'Give each person only the access needed for their role.',
+      'Keep backups and test that they can be restored.',
+    ],
+    highlights:
+      'A backup is only dependable when the team has tested its recovery process.',
+    focus: 'Review account access and schedule a small recovery test for important files.',
+    body: [
+      'Protecting business data does not have to begin with a complex security program. Start by identifying the information your team relies on every day, who needs access to it, and what would happen if it were lost or exposed.',
+      'Use unique passwords with a password manager and turn on multi-factor authentication for email, cloud storage, and administrator accounts. Remove access promptly when roles change, and avoid sharing accounts between team members.',
+      'Keep at least one tested backup of important files and systems. A backup is only useful if your team knows how to restore it, so schedule a small recovery test and document who is responsible.',
+      'Finally, give staff a simple way to report suspicious messages or unexpected account activity. Clear, repeatable habits help a business respond early and improve over time.',
+    ],
+    readTime: '4 min read',
+    image: MEDIA.tableCollab,
+  },
+  {
+    id: 'choosing-the-right-cloud-tools',
+    category: 'Cloud Services',
+    date: '06 December 2026',
+    title: 'Choosing Cloud Tools That Fit the Way You Work',
+    excerpt:
+      'The right cloud setup makes everyday work easier. Begin with how your team shares files, communicates, and manages access before comparing plans.',
+    keyIdeas: [
+      'Map collaboration needs before comparing cloud products.',
+      'Compare permissions, recovery, device support, and total cost.',
+      'Pilot the new setup with a small group before migrating everything.',
+    ],
+    highlights:
+      'A familiar, well-managed service can be more effective than a feature-heavy tool no one uses.',
+    focus: 'List the team workflows and access rules your cloud setup must support.',
+    body: [
+      'Cloud tools are most valuable when they solve a real collaboration or continuity problem. Before choosing a platform, map how your team currently shares documents, communicates, and works when someone is away from the office.',
+      'Compare tools against those needs, including storage, permissions, device support, recovery options, and the total cost as your team grows. A familiar product with clear ownership may serve you better than a long list of unused features.',
+      'Plan the move in stages. Organize files, decide who can access each area, and test the workflow with a small group before migrating everything. Explain the new process and provide a contact for questions.',
+      'Review access and usage periodically. A cloud service should remain easy to manage, secure, and aligned with the way your business actually operates.',
+    ],
+    readTime: '4 min read',
+    image: MEDIA.dualLaptops,
+  },
+  {
+    id: 'website-launch-checklist',
+    category: 'Web Development',
+    date: '03 December 2026',
+    title: 'A Simple Checklist for a Confident Website Launch',
+    excerpt:
+      'Before launch, test the real customer journey—from the first page view to the contact form—on phones, computers, and slower connections.',
+    keyIdeas: [
+      'Check content, links, forms, and keyboard navigation.',
+      'Test the site on phones and slower connections.',
+      'Confirm HTTPS, page metadata, and a plan for post-launch feedback.',
+    ],
+    highlights:
+      'Testing the complete customer journey catches issues that a visual review alone can miss.',
+    focus: 'Complete the main visitor journey on a phone, including submitting and confirming a form.',
+    body: [
+      'A confident website launch comes from checking the experience visitors will actually use. Start with the main pages and make sure headings, contact details, service descriptions, and calls to action are accurate.',
+      'Try every important path on both a phone and a computer. Submit forms, test links, check keyboard navigation, and confirm that success and error messages are understandable.',
+      'Compress images, review page speed, and verify that the site remains readable on a slower connection. Set page titles and descriptions, connect analytics where appropriate, and ensure the domain uses HTTPS.',
+      'After launch, keep an eye on inquiries and visitor feedback. A short list of follow-up improvements helps the site stay useful as your business and customers change.',
+    ],
+    readTime: '3 min read',
+    image: MEDIA.studioWide,
   },
 ];

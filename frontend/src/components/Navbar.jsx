@@ -142,6 +142,14 @@ export default function Navbar({
   const [activeSubId, setActiveSubId] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(null);
+  const [previousPathname, setPreviousPathname] = useState(location.pathname);
+
+  if (previousPathname !== location.pathname) {
+    setPreviousPathname(location.pathname);
+    setMobileOpen(false);
+    setMobileExpanded(null);
+    setOpenMenuId(null);
+  }
 
   const [shellRef, handleShellPointerMove, clearShellSpotlight] =
     usePointerSpotlight('--mx', '--my', '--spot');
@@ -431,13 +439,6 @@ export default function Navbar({
       document.removeEventListener('pointerdown', onPointerDown);
   }, [shellRef]);
 
-  // Close mobile menu after route changes
-  useEffect(() => {
-    setMobileOpen(false);
-    setMobileExpanded(null);
-    setOpenMenuId(null);
-  }, [location.pathname]);
-
   // --------------------------------------------------
   // Render
   // --------------------------------------------------
@@ -687,6 +688,7 @@ export default function Navbar({
                 <div
                   onMouseEnter={clearTimer}
                   onMouseLeave={scheduleClose}
+                  className="pointer-events-auto mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain pt-3"
                   className="pointer-events-auto mx-auto max-w-[840px] pt-3"
                 >
                   <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
