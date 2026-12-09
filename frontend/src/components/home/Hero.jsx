@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MEDIA, MILESTONES, SITE_INFO } from '../../data/kitwosd';
 import { CIN, COUT, prefersReducedMotion, QOUT } from '../../utils/embers';
 import { ArrowRight } from '../Primitives';
+import SkyFlockLayer from '../SkyFlockLayer';
 import VideoRibbon from './VideoRibbon';
 
 const HERO_CAPTIONS = [
@@ -23,6 +24,7 @@ const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)
 function Hero({ onSelectSection }) {
   // 'pre' | 'h1' | 'transitioning' | 's2'
   const [phase, setPhase] = useState('pre');
+  const [heroSettled, setHeroSettled] = useState(() => prefersReducedMotion());
 
   const stageRef = useRef(null);
   const plateH1Ref = useRef(null);
@@ -384,6 +386,7 @@ function Hero({ onSelectSection }) {
 
     schedule(() => {
       setPhase('h1');
+      setHeroSettled(true);
       requestAnimationFrame(() => {
         cancelAllAnims();
         lockedRef.current = false;
@@ -607,6 +610,7 @@ function Hero({ onSelectSection }) {
         if (cycleSec >= TOTAL_INTRO_SEC) {
           wingFocus = 1;
           settled = true;
+          setHeroSettled(true);
         }
 
         const eased = 1 - (1 - wingFocus) ** 3;
@@ -919,6 +923,16 @@ function Hero({ onSelectSection }) {
         />
       </svg>
 
+      {/* Layer 3C: Living Daylight Sky Flock shown softly after Hero intro finishes */}
+      <SkyFlockLayer
+        containerRef={stageRef}
+        variant="hero"
+        active={phase === 'h1' && heroSettled}
+        enableRandomEvents
+        obstacleRadius={145}
+        className="z-[3]"
+      />
+
       {/* Layer 1: Automatic VideoRibbon -> 3x2 Grid inside State 1 (renders crisp above the background veil) */}
       <div
         ref={plateH1Ref}
@@ -972,9 +986,11 @@ function Hero({ onSelectSection }) {
           <div
             ref={welcomeRuleTopRef}
             aria-hidden="true"
-            className="mb-3 h-px w-24 origin-center bg-gradient-to-r from-transparent via-[#22409A]/45 to-transparent will-change-transform sm:w-32"
+            className="relative mb-3 h-[2px] w-28 origin-center overflow-hidden bg-gradient-to-r from-transparent via-[#22409A]/35 to-transparent will-change-transform sm:w-40"
             style={{ opacity: 0, transform: 'scaleX(0)' }}
-          />
+          >
+            <span className="kw-rule-sweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#0EA5E9] to-transparent" />
+          </div>
 
           <div className="overflow-hidden py-0.5">
             <p
@@ -1023,9 +1039,11 @@ function Hero({ onSelectSection }) {
           <div
             ref={welcomeRuleBotRef}
             aria-hidden="true"
-            className="mt-3.5 h-px w-36 origin-center bg-gradient-to-r from-transparent via-[#0EA5E9]/50 to-transparent will-change-transform sm:w-52"
+            className="relative mt-3.5 h-[2px] w-40 origin-center overflow-hidden bg-gradient-to-r from-transparent via-[#0EA5E9]/45 to-transparent will-change-transform sm:w-56"
             style={{ opacity: 0, transform: 'scaleX(0)' }}
-          />
+          >
+            <span className="kw-rule-sweep-rev pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#22409A] to-transparent" />
+          </div>
 
           <div
             className={`mt-4 flex max-w-[340px] flex-col items-center gap-3 sm:max-w-[440px] lg:hidden ${

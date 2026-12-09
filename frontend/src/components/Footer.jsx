@@ -1,11 +1,53 @@
+import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
-import { useEmbersReveal } from '../utils/embers';
+import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../utils/embers';
+import SkyFlockLayer from './SkyFlockLayer';
+
+// Individual swooping crow-flight arcs for each letter of KITWOSD
+const CROW_LETTER_PATHS = [
+  { x: [-240, -90, 12, 0], y: [-140, 26, -10, 0], r: [-28, 12, -5, 0], s: [0.62, 1.08, 0.96, 1], delay: 0.0 },
+  { x: [-160, -45, 8, 0], y: [-190, -24, 14, 0], r: [-18, 16, -6, 0], s: [0.68, 1.05, 0.97, 1], delay: 0.08 },
+  { x: [-70, 22, -6, 0], y: [-165, 22, -8, 0], r: [20, -14, 4, 0], s: [0.65, 1.06, 0.98, 1], delay: 0.16 },
+  { x: [0, -18, 6, 0], y: [-210, -18, 10, 0], r: [-14, 10, -3, 0], s: [0.6, 1.1, 0.96, 1], delay: 0.22 },
+  { x: [85, -20, 8, 0], y: [-170, 24, -10, 0], r: [24, -12, 5, 0], s: [0.66, 1.06, 0.97, 1], delay: 0.28 },
+  { x: [175, 42, -10, 0], y: [-185, -20, 12, 0], r: [26, -15, 6, 0], s: [0.64, 1.08, 0.96, 1], delay: 0.36 },
+  { x: [250, 95, -14, 0], y: [-135, 28, -9, 0], r: [32, -14, 4, 0], s: [0.6, 1.08, 0.97, 1], delay: 0.44 },
+];
 
 /**
- * Clean architectural Footer with centered KITWOSD watermark behind the main columns.
+ * Clean architectural Footer with crow-flight KITWOSD letter choreography behind the columns.
  */
 export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onSelectSection }) {
   const footerRef = useEmbersReveal();
+  const [inView, setInView] = useState(false);
+  const [reduced, setReduced] = useState(() => prefersReducedMotion());
+
+  useEffect(() => {
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(query.matches);
+    query?.addEventListener?.('change', onChange);
+
+    const el = footerRef.current;
+    if (!el) return () => query?.removeEventListener?.('change', onChange);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      query?.removeEventListener?.('change', onChange);
+    };
+  }, [footerRef]);
+
+  const brandLetters = siteInfo.brand.split('');
 
   return (
     <footer
@@ -13,37 +55,99 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
       ref={footerRef}
       className="kw-embers-section relative overflow-hidden bg-white text-[#475569]"
     >
-      <div className="h-[2px] w-full bg-gradient-to-r from-[#22409A] via-[#2563EB] to-[#0EA5E9]" />
+      <div
+        data-embers="line"
+        aria-hidden="true"
+        className="h-[2px] w-full origin-left bg-gradient-to-r from-[#22409A] via-[#2563EB] to-[#0EA5E9]"
+      />
 
       <div
         aria-hidden="true"
         className="kw-arch-grid pointer-events-none absolute inset-0 opacity-35 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_0%,#000_25%,transparent_100%)]"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-14 lg:px-10">
-        {/* Top Hairline */}
-        <div
-          data-embers="line"
-          aria-hidden="true"
-          className="h-px w-full origin-left bg-[#E2E8F0]"
-        />
+      <SkyFlockLayer containerRef={footerRef} variant="footer" delayMs={1350} />
 
+      <div className="relative z-10 mx-auto max-w-[1340px] px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8 lg:px-10">
         {/* Framed 3-Column Band with Centered Background Watermark */}
-        <div className="relative py-10 sm:py-12">
-          {/* Giant Architectural Watermark Behind Columns */}
+        <div className="relative py-8 sm:py-10">
+          {/* Giant Architectural Watermark — each letter swoops in like a flock of crows */}
           <div
             aria-hidden="true"
-            className="font-display pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center overflow-hidden text-center font-extrabold uppercase leading-none tracking-[-0.045em] text-[#22409A]/[0.055]"
+            className="font-display pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center overflow-hidden text-center font-extrabold uppercase leading-none tracking-[-0.045em] text-[#22409A]/[0.065]"
             style={{ fontSize: 'clamp(56px, 18vw, 260px)' }}
           >
-            <span data-embers="body" className="block">
-              {siteInfo.brand}
+            <span className="inline-flex items-center justify-center">
+              {brandLetters.map((char, idx) => {
+                const flight = CROW_LETTER_PATHS[idx % CROW_LETTER_PATHS.length];
+                return (
+                  <motion.span
+                    key={`${char}-${idx}`}
+                    className="inline-block will-change-transform"
+                    initial={
+                      reduced
+                        ? { opacity: 1 }
+                        : {
+                            opacity: 0,
+                            x: flight.x[0],
+                            y: flight.y[0],
+                            rotate: flight.r[0],
+                            scale: flight.s[0],
+                          }
+                    }
+                    animate={
+                      reduced
+                        ? { opacity: 1 }
+                        : inView
+                          ? {
+                              opacity: [0, 0.85, 1, 1],
+                              x: flight.x,
+                              y: flight.y,
+                              rotate: flight.r,
+                              scale: flight.s,
+                            }
+                          : {}
+                    }
+                    transition={{
+                      duration: 1.45,
+                      delay: flight.delay,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <motion.span
+                      className="inline-block"
+                      animate={
+                        !reduced && inView
+                          ? {
+                              y: [0, idx % 2 === 0 ? -9 : 7, 0],
+                              rotate: [0, idx % 2 === 0 ? -2.2 : 2.2, 0],
+                              scaleY: [1, 0.96, 1.02, 1],
+                            }
+                          : {}
+                      }
+                      transition={{
+                        duration: 4.2 + idx * 0.35,
+                        delay: 1.5 + idx * 0.18,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                    >
+                      {char}
+                    </motion.span>
+                  </motion.span>
+                );
+              })}
             </span>
           </div>
 
           <div className="relative z-10 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-12 md:gap-10">
             {/* Brand Column */}
-            <div className="sm:col-span-2 md:col-span-5">
+            <motion.div
+              className="sm:col-span-2 md:col-span-5"
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              animate={reduced || inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.65, delay: 0.12, ease: EASE_OUT }}
+            >
               <a
                 href="/"
                 onClick={(e) => {
@@ -76,10 +180,15 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                   development, digital marketing, and hands-on IT training in Lalitpur, Nepal.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Navigation Links */}
-            <div className="md:col-span-3">
+            <motion.div
+              className="md:col-span-3"
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              animate={reduced || inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.65, delay: 0.22, ease: EASE_OUT }}
+            >
               <h3 className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
                 Pages
               </h3>
@@ -102,10 +211,15 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
 
             {/* Contact Column */}
-            <div className="md:col-span-4">
+            <motion.div
+              className="md:col-span-4"
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              animate={reduced || inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.65, delay: 0.32, ease: EASE_OUT }}
+            >
               <h3 className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
                 Visit or reach us
               </h3>
@@ -137,7 +251,7 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                   </a>
                 </li>
               </ul>
-            </div>
+            </motion.div>
           </div>
         </div>
 

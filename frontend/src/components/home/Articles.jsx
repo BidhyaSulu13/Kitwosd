@@ -110,7 +110,7 @@ export default function Articles({ onSelectSection }) {
       id="blog"
       ref={sectionRef}
       aria-labelledby="articles-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-16 sm:py-22 lg:py-28"
+      className="kw-embers-section relative overflow-hidden bg-white py-16 sm:py-22 lg:py-28"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader

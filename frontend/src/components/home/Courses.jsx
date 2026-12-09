@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { ABOUT_SUMMARIES, COURSES } from '../../data/kitwosd';
-import { useEmbersReveal } from '../../utils/embers';
+import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../../utils/embers';
 import { ArrowRight, SectionHeader } from '../Primitives';
+
+const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 
 const useIsoLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -310,20 +313,64 @@ function CoverflowCarousel({
       </div>
 
       {showPagination && (
-        <div className="mt-1 flex items-center justify-center gap-2">
-          {slides.map((slide, index) => (
-            <button
-              key={slide.id ?? index}
-              type="button"
-              aria-label={`Go to ${slide.title}`}
-              aria-current={index === selected}
-              onClick={() => goTo(index)}
-              className={cn(
-                'h-2 rounded-full transition-all duration-300',
-                index === selected ? 'w-6 bg-[#B45309]' : 'w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]'
-              )}
-            />
-          ))}
+        <div className="mt-2 flex items-center justify-center gap-1.5" role="tablist" aria-label="Choose course">
+          {slides.map((slide, index) => {
+            const isSelected = index === selected;
+            const showProgress =
+              isSelected && autoplay && !paused && count > 1 && !prefersReducedMotion();
+
+            return (
+              <motion.button
+                key={slide.id ?? index}
+                layout
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-label={`Go to ${slide.title}`}
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.88 }}
+                transition={DOT_SPRING}
+                onClick={() => goTo(index)}
+                className={cn(
+                  'relative h-2.5 cursor-pointer overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B45309]',
+                  isSelected
+                    ? 'w-7 border border-[#CBD5E1] bg-white'
+                    : 'w-2.5 bg-[#1D222B]/20 hover:bg-[#1D222B]/40'
+                )}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="kw-course-dot-pill"
+                    transition={DOT_SPRING}
+                    className="absolute inset-0 rounded-full bg-white"
+                    aria-hidden="true"
+                  />
+                )}
+                <AnimatePresence>
+                  {showProgress && (
+                    <motion.span
+                      key={`course-progress-${selected}`}
+                      initial={{ scaleX: 0, opacity: 0.6 }}
+                      animate={{
+                        scaleX: 1,
+                        opacity: 1,
+                        transition: {
+                          scaleX: { duration: interval / 1000, ease: 'linear' },
+                          opacity: { duration: 0.2, ease: EASE_OUT },
+                        },
+                      }}
+                      exit={{
+                        opacity: 0,
+                        transition: { duration: 0.22, ease: EASE_OUT },
+                      }}
+                      className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#B45309] to-[#F59E0B]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </AnimatePresence>
+              </motion.button>
+            );
+          })}
         </div>
       )}
     </div>

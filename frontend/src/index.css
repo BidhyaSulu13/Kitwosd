@@ -402,6 +402,42 @@
     animation: kwChevronFlow 4.2s 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
+  .kw-rule-sweep {
+    animation: kwRuleSweep 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .kw-rule-sweep-rev {
+    animation: kwRuleSweepRev 2.8s 0.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  @keyframes kwRuleSweep {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0.2;
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes kwRuleSweepRev {
+    0% {
+      transform: translateX(100%);
+      opacity: 0.2;
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(-100%);
+      opacity: 0.2;
+    }
+  }
+
   @keyframes kwAuraSettle {
     from {
       opacity: 0;

@@ -22,8 +22,8 @@ import {
  *
  * Phase 1 (0 -> 620ms): Paper sheet grows out of the clicked element's rect to fill
  * the viewport at z-[120] (cleanly above any scrolled header), rising masked title lines.
- * Phase 2 (620ms): Navigates once to target route and resets scroll behind the sheet.
- * Phase 3 (660 -> 1180ms): Sheet wipes away upward via clip-path to reveal the live
+ * Phase 2 (640ms): Navigates once to target route and resets scroll behind the sheet.
+ * Phase 3 (1150 -> 1730ms): Sheet wipes away upward via clip-path to reveal the live
  * detail page with its 7-circle ink-blot poster and masked lines.
  */
 export function ServiceTransitionProvider({ children }) {
@@ -175,7 +175,7 @@ export function ServiceTransitionProvider({ children }) {
         isBusyRef.current = false;
         setTransition(null);
       };
-    }, 760);
+    }, 1150);
 
     // Failsafe cleanup in case tab was backgrounded
     const failsafeTimer = window.setTimeout(() => {
@@ -187,7 +187,7 @@ export function ServiceTransitionProvider({ children }) {
       startedKeyRef.current = null;
       isBusyRef.current = false;
       setTransition(null);
-    }, 1750);
+    }, 2200);
 
     timersRef.current = [navTimer, revealTimer, failsafeTimer];
 
