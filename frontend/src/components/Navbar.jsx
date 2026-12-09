@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
@@ -146,6 +147,7 @@ export default function Navbar({
     usePointerSpotlight('--mx', '--my', '--spot');
 
   const navRef = useRef(null);
+  const navigate = useNavigate();
   const triggerRefs = useRef(new Map());
   const progressBarRef = useRef(null);
   const closeTimerRef = useRef(null);
@@ -519,7 +521,10 @@ export default function Navbar({
               ref={navRef}
               aria-label="Primary navigation"
               onMouseEnter={clearTimer}
-              onMouseLeave={() => setHoveredId(null)}
+              onMouseLeave={() => {
+                setHoveredId(null);
+                scheduleClose();
+              }}
               onBlur={(e) => {
                 if (!navRef.current?.contains(e.relatedTarget)) {
                   setHoveredId(null);
@@ -548,9 +553,26 @@ export default function Navbar({
                     style={{
                       animationDelay: `${0.1 + idx * 0.04}s`,
                     }}
-                    onMouseEnter={() => {
-                      setHoveredId(item.id);
-                      openMenuFor(item, idx);
+                    onFocus={() => setHoveredId(item.id)}
+                    onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
+                    onClick={(e) => {
+                      if (
+                        item.id === 'home' ||
+                        item.id === 'services' ||
+                        item.id === 'courses' ||
+                        item.id === 'contact'
+                      ) {
+                        selectSection(item.id, e);
+                        setOpenMenuId(null);
+                        return;
+                      }
+                      e.preventDefault();
+                      if (hasPanel) {
+                        if (isOpen) setOpenMenuId(null);
+                        else openMenuFor(item, idx);
+                      } else {
+                        setOpenMenuId(null);
+                      }
                     }}
                   >
                     {isHighlighted && (
@@ -660,11 +682,14 @@ export default function Navbar({
                   scale: 0.985,
                 }}
                 transition={PANEL_SPRING}
-                onMouseEnter={clearTimer}
-                onMouseLeave={scheduleClose}
-                className="absolute left-0 right-0 top-full z-50 hidden pt-3 lg:block"
+                className="pointer-events-none absolute left-0 right-0 top-full z-50 hidden lg:block"
               >
-                <div className="relative mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
+                <div
+                  onMouseEnter={clearTimer}
+                  onMouseLeave={scheduleClose}
+                  className="pointer-events-auto mx-auto max-w-[840px] pt-3"
+                >
+                  <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={openPanelItem.id}
@@ -702,88 +727,56 @@ export default function Navbar({
                         </div>
 
                         <div className="space-y-1">
-                          {openPanelItem.panel.items.map(
-                            (sub, subIdx) => {
-                              const isSubActive =
-                                previewItem?.id === sub.id;
+                          {openPanelItem.panel.items.map((sub, subIdx) => {
+                            const isSubActive = previewItem?.id === sub.id;
 
-                              return (
-                                <motion.a
-                                  key={sub.id}
-                                  href={sub.href || '#'}
-                                  onMouseEnter={() =>
-                                    setActiveSubId(sub.id)
-                                  }
-                                  onFocus={() =>
-                                    setActiveSubId(sub.id)
-                                  }
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    const rowEl = e.currentTarget;
-                                    setOpenMenuId(null);
-                                    if (
-                                      openPanelItem.id === 'services' &&
-                                      sub.href?.startsWith('/services/') &&
-                                      openServiceWithTransition
-                                    ) {
-                                      openServiceWithTransition(sub, rowEl);
-                                    } else if (
-                                      openPanelItem.id === 'courses' &&
-                                      sub.href?.startsWith('/courses/') &&
-                                      openCourseWithTransition
-                                    ) {
-                                      openCourseWithTransition(sub, rowEl);
-                                    } else {
-                                      navigateTo(sub.href, sub.id);
-                                    }
-                                  }}
-                                  initial={{
-                                    opacity: 0,
-                                    y: 6,
-                                  }}
-                                  animate={{
-                                    opacity: 1,
-                                    y: 0,
-                                  }}
-                                  transition={{
-                                    delay: subIdx * 0.026,
-                                    duration: 0.22,
-                                    ease: EASE_OUT,
-                                  }}
-                                  className="relative block rounded-xl px-3.5 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
-                                >
-                                  {isSubActive && (
-                                    <motion.span
-                                      layoutId={`kw-panel-row-${openPanelItem.id}`}
-                                      transition={SPRING_SNAPPY}
-                                      className="pointer-events-none absolute inset-0 rounded-xl bg-[#F8FAFC]"
-                                      aria-hidden="true"
-                                    />
-                                  )}
+                            return (
+                              <motion.a
+                                key={sub.id}
+                                href={sub.href}
+                                onMouseEnter={() => setActiveSubId(sub.id)}
+                                onFocus={() => setActiveSubId(sub.id)}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setOpenMenuId(null);
+                                  if (sub.href) navigate(sub.href);
+                                }}
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  delay: subIdx * 0.026,
+                                  duration: 0.22,
+                                  ease: EASE_OUT,
+                                }}
+                                className="relative block rounded-xl px-3.5 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+                              >
+                                {isSubActive && (
+                                  <motion.span
+                                    layoutId={`kw-panel-row-${openPanelItem.id}`}
+                                    transition={SPRING_SNAPPY}
+                                    className="pointer-events-none absolute inset-0 rounded-xl bg-[#F8FAFC]"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {isSubActive && (
+                                  <motion.span
+                                    layoutId={`kw-panel-accent-${openPanelItem.id}`}
+                                    transition={SPRING_SNAPPY}
+                                    className="pointer-events-none absolute bottom-2.5 left-1 top-2.5 w-[2px] rounded-full bg-[#22409A]"
+                                    aria-hidden="true"
+                                  />
+                                )}
 
-                                  {isSubActive && (
-                                    <motion.span
-                                      layoutId={`kw-panel-accent-${openPanelItem.id}`}
-                                      transition={SPRING_SNAPPY}
-                                      className="pointer-events-none absolute bottom-2.5 left-1 top-2.5 w-[2px] rounded-full bg-[#22409A]"
-                                      aria-hidden="true"
-                                    />
-                                  )}
-
-                                  <div className="relative z-10">
-                                    <div
-                                      className={`font-display text-[14.5px] font-bold transition-colors duration-150 ${
-                                        isSubActive
-                                          ? 'text-[#22409A]'
-                                          : 'text-[#0F172A]'
-                                      }`}
-                                    >
-                                      {sub.label}
-                                    </div>
-
-                                    <div className="mt-0.5 text-[12.5px] leading-snug text-[#64748B]">
-                                      {sub.desc}
-                                    </div>
+                                <div className="relative z-10">
+                                  <div
+                                    className={`font-display text-[14.5px] font-bold transition-colors duration-150 ${
+                                      isSubActive ? 'text-[#22409A]' : 'text-[#0F172A]'
+                                    }`}
+                                  >
+                                    {sub.label}
+                                  </div>
+                                  <div className="mt-0.5 text-[12.5px] leading-snug text-[#64748B]">
+                                    {sub.desc}
                                   </div>
                                 </motion.a>
                               );
@@ -880,6 +873,7 @@ export default function Navbar({
                       </div>
                     </motion.div>
                   </AnimatePresence>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -973,17 +967,13 @@ export default function Navbar({
                         <a
                           href={item.href || '#'}
                           onClick={(e) => {
-                            e.preventDefault();
-                            setMobileOpen(false);
-
                             if (
-                              hasPanel &&
-                              item.href !== '/services' &&
-                              item.href !== '/courses'
+                              item.id === 'home' ||
+                              item.id === 'services' ||
+                              item.id === 'courses' ||
+                              item.id === 'contact'
                             ) {
-                              setMobileExpanded(
-                                isExpanded ? null : item.id
-                              );
+                              selectSection(item.id, e);
                             } else {
                               navigateTo(item.href, item.id);
                             }
@@ -1044,21 +1034,7 @@ export default function Navbar({
                                     e.preventDefault();
                                     const rowEl = e.currentTarget;
                                     setMobileOpen(false);
-                                    if (
-                                      item.id === 'services' &&
-                                      sub.href?.startsWith('/services/') &&
-                                      openServiceWithTransition
-                                    ) {
-                                      openServiceWithTransition(sub, rowEl);
-                                    } else if (
-                                      item.id === 'courses' &&
-                                      sub.href?.startsWith('/courses/') &&
-                                      openCourseWithTransition
-                                    ) {
-                                      openCourseWithTransition(sub, rowEl);
-                                    } else {
-                                      navigateTo(sub.href, sub.id);
-                                    }
+                                    if (sub.href) navigate(sub.href);
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"
                                 >

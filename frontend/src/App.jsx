@@ -1,26 +1,10 @@
-
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
-
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  useLocation,
-  useNavigate,
-} from 'react-router-dom';
-
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
-import { ServiceTransitionProvider } from './components/services/ServiceVasariTransition';
-
+import { ServiceTransitionProvider } from './components/services/Transition';
 import HomePages from './pages/HomePages';
 import ServicesPage from './pages/ServicesPage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
@@ -30,6 +14,21 @@ import CourseDetailPage from './pages/CourseDetailPage';
 import { useScrolled } from './utils/hooks';
 
 const SearchModal = lazy(() => import('./components/SearchModal'));
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPages').then((m) => ({ default: m.ServicesPage }))
+);
+const ServiceDetailPage = lazy(() =>
+  import('./pages/ServicesPages').then((m) => ({ default: m.ServiceDetailPage }))
+);
+const CoursesPage = lazy(() =>
+  import('./pages/CoursesPages').then((m) => ({ default: m.CoursesPage }))
+);
+const CourseDetailPage = lazy(() =>
+  import('./pages/CoursesPages').then((m) => ({ default: m.CourseDetailPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPages').then((m) => ({ default: m.ContactPage }))
+);
 
 // Scroll to Top Button
 function ScrollToTopButton() {
@@ -77,19 +76,21 @@ function AppShell() {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const pendingSectionRef = useRef(null);
 
-  // Active navigation section
   const isServicePage =
-    location.pathname === '/services' ||
-    location.pathname.startsWith('/services/');
+    location.pathname === '/services' || location.pathname.startsWith('/services/');
   const isCoursePage =
-    location.pathname === '/courses' ||
-    location.pathname.startsWith('/courses/');
+    location.pathname === '/courses' || location.pathname.startsWith('/courses/');
+  const isContactPage =
+    location.pathname === '/contact' || location.pathname.startsWith('/contact/');
   const activeSection = isServicePage
     ? 'services'
     : isCoursePage
       ? 'courses'
-      : 'home';
+      : isContactPage
+        ? 'contact'
+        : 'home';
 
   // Open Search
   const openSearch = useCallback(() => {
@@ -115,22 +116,14 @@ function AppShell() {
         return;
       }
 
+      if (sectionId === 'contact') {
+        navigate('/contact');
+        return;
+      }
+
       if (location.pathname !== '/') {
+        pendingSectionRef.current = sectionId || 'home';
         navigate('/');
-
-        requestAnimationFrame(() => {
-          if (sectionId && sectionId !== 'home') {
-            document
-              .getElementById(sectionId)
-              ?.scrollIntoView({ behavior: 'smooth' });
-          } else {
-            window.scrollTo({
-              top: 0,
-              behavior: 'smooth',
-            });
-          }
-        });
-
         return;
       }
 
@@ -149,6 +142,23 @@ function AppShell() {
   );
 
   // Keyboard shortcut: Ctrl + K
+  useEffect(() => {
+    const pending = pendingSectionRef.current;
+    if (location.pathname === '/' && pending) {
+      pendingSectionRef.current = null;
+      requestAnimationFrame(() => {
+        if (pending === 'home') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.getElementById(pending)?.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
   useEffect(() => {
     const onKeyDown = (e) => {
       if (
@@ -186,69 +196,36 @@ function AppShell() {
         onSelectSection={handleSelectSection}
         onOpenSearch={openSearch}
       />
-
-      {/* Page Routes */}
-      <main>
+      <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
         <Routes>
-          <Route
-            path="/"
-            element={
-              <HomePages
-                onSelectSection={handleSelectSection}
-              />
-            }
-          />
-
-          <Route
-            path="/services"
-            element={<ServicesPage />}
-          />
-
-          <Route
-            path="/services/:serviceId"
-            element={<ServiceDetailPage />}
-          />
-
-          <Route
-            path="/courses"
-            element={<CoursesPage />}
-          />
-
-          <Route
-            path="/courses/:courseId"
-            element={<CourseDetailPage />}
-          />
-
-          {/* 404 Route */}
+          <Route path="/" element={<HomePages onSelectSection={handleSelectSection} />} />
+          <Route path="/home" element={<HomePages onSelectSection={handleSelectSection} />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/:serviceId" element={<ServiceDetailPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route
             path="*"
             element={
-              <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
-                <h1 className="text-7xl font-bold text-[#22409A]">
-                  404
-                </h1>
-
-                <h2 className="mt-4 text-2xl font-bold text-[#0F172A]">
-                  Page Not Found
-                </h2>
-
+              <main className="flex min-h-[70vh] flex-col items-center justify-center px-6 pt-[var(--header-h)] text-center">
+                <h1 className="text-7xl font-bold text-[#22409A]">404</h1>
+                <h2 className="mt-4 text-2xl font-bold text-[#0F172A]">Page Not Found</h2>
                 <p className="mt-2 text-[#64748B]">
                   Sorry, the page you are looking for does not exist.
                 </p>
-
                 <button
+                  type="button"
                   onClick={() => navigate('/')}
                   className="mt-6 rounded-lg bg-[#22409A] px-6 py-3 font-semibold text-white transition hover:bg-[#2563EB]"
                 >
                   Back to Home
                 </button>
-              </div>
+              </main>
             }
           />
         </Routes>
-      </main>
-
-      {/* Global Footer */}
+      </Suspense>
       <Footer onSelectSection={handleSelectSection} />
 
       {/* Scroll to Top */}

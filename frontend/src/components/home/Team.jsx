@@ -164,8 +164,8 @@ export default function Team() {
     const stage = stageRef.current;
     if (!stage) return;
     const w = stage.clientWidth || 1000;
-    const cardW = clamp(w * 0.34, 240, 380);
-    const stepPx = Math.max(cardW * 0.96, w * 0.33);
+    const cardW = w < 540 ? clamp(w * 0.62, 210, 260) : clamp(w * 0.34, 240, 380);
+    const stepPx = w < 540 ? cardW * 1.04 : Math.max(cardW * 0.96, w * 0.33);
     engineRef.current.cardW = cardW;
     engineRef.current.stepPx = stepPx;
 
@@ -222,9 +222,12 @@ export default function Team() {
       const zIndex = Math.round(50 - absOffset * 10);
       const offScreen = Math.abs(x) > w * 0.62 + cardW * 0.5;
 
-      el.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(
-        2
-      )}px), 0) scale(${scale.toFixed(4)})`;
+      el.style.transform =
+        absOffset < 0.002
+          ? 'translate3d(-50%, -50%, 0)'
+          : `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(
+              2
+            )}px), 0) scale(${scale.toFixed(4)})`;
       el.style.filter = blur <= 0.06 ? 'none' : `blur(${blur.toFixed(2)}px)`;
       el.style.opacity = offScreen ? '0' : opacity.toFixed(3);
       el.style.zIndex = String(zIndex);
@@ -529,7 +532,6 @@ export default function Team() {
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
         <SectionHeader
-          index="03"
           eyebrow="Meet the team"
           headingId="team-heading"
           title="The people behind"
@@ -663,17 +665,17 @@ export default function Team() {
                       whileTap={{ scale: 0.88 }}
                       transition={DOT_SPRING}
                       onClick={() => jumpToSlide(idx)}
-                      className={`relative h-2.5 cursor-pointer overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D222B] ${
+                      className={`relative h-1.5 cursor-pointer overflow-hidden rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D222B] ${
                         selected
                           ? 'w-7 border border-[#CBD5E1] bg-white'
-                          : 'w-2.5 bg-[#1D222B]/20 hover:bg-[#1D222B]/40'
+                          : 'w-3 bg-[#1D222B]/20 hover:bg-[#1D222B]/40'
                       }`}
                     >
                       {selected && (
                         <motion.span
                           layoutId="kw-team-dot-pill"
                           transition={DOT_SPRING}
-                          className="absolute inset-0 rounded-full bg-white"
+                          className="absolute inset-0 rounded-[2px] bg-white"
                           aria-hidden="true"
                         />
                       )}
@@ -694,7 +696,7 @@ export default function Team() {
                               opacity: 0,
                               transition: { duration: 0.22, ease: EASE_OUT },
                             }}
-                            className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]"
+                            className="absolute inset-0 origin-left rounded-[2px] bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]"
                             aria-hidden="true"
                           />
                         )}
