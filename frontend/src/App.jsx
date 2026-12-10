@@ -27,6 +27,7 @@ const BlogPage = lazy(() =>
 const BlogArticlePage = lazy(() =>
   import('./pages/BlogPages').then((module) => ({ default: module.BlogArticlePage }))
 );
+const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() =>
   import('./pages/ContactPages').then((module) => ({ default: module.ContactPage }))
 );
@@ -73,6 +74,11 @@ function AppShell() {
   const isCoursePage =
     location.pathname === '/courses' || location.pathname.startsWith('/courses/');
   const isBlogPage = location.pathname === '/blog' || location.pathname.startsWith('/blog/');
+  const isAboutPage =
+    location.pathname === '/about' ||
+    location.pathname.startsWith('/about/') ||
+    location.pathname === '/aboutus' ||
+    location.pathname.startsWith('/aboutus/');
   const isContactPage =
     location.pathname === '/contact' || location.pathname.startsWith('/contact/');
   const activeSection = isServicePage
@@ -81,6 +87,11 @@ function AppShell() {
       ? 'courses'
       : isBlogPage
         ? 'blog'
+        : isAboutPage
+          ? 'about'
+          : isContactPage
+            ? 'contact'
+            : 'home';
         : isContactPage
           ? 'contact'
           : 'home';
@@ -108,6 +119,11 @@ function AppShell() {
 
       if (sectionId === 'blog') {
         navigate('/blog');
+        return;
+      }
+
+      if (sectionId === 'about') {
+        navigate('/about');
         return;
       }
 
@@ -178,6 +194,8 @@ function AppShell() {
           <Route path="/courses/:courseId" element={<CourseDetailPage />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:articleId" element={<BlogArticlePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/aboutus" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route
             path="*"

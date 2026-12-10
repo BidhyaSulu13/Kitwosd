@@ -1,3 +1,6 @@
+import { motion } from 'motion/react';
+import ContactForm from '../components/contact/ContactForm';
+import StudioPanel from '../components/contact/StudioPanel';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import ContactForm from '../components/contact/ContactForm';

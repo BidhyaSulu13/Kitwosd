@@ -1,3 +1,101 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { SITE_INFO } from '../../data/kitwosd';
+import { mountLilacArbor } from '../../utils/canopyArbor';
+import { prefersReducedMotion } from '../../utils/embers';
+
+const SCOPED_CSS = `
+.kw-arbor-scope {
+  --ink: #0f172a;
+  --muted: #475569;
+  --cobalt: #22409a;
+  --cobalt-hover: #2563eb;
+  --canvas: #f8fafc;
+  --u: min(calc(100cqw / 860), calc(100cqh / 680));
+  container-type: size;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.kw-arbor-scope .la-valley,
+.kw-arbor-scope .la-petals,
+.kw-arbor-scope .la-ui,
+.kw-arbor-scope .la-loader {
+  position: absolute;
+  inset: 0;
+}
+.kw-arbor-scope .la-valley { z-index: 0; }
+.kw-arbor-scope .js-canvas-container { width: 100%; height: 100%; }
+.kw-arbor-scope .la-petals { z-index: 1; pointer-events: none; width: 100%; height: 100%; }
+.kw-arbor-scope .la-ui {
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.kw-arbor-scope .la-ui.on { opacity: 1; }
+.kw-arbor-scope .la-ui a,
+.kw-arbor-scope .la-ui button { pointer-events: auto; }
+
+.kw-arbor-scope header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(22 * var(--u)) calc(32 * var(--u)) 0;
+}
+.kw-arbor-scope .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  font-weight: 700;
+  font-size: calc(18 * var(--u));
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+.kw-arbor-scope .logo img {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  border-radius: 999px;
+  object-fit: contain;
+}
+.kw-arbor-scope .logo:hover { opacity: 0.72; }
+.kw-arbor-scope nav {
+  display: flex;
+  align-items: center;
+  gap: calc(26 * var(--u));
+  font-weight: 600;
+  font-size: calc(12 * var(--u));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.kw-arbor-scope nav a:not(.pill) {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.kw-arbor-scope nav a:not(.pill):hover { color: var(--cobalt); }
+.kw-arbor-scope .pill {
+  display: inline-flex;
+  align-items: center;
+  height: calc(38 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-radius: 99px;
+  background: var(--cobalt);
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -10px rgba(34, 64, 154, 0.45);
+  transition: transform 0.25s ease, background-color 0.2s ease;
+}
+.kw-arbor-scope .pill:hover {
+  transform: translateY(-1px);
+  background: var(--cobalt-hover);
+}
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
