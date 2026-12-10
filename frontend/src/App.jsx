@@ -5,7 +5,6 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import { ServiceTransitionProvider as PageTransitionProvider } from './components/services/Transition';
 import { ServiceTransitionProvider as VasariTransitionProvider } from './components/services/ServiceVasariTransition';
-import { ServiceTransitionProvider } from './components/services/Transition';
 import HomePages from './pages/HomePages';
 import { useScrolled } from './utils/hooks';
 
@@ -28,21 +27,9 @@ const BlogPage = lazy(() =>
 const BlogArticlePage = lazy(() =>
   import('./pages/BlogPages').then((module) => ({ default: module.BlogArticlePage }))
 );
+const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() =>
   import('./pages/ContactPages').then((module) => ({ default: module.ContactPage }))
-  import('./pages/ServicesPages').then((m) => ({ default: m.ServicesPage }))
-);
-const ServiceDetailPage = lazy(() =>
-  import('./pages/ServicesPages').then((m) => ({ default: m.ServiceDetailPage }))
-);
-const CoursesPage = lazy(() =>
-  import('./pages/CoursesPages').then((m) => ({ default: m.CoursesPage }))
-);
-const CourseDetailPage = lazy(() =>
-  import('./pages/CoursesPages').then((m) => ({ default: m.CourseDetailPage }))
-);
-const ContactPage = lazy(() =>
-  import('./pages/ContactPages').then((m) => ({ default: m.ContactPage }))
 );
 
 function ScrollToTopButton() {
@@ -87,6 +74,11 @@ function AppShell() {
   const isCoursePage =
     location.pathname === '/courses' || location.pathname.startsWith('/courses/');
   const isBlogPage = location.pathname === '/blog' || location.pathname.startsWith('/blog/');
+  const isAboutPage =
+    location.pathname === '/about' ||
+    location.pathname.startsWith('/about/') ||
+    location.pathname === '/aboutus' ||
+    location.pathname.startsWith('/aboutus/');
   const isContactPage =
     location.pathname === '/contact' || location.pathname.startsWith('/contact/');
   const activeSection = isServicePage
@@ -95,12 +87,11 @@ function AppShell() {
       ? 'courses'
       : isBlogPage
         ? 'blog'
-        : isContactPage
-          ? 'contact'
-          : 'home';
-      : isContactPage
-        ? 'contact'
-        : 'home';
+        : isAboutPage
+          ? 'about'
+          : isContactPage
+            ? 'contact'
+            : 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);
@@ -125,6 +116,11 @@ function AppShell() {
 
       if (sectionId === 'blog') {
         navigate('/blog');
+        return;
+      }
+
+      if (sectionId === 'about') {
+        navigate('/about');
         return;
       }
 
@@ -166,14 +162,6 @@ function AppShell() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const onKeyDown = (e) => {
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === 'k'
-      ) {
-        e.preventDefault();
-
-  useEffect(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -203,6 +191,8 @@ function AppShell() {
           <Route path="/courses/:courseId" element={<CourseDetailPage />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:articleId" element={<BlogArticlePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/aboutus" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route
             path="*"

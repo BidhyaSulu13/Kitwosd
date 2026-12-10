@@ -1,6 +1,5 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
@@ -155,7 +154,6 @@ export default function Navbar({
     usePointerSpotlight('--mx', '--my', '--spot');
 
   const navRef = useRef(null);
-  const navigate = useNavigate();
   const triggerRefs = useRef(new Map());
   const progressBarRef = useRef(null);
   const closeTimerRef = useRef(null);
@@ -165,9 +163,35 @@ export default function Navbar({
   const activeId = activeSection || 'home';
   const targetId = hoveredId || activeId;
 
-  const openPanelItem = navItems.find(
-    (item) => item.id === openMenuId && item.panel
-  );
+// Add Events after Reel
+const configuredEventsItem = navItems.find(
+  (item) => item.id === 'events'
+);
+
+const navItemsWithoutEvents = navItems.filter(
+  (item) => item.id !== 'events'
+);
+
+const reelIndex = navItemsWithoutEvents.findIndex(
+  (item) => item.id === 'reel'
+);
+
+const eventsInsertIndex =
+  reelIndex >= 0 ? reelIndex + 1 : navItemsWithoutEvents.length;
+
+const displayNavItems = [
+  ...navItemsWithoutEvents.slice(0, eventsInsertIndex),
+  configuredEventsItem || {
+    id: 'events',
+    label: 'Events',
+    href: '/events',
+  },
+  ...navItemsWithoutEvents.slice(eventsInsertIndex),
+];
+
+const openPanelItem = displayNavItems.find(
+  (item) => item.id === openMenuId && item.panel
+);
 
   useEffect(() => {
     openMenuIdRef.current = openMenuId;
@@ -179,6 +203,13 @@ export default function Navbar({
     ) ||
     openPanelItem?.panel.items[0] ||
     null;
+
+  const selectSection = (id, event) => {
+    if (onSelectSection) {
+      event?.preventDefault();
+      onSelectSection(id);
+    }
+  };
 
   // --------------------------------------------------
   // ROUTING: Handle pages, sections and external links
@@ -341,10 +372,10 @@ export default function Navbar({
 
       const step = e.key === 'ArrowRight' ? 1 : -1;
 
-      const nextIdx =
-        (idx + step + navItems.length) % navItems.length;
+    const nextIdx =
+  (idx + step + displayNavItems.length) % displayNavItems.length;
 
-      const nextItem = navItems[nextIdx];
+const nextItem = displayNavItems[nextIdx];
 
       triggerRefs.current.get(nextItem.id)?.focus();
 
@@ -533,7 +564,7 @@ export default function Navbar({
               }}
               className="inline-flex items-center gap-1"
             >
-              {navItems.map((item, idx) => {
+              {displayNavItems.map((item, idx) => {
                 const hasPanel = Boolean(item.panel);
 
                 const isActive =
@@ -556,25 +587,6 @@ export default function Navbar({
                     }}
                     onFocus={() => setHoveredId(item.id)}
                     onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
-                    onClick={(e) => {
-                      if (
-                        item.id === 'home' ||
-                        item.id === 'services' ||
-                        item.id === 'courses' ||
-                        item.id === 'contact'
-                      ) {
-                        selectSection(item.id, e);
-                        setOpenMenuId(null);
-                        return;
-                      }
-                      e.preventDefault();
-                      if (hasPanel) {
-                        if (isOpen) setOpenMenuId(null);
-                        else openMenuFor(item, idx);
-                      } else {
-                        setOpenMenuId(null);
-                      }
-                    }}
                   >
                     {isHighlighted && (
                       <motion.span
@@ -602,8 +614,17 @@ export default function Navbar({
                         handleTriggerKeyDown(e, item, idx)
                       }
                       onClick={(e) => {
+                        if (
+                          item.id === 'home' ||
+                          item.id === 'services' ||
+                          item.id === 'courses' ||
+                          item.id === 'contact'
+                        ) {
+                          setOpenMenuId(null);
+                          selectSection(item.id, e);
+                          return;
+                        }
                         e.preventDefault();
-
                         if (
                           hasPanel &&
                           item.href !== '/services' &&
@@ -633,34 +654,78 @@ export default function Navbar({
             )}
           </div>
 
-          {/* Mobile controls */}
-          <div className="relative z-10 flex items-center gap-2.5 justify-self-end">
-            {onOpenSearch && (
-              <SearchTrigger
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenSearch();
-                }}
-                className="lg:hidden"
-              />
-            )}
 
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={
-                mobileOpen
-                  ? 'Close navigation menu'
-                  : 'Open navigation menu'
-              }
-              aria-expanded={mobileOpen}
-              className={`kw-burger grid h-9 w-9 place-items-center rounded-[9px] border border-[#E2E8F0] bg-white/85 backdrop-blur-md transition-colors hover:border-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] lg:hidden ${
-                mobileOpen ? 'is-open' : ''
-              }`}
-            >
-              <BurgerIcon />
-            </button>
-          </div>
+{/* Right-side actions */}
+<div className="relative z-10 flex items-center gap-2.5 justify-self-end">
+
+  {/* Desktop Enquiry + Admission Buttons */}
+  <div className="hidden items-center gap-2.5 lg:flex">
+
+    {/* Enquiry Button */}
+    <motion.a
+      href="/enquiry"
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.97 }}
+      onClick={(e) => {
+        e.preventDefault();
+        setOpenMenuId(null);
+        navigateTo('/enquiry');
+      }}
+      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#22409A] bg-white px-4 py-2.5 font-display text-[13px] font-bold text-[#22409A] transition-all duration-200 hover:bg-[#22409A]/[0.06]"
+    >
+      Enquiry
+    </motion.a>
+
+    {/* Admission Open Button */}
+    <motion.a
+      href="/admission"
+      whileHover={{
+        y: -2,
+        boxShadow: '0 8px 18px rgba(34,64,154,0.18)',
+      }}
+      whileTap={{ scale: 0.97 }}
+      onClick={(e) => {
+        e.preventDefault();
+        setOpenMenuId(null);
+        navigateTo('/admission');
+      }}
+      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(34,64,154,0.16)] transition-colors duration-200 hover:bg-[#1B347F]"
+    >
+      Admission Open
+    </motion.a>
+
+  </div>
+
+  {/* Mobile Search */}
+  {onOpenSearch && (
+    <SearchTrigger
+      onClick={() => {
+        setMobileOpen(false);
+        onOpenSearch();
+      }}
+      className="lg:hidden"
+    />
+  )}
+
+  {/* Mobile Menu Button */}
+  <button
+    type="button"
+    onClick={() => setMobileOpen((prev) => !prev)}
+    aria-label={
+      mobileOpen
+        ? 'Close navigation menu'
+        : 'Open navigation menu'
+    }
+    aria-expanded={mobileOpen}
+    className={`kw-burger grid h-9 w-9 place-items-center rounded-[9px] border border-[#E2E8F0] bg-white/85 backdrop-blur-md transition-colors hover:border-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] lg:hidden ${
+      mobileOpen ? 'is-open' : ''
+    }`}
+  >
+    <BurgerIcon />
+  </button>
+
+</div>
+
 
           {/* Desktop dropdown */}
           <AnimatePresence>
@@ -689,7 +754,7 @@ export default function Navbar({
                   onMouseEnter={clearTimer}
                   onMouseLeave={scheduleClose}
                   className="pointer-events-auto mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain pt-3"
-                  className="pointer-events-auto mx-auto max-w-[840px] pt-3"
+                  // className="pointer-events-auto mx-auto max-w-[840px] pt-3"
                 >
                   <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
                   <AnimatePresence mode="wait" initial={false}>
@@ -741,7 +806,16 @@ export default function Navbar({
                                 onClick={(e) => {
                                   e.preventDefault();
                                   setOpenMenuId(null);
-                                  if (sub.href) navigate(sub.href);
+                                  if (openPanelItem.id === 'services' && openServiceWithTransition) {
+                                    openServiceWithTransition(sub, e.currentTarget);
+                                  } else if (
+                                    openPanelItem.id === 'courses' &&
+                                    openCourseWithTransition
+                                  ) {
+                                    openCourseWithTransition(sub, e.currentTarget);
+                                  } else if (sub.href) {
+                                    navigate(sub.href);
+                                  }
                                 }}
                                 initial={{ opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -780,6 +854,7 @@ export default function Navbar({
                                   <div className="mt-0.5 text-[12.5px] leading-snug text-[#64748B]">
                                     {sub.desc}
                                   </div>
+                                </div>
                                 </motion.a>
                               );
                             }
@@ -940,7 +1015,7 @@ export default function Navbar({
                 className="grid gap-2.5 overflow-y-auto"
                 style={{ touchAction: 'pan-y' }}
               >
-                {navItems.map((item, idx) => {
+                {displayNavItems.map((item, idx) => {
                   const hasPanel = Boolean(item.panel);
                   const isExpanded = mobileExpanded === item.id;
 
@@ -1034,9 +1109,17 @@ export default function Navbar({
                                   href={sub.href || '#'}
                                   onClick={(e) => {
                                     e.preventDefault();
-                                    const rowEl = e.currentTarget;
                                     setMobileOpen(false);
-                                    if (sub.href) navigate(sub.href);
+                                    if (item.id === 'services' && openServiceWithTransition) {
+                                      openServiceWithTransition(sub, e.currentTarget);
+                                    } else if (
+                                      item.id === 'courses' &&
+                                      openCourseWithTransition
+                                    ) {
+                                      openCourseWithTransition(sub, e.currentTarget);
+                                    } else if (sub.href) {
+                                      navigate(sub.href);
+                                    }
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"
                                 >
@@ -1057,7 +1140,43 @@ export default function Navbar({
                   );
                 })}
               </div>
+              {/* Enquiry + Admission Buttons */}
+              <div className="flex flex-col gap-2.5">
 
+                {/* Enquiry Button */}
+                <motion.a
+                  href="/enquiry"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setOpenMenuId(null);
+                    navigateTo('/enquiry');
+                  }}
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#22409A] bg-white px-4 py-2.5 font-display text-[13px] font-bold text-[#22409A] transition-all duration-200 hover:bg-[#22409A]/[0.06]"
+                >
+                  Enquiry
+                </motion.a>
+
+                {/* Admission Open Button */}
+                <motion.a
+                  href="/admission"
+                  whileHover={{
+                    y: -1,
+                    boxShadow: '0 8px 18px rgba(34,64,154,0.18)'
+                  }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setOpenMenuId(null);
+                    navigateTo('/admission');
+                  }}
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(34,64,154,0.16)] transition-colors duration-200 hover:bg-[#1B347F]"
+                >
+                  Admission Open
+                </motion.a>
+
+              </div>
               {/* Mobile contact information */}
               <div className="mt-auto border-t border-[#E2E8F0] pt-5 text-xs leading-relaxed text-[#64748B]">
                 <p>{siteInfo.address}</p>
