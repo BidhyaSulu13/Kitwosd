@@ -141,14 +141,16 @@ export default function Navbar({
   const [activeSubId, setActiveSubId] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(null);
-  const [previousPathname, setPreviousPathname] = useState(location.pathname);
 
-  if (previousPathname !== location.pathname) {
-    setPreviousPathname(location.pathname);
-    setMobileOpen(false);
-    setMobileExpanded(null);
-    setOpenMenuId(null);
-  }
+  useEffect(() => {
+    const resetFrame = window.requestAnimationFrame(() => {
+      setMobileOpen(false);
+      setMobileExpanded(null);
+      setOpenMenuId(null);
+    });
+
+    return () => window.cancelAnimationFrame(resetFrame);
+  }, [location.pathname]);
 
   const [shellRef, handleShellPointerMove, clearShellSpotlight] =
     usePointerSpotlight('--mx', '--my', '--spot');
@@ -585,8 +587,6 @@ const nextItem = displayNavItems[nextIdx];
                     style={{
                       animationDelay: `${0.1 + idx * 0.04}s`,
                     }}
-                    onFocus={() => setHoveredId(item.id)}
-                    onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
                     onMouseEnter={() => {
                       setHoveredId(item.id);
                       openMenuFor(item, idx);
@@ -758,7 +758,6 @@ const nextItem = displayNavItems[nextIdx];
                   onMouseEnter={clearTimer}
                   onMouseLeave={scheduleClose}
                   className="pointer-events-auto mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain pt-3"
-                  // className="pointer-events-auto mx-auto max-w-[840px] pt-3"
                 >
                   <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
                   <AnimatePresence mode="wait" initial={false}>
@@ -811,8 +810,6 @@ const nextItem = displayNavItems[nextIdx];
                                   e.preventDefault();
                                   const rowEl = e.currentTarget;
                                   setOpenMenuId(null);
-                                  if (openPanelItem.id === 'services' && openServiceWithTransition) {
-                                    openServiceWithTransition(sub, e.currentTarget);
                                   if (
                                     openPanelItem.id === 'services' &&
                                     openServiceWithTransition
@@ -822,9 +819,6 @@ const nextItem = displayNavItems[nextIdx];
                                     openPanelItem.id === 'courses' &&
                                     openCourseWithTransition
                                   ) {
-                                    openCourseWithTransition(sub, e.currentTarget);
-                                  } else if (sub.href) {
-                                    navigate(sub.href);
                                     openCourseWithTransition(sub, rowEl);
                                   } else {
                                     navigateTo(sub.href, sub.id);
@@ -868,10 +862,6 @@ const nextItem = displayNavItems[nextIdx];
                                     {sub.desc}
                                   </div>
                                 </div>
-                                </motion.a>
-                              );
-                            }
-                          )}
                               </motion.a>
                             );
                           })}
@@ -1118,9 +1108,8 @@ const nextItem = displayNavItems[nextIdx];
                                   href={sub.href || '#'}
                                   onClick={(e) => {
                                     e.preventDefault();
+                                    const rowEl = e.currentTarget;
                                     setMobileOpen(false);
-                                    if (item.id === 'services' && openServiceWithTransition) {
-                                      openServiceWithTransition(sub, e.currentTarget);
                                     if (
                                       item.id === 'services' &&
                                       openServiceWithTransition
@@ -1130,9 +1119,6 @@ const nextItem = displayNavItems[nextIdx];
                                       item.id === 'courses' &&
                                       openCourseWithTransition
                                     ) {
-                                      openCourseWithTransition(sub, e.currentTarget);
-                                    } else if (sub.href) {
-                                      navigate(sub.href);
                                       openCourseWithTransition(sub, rowEl);
                                     } else {
                                       navigateTo(sub.href, sub.id);
