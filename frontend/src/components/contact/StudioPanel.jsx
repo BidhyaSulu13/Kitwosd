@@ -886,6 +886,7 @@ export default function StudioPanel({
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 right-0 z-[4] hidden w-14 bg-gradient-to-r from-transparent via-white/70 to-[#F1F5F9]/75 lg:block"
       />
+
     </div>
   );
 }

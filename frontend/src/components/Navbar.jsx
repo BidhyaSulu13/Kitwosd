@@ -665,20 +665,7 @@ const nextItem = displayNavItems[nextIdx];
   {/* Desktop Enquiry + Admission Buttons */}
   <div className="hidden items-center gap-2.5 lg:flex">
 
-    {/* Enquiry Button */}
-    <motion.a
-      href="/enquiry"
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.97 }}
-      onClick={(e) => {
-        e.preventDefault();
-        setOpenMenuId(null);
-        navigateTo('/enquiry');
-      }}
-      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#22409A] bg-white px-4 py-2.5 font-display text-[13px] font-bold text-[#22409A] transition-all duration-200 hover:bg-[#22409A]/[0.06]"
-    >
-      Enquiry
-    </motion.a>
+    
 
     {/* Admission Open Button */}
     <motion.a
@@ -1146,20 +1133,6 @@ const nextItem = displayNavItems[nextIdx];
               {/* Enquiry + Admission Buttons */}
               <div className="flex flex-col gap-2.5">
 
-                {/* Enquiry Button */}
-                <motion.a
-                  href="/enquiry"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setOpenMenuId(null);
-                    navigateTo('/enquiry');
-                  }}
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-[#22409A] bg-white px-4 py-2.5 font-display text-[13px] font-bold text-[#22409A] transition-all duration-200 hover:bg-[#22409A]/[0.06]"
-                >
-                  Enquiry
-                </motion.a>
 
                 {/* Admission Open Button */}
                 <motion.a
