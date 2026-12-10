@@ -48,7 +48,11 @@ async function submitContactRequest(form) {
 }
 
 /** Branded contact form that folds into a 3D WebGL2 paper plane on submit and flies off with a dotted contrail. */
-export default function ContactForm() {
+export default function ContactForm({
+  onFocusFieldChange,
+  onStatusChange,
+  bridgePulse = 0,
+}) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [focusedField, setFocusedField] = useState(null);
   // 'idle' | 'submitting' | 'folding' | 'delivered' | 'failed'
@@ -61,6 +65,14 @@ export default function ContactForm() {
   const sheetRef = useRef(null);
   const stopPlaneRef = useRef(null);
   const captchaTimerRef = useRef(null);
+
+  useEffect(() => {
+    onFocusFieldChange?.(focusedField);
+  }, [focusedField, onFocusFieldChange]);
+
+  useEffect(() => {
+    onStatusChange?.(status);
+  }, [onStatusChange, status]);
 
   useEffect(() => {
     return () => {
@@ -154,7 +166,21 @@ export default function ContactForm() {
   const isBusy = status === 'submitting' || status === 'folding';
 
   return (
-    <div className="relative flex flex-col justify-center overflow-hidden p-4 sm:p-6 lg:col-span-6 lg:px-10 lg:py-6">
+    <div className="relative flex h-full flex-col justify-center overflow-hidden bg-white p-4 sm:p-6 lg:px-10 lg:py-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_50%,rgba(34,64,154,0.06),transparent_60%)]"
+      />
+      {bridgePulse > 0 && (
+        <motion.div
+          key={`bridge-wash-${bridgePulse}`}
+          aria-hidden="true"
+          initial={{ opacity: 0.55, scaleX: 0 }}
+          animate={{ opacity: 0, scaleX: 1 }}
+          transition={{ duration: 0.7, ease: FLOW_EASE }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-36 origin-left bg-gradient-to-r from-[#22409A]/12 to-transparent"
+        />
+      )}
       <AnimatePresence mode="wait">
         {status === 'delivered' ? (
           <motion.div
@@ -226,15 +252,20 @@ export default function ContactForm() {
                 initial={{ opacity: 0, y: '100%' }}
                 animate={{ opacity: 1, y: '0%' }}
                 transition={{ duration: 0.5, delay: 0.05, ease: FLOW_EASE }}
-                className="flex items-center gap-2"
+                className="flex items-center justify-between gap-2"
               >
-                <img
-                  src={SITE_INFO.logo}
-                  alt={`${SITE_INFO.brand} logo`}
-                  className="h-6 w-6 rounded-full object-contain sm:h-7 sm:w-7"
-                />
-                <span className="font-service text-[11px] font-bold uppercase tracking-[0.16em] text-[#22409A] sm:text-xs">
-                  {SITE_INFO.brand}
+                <div className="flex items-center gap-2">
+                  <img
+                    src={SITE_INFO.logo}
+                    alt={`${SITE_INFO.brand} logo`}
+                    className="h-6 w-6 rounded-full object-contain sm:h-7 sm:w-7"
+                  />
+                  <span className="font-service text-[11px] font-bold uppercase tracking-[0.16em] text-[#22409A] sm:text-xs">
+                    {SITE_INFO.brand}
+                  </span>
+                </div>
+                <span className="hidden font-service text-[10px] font-semibold uppercase tracking-[0.16em] text-[#94A3B8] lg:inline">
+                  Page 02 · Inquiry
                 </span>
               </motion.div>
             </div>

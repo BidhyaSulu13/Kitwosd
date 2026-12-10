@@ -587,6 +587,10 @@ const nextItem = displayNavItems[nextIdx];
                     }}
                     onFocus={() => setHoveredId(item.id)}
                     onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
+                    onMouseEnter={() => {
+                      setHoveredId(item.id);
+                      openMenuFor(item, idx);
+                    }}
                   >
                     {isHighlighted && (
                       <motion.span
@@ -805,9 +809,15 @@ const nextItem = displayNavItems[nextIdx];
                                 onFocus={() => setActiveSubId(sub.id)}
                                 onClick={(e) => {
                                   e.preventDefault();
+                                  const rowEl = e.currentTarget;
                                   setOpenMenuId(null);
                                   if (openPanelItem.id === 'services' && openServiceWithTransition) {
                                     openServiceWithTransition(sub, e.currentTarget);
+                                  if (
+                                    openPanelItem.id === 'services' &&
+                                    openServiceWithTransition
+                                  ) {
+                                    openServiceWithTransition(sub, rowEl);
                                   } else if (
                                     openPanelItem.id === 'courses' &&
                                     openCourseWithTransition
@@ -815,6 +825,9 @@ const nextItem = displayNavItems[nextIdx];
                                     openCourseWithTransition(sub, e.currentTarget);
                                   } else if (sub.href) {
                                     navigate(sub.href);
+                                    openCourseWithTransition(sub, rowEl);
+                                  } else {
+                                    navigateTo(sub.href, sub.id);
                                   }
                                 }}
                                 initial={{ opacity: 0, y: 6 }}
@@ -859,6 +872,9 @@ const nextItem = displayNavItems[nextIdx];
                               );
                             }
                           )}
+                              </motion.a>
+                            );
+                          })}
                         </div>
                       </div>
 
@@ -1044,16 +1060,9 @@ const nextItem = displayNavItems[nextIdx];
                         <a
                           href={item.href || '#'}
                           onClick={(e) => {
-                            if (
-                              item.id === 'home' ||
-                              item.id === 'services' ||
-                              item.id === 'courses' ||
-                              item.id === 'contact'
-                            ) {
-                              selectSection(item.id, e);
-                            } else {
-                              navigateTo(item.href, item.id);
-                            }
+                            e.preventDefault();
+                            setMobileOpen(false);
+                            navigateTo(item.href, item.id);
                           }}
                           className={`font-display text-[18px] font-bold tracking-[-0.02em] ${
                             isActive
@@ -1112,6 +1121,11 @@ const nextItem = displayNavItems[nextIdx];
                                     setMobileOpen(false);
                                     if (item.id === 'services' && openServiceWithTransition) {
                                       openServiceWithTransition(sub, e.currentTarget);
+                                    if (
+                                      item.id === 'services' &&
+                                      openServiceWithTransition
+                                    ) {
+                                      openServiceWithTransition(sub, rowEl);
                                     } else if (
                                       item.id === 'courses' &&
                                       openCourseWithTransition
@@ -1119,6 +1133,9 @@ const nextItem = displayNavItems[nextIdx];
                                       openCourseWithTransition(sub, e.currentTarget);
                                     } else if (sub.href) {
                                       navigate(sub.href);
+                                      openCourseWithTransition(sub, rowEl);
+                                    } else {
+                                      navigateTo(sub.href, sub.id);
                                     }
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"

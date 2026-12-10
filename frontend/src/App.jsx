@@ -92,6 +92,9 @@ function AppShell() {
           : isContactPage
             ? 'contact'
             : 'home';
+        : isContactPage
+          ? 'contact'
+          : 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);
