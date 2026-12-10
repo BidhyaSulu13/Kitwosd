@@ -1,6 +1,5 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
@@ -155,7 +154,6 @@ export default function Navbar({
     usePointerSpotlight('--mx', '--my', '--spot');
 
   const navRef = useRef(null);
-  const navigate = useNavigate();
   const triggerRefs = useRef(new Map());
   const progressBarRef = useRef(null);
   const closeTimerRef = useRef(null);
@@ -554,26 +552,9 @@ export default function Navbar({
                     style={{
                       animationDelay: `${0.1 + idx * 0.04}s`,
                     }}
-                    onFocus={() => setHoveredId(item.id)}
-                    onKeyDown={(e) => handleTriggerKeyDown(e, item, idx)}
-                    onClick={(e) => {
-                      if (
-                        item.id === 'home' ||
-                        item.id === 'services' ||
-                        item.id === 'courses' ||
-                        item.id === 'contact'
-                      ) {
-                        selectSection(item.id, e);
-                        setOpenMenuId(null);
-                        return;
-                      }
-                      e.preventDefault();
-                      if (hasPanel) {
-                        if (isOpen) setOpenMenuId(null);
-                        else openMenuFor(item, idx);
-                      } else {
-                        setOpenMenuId(null);
-                      }
+                    onMouseEnter={() => {
+                      setHoveredId(item.id);
+                      openMenuFor(item, idx);
                     }}
                   >
                     {isHighlighted && (
@@ -689,7 +670,6 @@ export default function Navbar({
                   onMouseEnter={clearTimer}
                   onMouseLeave={scheduleClose}
                   className="pointer-events-auto mx-auto max-h-[calc(100svh-var(--header-h)-16px)] max-w-[min(840px,calc(100vw-2rem))] overflow-y-auto overscroll-contain pt-3"
-                  className="pointer-events-auto mx-auto max-w-[840px] pt-3"
                 >
                   <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white/96 shadow-[0_32px_76px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
                   <AnimatePresence mode="wait" initial={false}>
@@ -740,8 +720,21 @@ export default function Navbar({
                                 onFocus={() => setActiveSubId(sub.id)}
                                 onClick={(e) => {
                                   e.preventDefault();
+                                  const rowEl = e.currentTarget;
                                   setOpenMenuId(null);
-                                  if (sub.href) navigate(sub.href);
+                                  if (
+                                    openPanelItem.id === 'services' &&
+                                    openServiceWithTransition
+                                  ) {
+                                    openServiceWithTransition(sub, rowEl);
+                                  } else if (
+                                    openPanelItem.id === 'courses' &&
+                                    openCourseWithTransition
+                                  ) {
+                                    openCourseWithTransition(sub, rowEl);
+                                  } else {
+                                    navigateTo(sub.href, sub.id);
+                                  }
                                 }}
                                 initial={{ opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -780,10 +773,10 @@ export default function Navbar({
                                   <div className="mt-0.5 text-[12.5px] leading-snug text-[#64748B]">
                                     {sub.desc}
                                   </div>
-                                </motion.a>
-                              );
-                            }
-                          )}
+                                </div>
+                              </motion.a>
+                            );
+                          })}
                         </div>
                       </div>
 
@@ -969,16 +962,9 @@ export default function Navbar({
                         <a
                           href={item.href || '#'}
                           onClick={(e) => {
-                            if (
-                              item.id === 'home' ||
-                              item.id === 'services' ||
-                              item.id === 'courses' ||
-                              item.id === 'contact'
-                            ) {
-                              selectSection(item.id, e);
-                            } else {
-                              navigateTo(item.href, item.id);
-                            }
+                            e.preventDefault();
+                            setMobileOpen(false);
+                            navigateTo(item.href, item.id);
                           }}
                           className={`font-display text-[18px] font-bold tracking-[-0.02em] ${
                             isActive
@@ -1036,7 +1022,19 @@ export default function Navbar({
                                     e.preventDefault();
                                     const rowEl = e.currentTarget;
                                     setMobileOpen(false);
-                                    if (sub.href) navigate(sub.href);
+                                    if (
+                                      item.id === 'services' &&
+                                      openServiceWithTransition
+                                    ) {
+                                      openServiceWithTransition(sub, rowEl);
+                                    } else if (
+                                      item.id === 'courses' &&
+                                      openCourseWithTransition
+                                    ) {
+                                      openCourseWithTransition(sub, rowEl);
+                                    } else {
+                                      navigateTo(sub.href, sub.id);
+                                    }
                                   }}
                                   className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"
                                 >

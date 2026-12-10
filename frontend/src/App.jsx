@@ -5,7 +5,6 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import { ServiceTransitionProvider as PageTransitionProvider } from './components/services/Transition';
 import { ServiceTransitionProvider as VasariTransitionProvider } from './components/services/ServiceVasariTransition';
-import { ServiceTransitionProvider } from './components/services/Transition';
 import HomePages from './pages/HomePages';
 import { useScrolled } from './utils/hooks';
 
@@ -30,19 +29,6 @@ const BlogArticlePage = lazy(() =>
 );
 const ContactPage = lazy(() =>
   import('./pages/ContactPages').then((module) => ({ default: module.ContactPage }))
-  import('./pages/ServicesPages').then((m) => ({ default: m.ServicesPage }))
-);
-const ServiceDetailPage = lazy(() =>
-  import('./pages/ServicesPages').then((m) => ({ default: m.ServiceDetailPage }))
-);
-const CoursesPage = lazy(() =>
-  import('./pages/CoursesPages').then((m) => ({ default: m.CoursesPage }))
-);
-const CourseDetailPage = lazy(() =>
-  import('./pages/CoursesPages').then((m) => ({ default: m.CourseDetailPage }))
-);
-const ContactPage = lazy(() =>
-  import('./pages/ContactPages').then((m) => ({ default: m.ContactPage }))
 );
 
 function ScrollToTopButton() {
@@ -98,9 +84,6 @@ function AppShell() {
         : isContactPage
           ? 'contact'
           : 'home';
-      : isContactPage
-        ? 'contact'
-        : 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);
@@ -164,14 +147,6 @@ function AppShell() {
 
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
-
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === 'k'
-      ) {
-        e.preventDefault();
 
   useEffect(() => {
     const onKeyDown = (event) => {

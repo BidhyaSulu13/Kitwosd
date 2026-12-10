@@ -6,6 +6,7 @@ import { ArrowRight } from '../Primitives';
 
 const EASE = [0.16, 1, 0.3, 1];
 const RING_EASE = [0.45, 0, 0.12, 1];
+const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 const AUTO_ADVANCE_MS = 4800;
 const INTRO_DURATION_MS = 4200;
 const RECENT_ARTICLES = [...ARTICLES].sort(
@@ -20,10 +21,7 @@ export default function BlogExperience() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [ringRotation, setRingRotation] = useState(0);
   const [cameraPitch, setCameraPitch] = useState(0);
-  const [isDark, setIsDark] = useState(false);
-  const [themeDrop, setThemeDrop] = useState(null);
   const [showRing, setShowRing] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
   const reducedMotion = useReducedMotion();
   const navigate = useNavigate();
   const stageRef = useRef(null);
@@ -54,10 +52,10 @@ export default function BlogExperience() {
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (!showRing || !isPlaying || reducedMotion) return undefined;
-    const timer = window.setInterval(() => move(1), AUTO_ADVANCE_MS);
-    return () => window.clearInterval(timer);
-  }, [isPlaying, move, reducedMotion, showRing]);
+    if (!showRing || reducedMotion) return undefined;
+    const timer = window.setTimeout(() => move(1), AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, move, reducedMotion, showRing]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -84,9 +82,6 @@ export default function BlogExperience() {
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       event.preventDefault();
       move(-1);
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      navigate(`/blog/${activeArticle.id}`);
     }
   };
 
@@ -117,45 +112,8 @@ export default function BlogExperience() {
     }
   };
 
-  const handleThemeToggle = (event) => {
-    if (themeDrop) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX || bounds.left + bounds.width / 2;
-    const y = event.clientY || bounds.top + bounds.height / 2;
-    const dark = !isDark;
-
-    if (reducedMotion) {
-      setIsDark(dark);
-      return;
-    }
-
-    setThemeDrop({ x, y, dark });
-  };
-
-  const finishThemeDrop = () => {
-    if (!themeDrop) return;
-    setIsDark(themeDrop.dark);
-    setThemeDrop(null);
-  };
-
   return (
-    <main
-      className={`relative min-h-screen overflow-x-hidden pt-[var(--header-h)] transition-colors duration-500 ${
-        isDark ? 'bg-[#111C35] text-[#F8FAFC]' : 'bg-[#F7F9FC] text-[#111827]'
-      }`}
-    >
-      <button
-        type="button"
-        onClick={handleThemeToggle}
-        className={`font-display absolute right-5 top-[calc(var(--header-h)+18px)] z-30 inline-flex h-9 min-w-[84px] items-center justify-center rounded-full border px-3 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9] sm:right-8 lg:right-12 ${
-          isDark
-            ? 'border-white/20 text-white hover:bg-white/10'
-            : 'border-[#DCE3EF] text-[#475569] hover:border-[#9AB0DB] hover:bg-white'
-        }`}
-      >
-        {isDark ? 'Light' : 'Dark'}
-      </button>
-
+    <main className="relative min-h-screen overflow-x-hidden bg-[#F7F9FC] pt-[var(--header-h)] text-[#111827]">
       <AnimatePresence mode="wait" initial={false}>
         {!showRing ? (
           <motion.section
@@ -168,11 +126,7 @@ export default function BlogExperience() {
           >
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 ${
-                isDark
-                  ? 'bg-[radial-gradient(ellipse_at_72%_22%,rgba(109,145,217,0.2),transparent_38%)]'
-                  : 'bg-[radial-gradient(ellipse_at_72%_22%,rgba(109,145,217,0.18),transparent_38%)]'
-              }`}
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_22%,rgba(109,145,217,0.18),transparent_38%)]"
             />
             <div className="relative mx-auto w-full max-w-[1320px]">
               <div className="flex items-center gap-2.5">
@@ -188,11 +142,7 @@ export default function BlogExperience() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reducedMotion ? 0.01 : 0.7, ease: EASE }}
                 >
-                  <h1
-                    className={`font-display max-w-[900px] text-[clamp(2.8rem,8vw,7.2rem)] font-semibold leading-[0.96] tracking-[-0.065em] ${
-                      isDark ? 'text-white' : 'text-[#111827]'
-                    }`}
-                  >
+                  <h1 className="font-display max-w-[900px] text-[clamp(2.8rem,8vw,7.2rem)] font-semibold leading-[0.96] tracking-[-0.065em] text-[#111827]">
                     Ideas that move
                     <span className="block text-[#23469B]">business forward.</span>
                   </h1>
@@ -203,7 +153,7 @@ export default function BlogExperience() {
                   transition={{ delay: reducedMotion ? 0 : 0.16, duration: reducedMotion ? 0.01 : 0.7, ease: EASE }}
                   className="max-w-[390px] lg:justify-self-end"
                 >
-                  <p className={`text-[14px] leading-7 sm:text-[16px] ${isDark ? 'text-[#C4CFDF]' : 'text-[#68758B]'}`}>
+                  <p className="text-[14px] leading-7 text-[#68758B] sm:text-[16px]">
                     Clear perspectives on technology, digital growth, and the ideas shaping better businesses.
                   </p>
                   <button
@@ -216,7 +166,7 @@ export default function BlogExperience() {
                   </button>
                 </motion.div>
               </div>
-              <p className={`mt-14 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] sm:mt-20 ${isDark ? 'text-[#9EACC3]' : 'text-[#929DB0]'}`}>
+              <p className="mt-14 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#929DB0] sm:mt-20">
                 <span className="h-8 w-px bg-[#6D91D9]" />
                 Perspectives from the Kitwosd team
               </p>
@@ -233,11 +183,7 @@ export default function BlogExperience() {
           >
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 ${
-                isDark
-                  ? 'bg-[radial-gradient(ellipse_at_46%_46%,rgba(109,145,217,0.18),transparent_38%)]'
-                  : 'bg-[radial-gradient(ellipse_at_46%_46%,rgba(109,145,217,0.16),transparent_38%)]'
-              }`}
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_46%_46%,rgba(109,145,217,0.16),transparent_38%)]"
             />
             <div className="relative mx-auto grid w-full max-w-[1440px] items-center gap-1 md:grid-cols-[1.35fr_.8fr] md:gap-5 lg:grid-cols-[1.45fr_.75fr] lg:gap-8 [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[1.25fr_.8fr]">
               <div
@@ -256,9 +202,7 @@ export default function BlogExperience() {
               >
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-[7%] top-[12%] h-[72%] rounded-[50%] border border-dashed ${
-                    isDark ? 'border-[#6D91D9]/35' : 'border-[#6D91D9]/45'
-                  }`}
+                  className="pointer-events-none absolute inset-x-[7%] top-[12%] h-[72%] rounded-[50%] border border-dashed border-[#6D91D9]/45"
                   style={{
                     transform: `perspective(900px) rotateX(${cameraPitch}deg) rotateY(${ringRotation}deg)`,
                   }}
@@ -271,9 +215,7 @@ export default function BlogExperience() {
                         className={`absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${
                           index === Math.round((activeIndex * 14) / FEATURED_ARTICLES.length) % 14
                             ? 'bg-[#9AB9FF] shadow-[0_0_10px_#9AB9FF]'
-                            : isDark
-                              ? 'bg-[#AFC2E7]/60'
-                              : 'bg-[#8DA6D6]/65'
+                            : 'bg-[#8DA6D6]/65'
                         }`}
                         style={{
                           left: `${50 + Math.cos(angle) * 49}%`,
@@ -303,19 +245,19 @@ export default function BlogExperience() {
                       type="button"
                       onClick={() => {
                         if (suppressClick.current) return;
-                        if (index === activeIndex) {
-                          navigate(`/blog/${article.id}`);
-                        } else {
+                        if (index !== activeIndex) {
                           moveTo(index);
                         }
                       }}
                       aria-label={
                         index === activeIndex
-                          ? `Open ${article.title}`
+                          ? article.title
                           : `Bring ${article.title} to the front`
                       }
                       aria-current={index === activeIndex ? 'true' : undefined}
-                      className="absolute left-1/2 top-1/2 h-[min(32svh,300px)] min-h-[190px] w-[clamp(168px,68vw,260px)] max-w-[72vw] rounded-[16px] border border-white/65 bg-[#17294B] text-left shadow-[0_26px_65px_-25px_rgba(0,0,0,0.55)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white sm:h-[min(49svh,390px)] sm:min-h-[300px] sm:w-[clamp(188px,22vw,290px)] max-[520px]:h-[min(44svh,260px)] max-[520px]:min-h-[200px] max-[520px]:w-[clamp(168px,27vw,240px)] [@media(max-height:520px)]:h-[min(40svh,210px)] [@media(max-height:520px)]:min-h-[170px]"
+                      className={`absolute left-1/2 top-1/2 h-[min(32svh,300px)] min-h-[190px] w-[clamp(168px,68vw,260px)] max-w-[72vw] rounded-[16px] border border-white/65 bg-[#17294B] text-left shadow-[0_26px_65px_-25px_rgba(0,0,0,0.55)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white sm:h-[min(49svh,390px)] sm:min-h-[300px] sm:w-[clamp(188px,22vw,290px)] max-[520px]:h-[min(44svh,260px)] max-[520px]:min-h-[200px] max-[520px]:w-[clamp(168px,27vw,240px)] [@media(max-height:520px)]:h-[min(40svh,210px)] [@media(max-height:520px)]:min-h-[170px] ${
+                        index === activeIndex ? 'cursor-default' : 'cursor-pointer'
+                      }`}
                       style={{
                         transform: `translate(-50%, -50%) rotateY(${index * ringStep}deg) translateZ(var(--ring-depth))`,
                         transformStyle: 'preserve-3d',
@@ -380,13 +322,6 @@ export default function BlogExperience() {
                     </button>
                   ))}
                 </motion.div>
-
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-[11%] z-10 grid h-3.5 w-3.5 -translate-x-1/2 place-items-center border border-[#23469B] bg-[#F7F9FC]"
-                >
-                  <span className="h-1 w-1 bg-[#23469B]" />
-                </span>
               </div>
 
               <AnimatePresence mode="wait" initial={false}>
@@ -398,13 +333,13 @@ export default function BlogExperience() {
                   transition={{ duration: reducedMotion ? 0.01 : 0.42, ease: EASE }}
                   className="relative z-10 px-1 pb-3 pt-1 md:pl-3 lg:pl-5"
                 >
-                  <h1 className={`font-display mt-2 text-[clamp(1.5rem,6.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.05em] sm:mt-4 sm:text-[clamp(1.75rem,3.2vw,3rem)] [@media(max-height:520px)]:text-[22px] ${isDark ? 'text-white' : 'text-[#111827]'}`}>
+                  <h1 className="font-display mt-2 text-[clamp(1.5rem,6.5vw,3rem)] font-semibold leading-[1.08] tracking-[-0.05em] text-[#111827] sm:mt-4 sm:text-[clamp(1.75rem,3.2vw,3rem)] [@media(max-height:520px)]:text-[22px]">
                     {activeArticle.title}
                   </h1>
-                  <p className={`mt-4 hidden max-w-[470px] text-[13px] leading-6 sm:block sm:text-[14px] max-[520px]:hidden [@media(max-height:520px)]:hidden ${isDark ? 'text-[#C4CFDF]' : 'text-[#68758B]'}`}>
+                  <p className="mt-4 hidden max-w-[470px] text-[13px] leading-6 text-[#68758B] sm:block sm:text-[14px] max-[520px]:hidden [@media(max-height:520px)]:hidden">
                     {activeArticle.excerpt}
                   </p>
-                  <div className={`font-display mt-3 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.12em] sm:mt-5 ${isDark ? 'text-[#9EACC3]' : 'text-[#8994A6]'}`}>
+                  <div className="font-display mt-3 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8994A6] sm:mt-5">
                     <span>{activeArticle.date}</span>
                     <span className="h-1 w-1 rounded-full bg-[#6D91D9]" />
                     <span>{activeArticle.readTime}</span>
@@ -420,57 +355,71 @@ export default function BlogExperience() {
                 </motion.article>
               </AnimatePresence>
 
-              <div className="col-span-full mt-1 flex flex-col items-center gap-1 sm:flex-row sm:justify-between sm:gap-3 lg:mt-0">
-                <div className="flex items-center justify-center gap-2 sm:justify-start" aria-label="Choose an article">
-                  {FEATURED_ARTICLES.map((article, index) => (
-                    <button
-                      key={article.id}
-                      type="button"
-                      onClick={() => moveTo(index)}
-                      aria-label={`Show article ${index + 1}: ${article.title}`}
-                      aria-current={index === activeIndex ? 'true' : undefined}
-                      className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#23469B] focus-visible:ring-offset-2 ${
-                        index === activeIndex
-                          ? 'w-8 bg-[#23469B]'
-                          : isDark
-                            ? 'w-3.5 bg-white/25 hover:bg-white/50'
+              <div className="col-span-full mt-1 flex flex-col items-center gap-2 md:grid md:grid-cols-[1.35fr_.8fr] md:items-center md:gap-5 lg:mt-0 lg:grid-cols-[1.45fr_.75fr] lg:gap-8 [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[1.25fr_.8fr]">
+                <div
+                  className="flex items-center justify-center gap-1.5 md:justify-self-center"
+                  role="tablist"
+                  aria-label="Choose an article"
+                >
+                  {FEATURED_ARTICLES.map((article, index) => {
+                    const selected = index === activeIndex;
+                    const showProgress = selected && !reducedMotion;
+
+                    return (
+                      <motion.button
+                        key={article.id}
+                        layout
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        aria-label={`Show article ${index + 1}: ${article.title}`}
+                        whileHover={{ scale: 1.15 }}
+                        whileTap={{ scale: 0.88 }}
+                        transition={DOT_SPRING}
+                        onClick={() => moveTo(index)}
+                        className={`relative h-1.5 cursor-pointer overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#23469B] ${
+                          selected
+                            ? showProgress
+                              ? 'w-8 border border-[#CBD5E1] bg-white'
+                              : 'w-8 bg-[#23469B]'
                             : 'w-3.5 bg-[#C8D2E2] hover:bg-[#8DA6D6]'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setCameraPitch(0)}
-                    className={`font-display rounded-full border px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.11em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9] ${
-                      isDark
-                        ? 'border-white/15 text-[#D8CCDE] hover:bg-white/10'
-                        : 'border-[#DCE3EF] text-[#66748A] hover:border-[#9AB0DB] hover:text-[#23469B]'
-                    }`}
-                  >
-                    Front view
-                  </button>
-                  {!reducedMotion && (
-                    <button
-                      type="button"
-                      onClick={() => setIsPlaying((playing) => !playing)}
-                      aria-label={isPlaying ? 'Pause automatic article rotation' : 'Resume automatic article rotation'}
-                      aria-pressed={isPlaying}
-                      className={`font-display rounded-full border px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.11em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9] ${
-                        isDark
-                          ? 'border-white/15 text-[#D8CCDE] hover:bg-white/10'
-                          : 'border-[#DCE3EF] text-[#66748A] hover:border-[#9AB0DB] hover:text-[#23469B]'
-                      }`}
-                    >
-                      {isPlaying ? 'Pause' : 'Play'}
-                    </button>
-                  )}
-                  <span className={`font-display text-[10px] font-bold uppercase tracking-[0.12em] ${isDark ? 'text-[#BBAFC3]' : 'text-[#7D899D]'}`}>
-                    {String(activeIndex + 1).padStart(2, '0')}
-                    <span className="mx-1 text-[#BBC4D2]">/</span>
-                    {String(FEATURED_ARTICLES.length).padStart(2, '0')}
-                  </span>
+                        }`}
+                      >
+                        {selected && (
+                          <motion.span
+                            layoutId="kw-blog-dot-pill"
+                            transition={DOT_SPRING}
+                            className={`absolute inset-0 rounded-full ${
+                              showProgress ? 'bg-white' : 'bg-[#23469B]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <AnimatePresence>
+                          {showProgress && (
+                            <motion.span
+                              key={`blog-progress-${activeIndex}`}
+                              initial={{ scaleX: 0, opacity: 0.6 }}
+                              animate={{
+                                scaleX: 1,
+                                opacity: 1,
+                                transition: {
+                                  scaleX: { duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' },
+                                  opacity: { duration: 0.2, ease: EASE },
+                                },
+                              }}
+                              exit={{
+                                opacity: 0,
+                                transition: { duration: 0.22, ease: EASE },
+                              }}
+                              className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-[#23469B] to-[#0EA5E9]"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </AnimatePresence>
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -479,35 +428,26 @@ export default function BlogExperience() {
       </AnimatePresence>
 
       {ARCHIVE_ARTICLES.length > 0 && (
-        <section
-          className={`relative border-t px-5 py-16 sm:px-8 sm:py-20 lg:px-12 ${
-            isDark ? 'border-white/10 bg-[#0D172C]' : 'border-[#E1E7F0] bg-white'
-          }`}
-        >
+        <section className="relative border-t border-[#E1E7F0] bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="mx-auto max-w-[1320px]">
             <div className="mb-9 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
               <div>
-                <p className={`font-display text-[10px] font-bold uppercase tracking-[0.2em] ${isDark ? 'text-[#AFC2E7]' : 'text-[#23469B]'}`}>
+                <p className="font-display text-[10px] font-bold uppercase tracking-[0.2em] text-[#23469B]">
                   The journal
                 </p>
-                <h2 className={`font-display mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl ${isDark ? 'text-white' : 'text-[#111827]'}`}>
+                <h2 className="font-display mt-2 text-3xl font-semibold tracking-[-0.045em] text-[#111827] sm:text-4xl">
                   More to explore
                 </h2>
               </div>
-              <p className={`max-w-md text-sm leading-6 ${isDark ? 'text-[#AEBBD0]' : 'text-[#68758B]'}`}>
+              <p className="max-w-md text-sm leading-6 text-[#68758B]">
                 More ideas and practical guides from the Kitwosd team.
               </p>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {ARCHIVE_ARTICLES.map((article) => (
-                <Link
+                <article
                   key={article.id}
-                  to={`/blog/${article.id}`}
-                  className={`group overflow-hidden rounded-2xl border transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9] ${
-                    isDark
-                      ? 'border-white/10 bg-white/[0.04] hover:border-white/20'
-                      : 'border-[#E4EAF2] bg-[#F8FAFC] hover:border-[#C8D6EC]'
-                  }`}
+                  className="group overflow-hidden rounded-2xl border border-[#E4EAF2] bg-[#F8FAFC] transition duration-300 hover:-translate-y-1 hover:border-[#C8D6EC] hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.35)]"
                 >
                   <div className="h-44 overflow-hidden bg-[#E4EAF2]">
                     <img
@@ -519,37 +459,28 @@ export default function BlogExperience() {
                     />
                   </div>
                   <div className="p-5">
-                    <p className={`font-display text-[10px] font-semibold uppercase tracking-[0.13em] ${isDark ? 'text-[#AEBBD0]' : 'text-[#8994A6]'}`}>
+                    <p className="font-display text-[10px] font-semibold uppercase tracking-[0.13em] text-[#8994A6]">
                       {article.date} <span className="mx-1.5 text-[#6D91D9]">·</span> {article.readTime}
                     </p>
-                    <h3 className={`font-display mt-3 text-lg font-semibold leading-snug tracking-[-0.025em] ${isDark ? 'text-white' : 'text-[#172033]'}`}>
+                    <h3 className="font-display mt-3 text-lg font-semibold leading-snug tracking-[-0.025em] text-[#172033]">
                       {article.title}
                     </h3>
-                    <p className={`mt-3 line-clamp-3 text-sm leading-6 ${isDark ? 'text-[#AEBBD0]' : 'text-[#68758B]'}`}>
+                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#68758B]">
                       {article.excerpt}
                     </p>
-                    <span className={`font-display mt-5 inline-flex items-center gap-2 text-xs font-semibold ${isDark ? 'text-[#BFD1FA]' : 'text-[#23469B]'}`}>
+                    <Link
+                      to={`/blog/${article.id}`}
+                      className="font-display mt-5 inline-flex items-center gap-2 rounded-md text-xs font-semibold text-[#23469B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9]"
+                    >
                       Read article
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
+                    </Link>
                   </div>
-                </Link>
+                </article>
               ))}
             </div>
           </div>
         </section>
-      )}
-      {themeDrop && (
-        <motion.div
-          aria-hidden="true"
-          initial={{ clipPath: `circle(0px at ${themeDrop.x}px ${themeDrop.y}px)` }}
-          animate={{ clipPath: `circle(160vmax at ${themeDrop.x}px ${themeDrop.y}px)` }}
-          transition={{ duration: reducedMotion ? 0.01 : 1.2, ease: [0.65, 0.04, 0.4, 1] }}
-          onAnimationComplete={finishThemeDrop}
-          className={`pointer-events-none fixed inset-0 z-[45] ${
-            themeDrop.dark ? 'bg-[#111C35]' : 'bg-[#F7F9FC]'
-          }`}
-        />
       )}
     </main>
   );
