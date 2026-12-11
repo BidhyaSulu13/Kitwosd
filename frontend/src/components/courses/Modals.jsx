@@ -4,6 +4,144 @@ import { ArrowRight } from '../Primitives';
 import { SITE_INFO } from '../../data/kitwosd';
 import { useDialogBehavior } from '../../utils/hooks';
 
+async function downloadSyllabusPdf(course, weeks) {
+  const clean = (value) => String(value)
+    .replace(/[–—]/g, '-')
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .normalize('NFKD')
+    .replace(/[^\x20-\x7E]/g, '')
+    .replace(/[\\()]/g, '\\$&');
+  const entries = [];
+  const addWrapped = (text, kind = 'topic') => {
+    const limit = kind === 'topic' ? 86 : 78;
+    const words = clean(text).split(/\s+/);
+    let line = '';
+    words.forEach((word) => {
+      if (line && `${line} ${word}`.length > limit) {
+        entries.push({ text: line, kind });
+        line = word;
+      } else {
+        line = line ? `${line} ${word}` : word;
+      }
+    });
+    if (line) entries.push({ text: line, kind });
+  };
+  weeks.forEach((week) => {
+    if ((week.number - 1) % 2 === 0) {
+      addWrapped(`PHASE ${Math.ceil(week.number / 2)}  |  WEEKS ${week.number}-${Math.min(week.number + 1, weeks.length)}`, 'phase');
+    }
+    addWrapped(`WEEK ${week.number}  |  ${week.focus}`, 'week');
+    week.modules.forEach((module) => {
+      addWrapped(module.title, 'module');
+      module.topics.forEach((topic) => addWrapped(`• ${topic}`, 'topic'));
+    });
+    entries.push({ text: '', kind: 'spacer' });
+  });
+
+  const pageCapacity = 38;
+  const pages = [];
+  for (let offset = 0; offset < entries.length; offset += pageCapacity) {
+    pages.push(entries.slice(offset, offset + pageCapacity));
+  }
+  if (!pages.length) pages.push([]);
+
+  const escapePdf = (value) => clean(value);
+  const text = (x, y, size, value, color = '0.08 0.16 0.29', bold = false) =>
+    `BT /F${bold ? 2 : 1} ${size} Tf ${color} rg 1 0 0 1 ${x} ${y} Tm (${escapePdf(value)}) Tj ET`;
+  const objects = [''];
+  const addObject = (body) => { objects.push(body); return objects.length - 1; };
+  const regularFontId = addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  const boldFontId = addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  const logoResponse = await fetch('/kitwosd-letterhead-logo.jpg');
+  if (!logoResponse.ok) throw new Error('Unable to load the Kitwosd letterhead logo.');
+  const logoBytes = new Uint8Array(await logoResponse.arrayBuffer());
+  let logoHex = '';
+  logoBytes.forEach((byte) => { logoHex += byte.toString(16).padStart(2, '0'); });
+  const logoId = addObject(`<< /Type /XObject /Subtype /Image /Width 593 /Height 593 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${logoHex.length + 1} >>\nstream\n${logoHex}>\nendstream`);
+  const pageIds = [];
+  pages.forEach((pageEntries, pageIndex) => {
+    const commands = [
+      '1 1 1 rg 0 0 612 842 re f',
+      '0 0.56 0.95 rg 0 820 612 22 re f',
+      '0.13 0.28 0.53 rg 98 820 m 121 842 l 174 842 l 151 820 h f',
+      '0.73 0.87 0.98 rg 120 820 m 143 842 l 163 842 l 140 820 h f',
+      'q 72 0 0 72 42 738 cm /Logo Do Q',
+      text(128, 789, 13, 'KITWOSD IT SUPPORT', '0.15 0.23 0.50', true),
+      text(128, 771, 13, 'CENTER PVT. LTD.', '0.15 0.23 0.50', true),
+      text(425, 795, 8, 'PAN : 609969946', '0.15 0.23 0.50', true),
+      text(425, 780, 8, 'Gwarko, Lalitpur, Nepal', '0.15 0.23 0.50'),
+      text(425, 767, 8, 'www.kitwosd.com', '0.15 0.23 0.50'),
+      text(425, 754, 8, 'info@kitwosd.com', '0.15 0.23 0.50'),
+      text(425, 741, 8, '+977-9801095004', '0.15 0.23 0.50'),
+      '0.15 0.23 0.50 RG 42 724 m 570 724 l S',
+      text(46, 707, 8, `Course syllabus  |  Course ID: ${course.id.toUpperCase()}`, '0.15 0.23 0.50', true),
+      text(458, 707, 8, course.duration, '0.15 0.23 0.50', true),
+    ];
+    let y = 674;
+    if (pageIndex === 0) {
+      commands.push(text(42, y, 20, course.label, '0.15 0.23 0.50', true));
+      y -= 27;
+      commands.push(text(42, y, 10, `${course.duration}  |  ${weeks.length} week-by-week learning plan`, '0.35 0.42 0.52'));
+      y -= 24;
+      commands.push('0.96 0.51 0.08 rg 42 ' + y + ' 52 4 re f');
+      y -= 20;
+    } else {
+      commands.push(text(42, y, 13, `${course.label} - Course Syllabus`, '0.15 0.23 0.50', true));
+      y -= 35;
+    }
+
+    pageEntries.forEach((entry) => {
+      if (entry.kind === 'spacer') {
+        y -= 7;
+        return;
+      }
+      if (entry.kind === 'phase') {
+        commands.push('0.94 0.96 0.98 rg 42 ' + (y - 5) + ' 528 22 re f');
+        commands.push(text(50, y + 2, 9, entry.text, '0.67 0.29 0.02', true));
+        y -= 29;
+      } else if (entry.kind === 'week') {
+        commands.push(text(48, y, 10, entry.text, '0.08 0.16 0.29', true));
+        y -= 17;
+      } else if (entry.kind === 'module') {
+        commands.push(text(58, y, 8, entry.text, '0.14 0.28 0.52', true));
+        y -= 13;
+      } else {
+        commands.push(text(68, y, 8, entry.text, '0.25 0.31 0.40'));
+        y -= 12;
+      }
+    });
+
+    commands.push('0 0.56 0.95 rg 0 0 612 12 re f');
+    commands.push('0.73 0.87 0.98 rg 330 12 m 352 0 l 414 0 l 392 12 h f');
+    commands.push('0.13 0.28 0.53 rg 405 12 m 383 0 l 455 0 l 477 12 h f');
+    commands.push(text(42, 29, 8, 'KITWOSD IT SUPPORT CENTER PVT. LTD.', '0.15 0.23 0.50', true));
+    commands.push(text(510, 29, 8, `PAGE ${pageIndex + 1} / ${pages.length}`, '0.15 0.23 0.50'));
+    const content = commands.join('\n');
+    const streamId = addObject(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    pageIds.push(addObject(`<< /Type /Page /Parent PAGES_ID /MediaBox [0 0 612 842] /Resources << /Font << /F1 ${regularFontId} 0 R /F2 ${boldFontId} 0 R >> /XObject << /Logo ${logoId} 0 R >> >> /Contents ${streamId} 0 R >>`));
+  });
+  const pagesId = addObject(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
+  pageIds.forEach((id) => { objects[id] = objects[id].replace('PAGES_ID', pagesId); });
+  const catalogId = addObject(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (let id = 1; id < objects.length; id += 1) {
+    offsets[id] = pdf.length;
+    pdf += `${id} 0 obj\n${objects[id]}\nendobj\n`;
+  }
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+  for (let id = 1; id < objects.length; id += 1) pdf += `${String(offsets[id]).padStart(10, '0')} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `${course.id}-syllabus.pdf`;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function createSampleWeeklyPlan(syllabus, duration) {
   const monthCount = Number.parseInt(duration, 10);
   const weekCount = monthCount * 4;
@@ -120,6 +258,16 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
           </button>
         </header>
 
+        <div className="flex justify-end border-b border-[#E2E8F0] bg-white px-5 py-3 sm:px-8">
+          <button
+            type="button"
+            onClick={() => downloadSyllabusPdf(course, weeks)}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] px-4 py-2 text-sm font-semibold text-[#22409A] transition-colors hover:border-[#93C5FD] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+          >
+            <span aria-hidden="true">↓</span> Download syllabus
+          </button>
+        </div>
+
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-7">
           <div className="mb-5 rounded-xl border-l-2 border-[#60A5FA] bg-[#EFF6FF] px-4 py-3.5">
             <p className="text-sm leading-6 text-[#334155]">
@@ -130,47 +278,40 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
           </div>
 
           <div className="space-y-3">
-            {weeks.map((week, weekIndex) => (
-              <details
-                key={week.number}
-                open={weekIndex === 0}
-                className="group rounded-xl border border-[#E2E8F0] bg-white"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-[#0F172A] transition-colors hover:text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22409A] sm:px-5 [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0">
-                    <span className="font-service block text-sm font-semibold">
-                      Week {week.number}
+            {Array.from({ length: Math.ceil(weeks.length / 2) }, (_, phaseIndex) => {
+              const phaseWeeks = weeks.slice(phaseIndex * 2, phaseIndex * 2 + 2);
+              return (
+                <details key={phaseIndex} open={phaseIndex === 0} className="group border-b border-[#CBD5E1] bg-white">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-5 text-[#0F172A] transition-colors hover:text-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#22409A] sm:px-5 [&::-webkit-details-marker]:hidden">
+                    <span className="flex min-w-0 items-start gap-5">
+                      <span className="font-display text-3xl font-light leading-none text-[#C45A00]">{phaseIndex + 1}</span>
+                      <span>
+                        <span className="font-service block text-base font-semibold">Phase {phaseIndex + 1}</span>
+                        <span className="mt-1 block text-xs leading-5 text-[#64748B]">Weeks {phaseWeeks[0]?.number}{phaseWeeks.length > 1 ? `–${phaseWeeks.at(-1).number}` : ''}</span>
+                      </span>
                     </span>
-                    <span className="mt-1 block truncate text-xs leading-5 text-[#64748B]">
-                      {week.focus}
-                    </span>
-                  </span>
-                  <Chevron className="h-4 w-4 shrink-0 text-[#22409A] transition-transform duration-200 group-open:rotate-180" />
-                </summary>
-
-                <div className="divide-y divide-[#E2E8F0] border-t border-[#E2E8F0] px-4 sm:px-5">
-                  <div className="space-y-4 py-4">
-                    {week.modules.map((module) => (
-                      <section key={module.title}>
-                        <p className="font-display text-[10px] font-bold uppercase tracking-[0.12em] text-[#22409A]">
-                          {module.title}
-                        </p>
-                        <ul className="mt-2 space-y-2">
-                          {module.topics.map((topic) => (
-                            <li
-                              key={topic}
-                              className="border-l-2 border-[#93C5FD] pl-3 text-sm leading-6 text-[#64748B]"
-                            >
-                              {topic}
-                            </li>
+                    <Chevron className="h-4 w-4 shrink-0 text-[#22409A] transition-transform duration-200 group-open:rotate-180" />
+                  </summary>
+                  <div className="space-y-5 border-t border-[#E2E8F0] px-4 py-5 sm:px-6">
+                    {phaseWeeks.map((week) => (
+                      <section key={week.number}>
+                        <h3 className="font-service text-sm font-semibold text-[#C45A00]">Week {week.number} <span className="ml-3 text-[#0F172A]">{week.focus}</span></h3>
+                        <div className="mt-3 space-y-4 pl-7">
+                          {week.modules.map((module) => (
+                            <div key={module.title}>
+                              <p className="font-display text-[10px] font-bold uppercase tracking-[0.12em] text-[#22409A]">{module.title}</p>
+                              <ul className="mt-2 space-y-2">
+                                {module.topics.map((topic) => <li key={topic} className="border-l-2 border-[#93C5FD] pl-3 text-sm leading-6 text-[#64748B]">{topic}</li>)}
+                              </ul>
+                            </div>
                           ))}
-                        </ul>
+                        </div>
                       </section>
                     ))}
                   </div>
-                </div>
-              </details>
-            ))}
+                </details>
+              );
+            })}
           </div>
         </div>
 

@@ -149,6 +149,7 @@ export function useMaskReveal(sectionRef, { immediate = false, triggerKey = '' }
 export const ServiceTransitionContext = createContext({
   openServiceWithTransition: null,
   openCourseWithTransition: null,
+  openBlogWithTransition: null,
 });
 
 export function useServiceTransition() {
