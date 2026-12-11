@@ -32,6 +32,279 @@ function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function escapePdfText(text) {
+  return String(text || '')
+    .replace(/[^\x20-\x7E]/g, '?')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+async function loadLogoJpegBytes(src) {
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = src;
+    });
+    const size = 160;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(img, 0, 0, size, size);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    const bin = atob(dataUrl.split(',')[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return { bytes, width: size, height: size };
+  } catch {
+    return null;
+  }
+}
+
+function getReceiptFormatLabel(file) {
+  const name = (file?.name || '').toLowerCase();
+  if (file?.type === 'application/pdf' || name.endsWith('.pdf')) return 'PDF Document';
+  if (name.endsWith('.doc') || name.endsWith('.docx')) return 'Word Document';
+  if (file?.type?.startsWith('image/')) {
+    const ext = file.type.split('/')[1]?.toUpperCase() || 'IMAGE';
+    return `Image (${ext === 'JPEG' ? 'JPG' : ext})`;
+  }
+  return 'Uploaded Document';
+}
+
+async function loadReceiptJpegBytes(src) {
+  if (!src) return null;
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = src;
+    });
+    const maxDim = 900;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const width = Math.max(1, Math.round((img.naturalWidth || 400) * scale));
+    const height = Math.max(1, Math.round((img.naturalHeight || 400) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const bin = atob(dataUrl.split(',')[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return { bytes, width, height };
+  } catch {
+    return null;
+  }
+}
+
+async function buildAdmissionPdfBlob(record, receiptPreviewUrl) {
+  const [logoImg, receiptImg] = await Promise.all([
+    loadLogoJpegBytes(SITE_INFO.logo),
+    loadReceiptJpegBytes(receiptPreviewUrl),
+  ]);
+
+  let dispW = 0;
+  let dispH = 0;
+  let extraH = 0;
+  if (receiptImg) {
+    const scale = Math.min(460 / receiptImg.width, 220 / receiptImg.height);
+    dispW = Math.round(receiptImg.width * scale);
+    dispH = Math.round(receiptImg.height * scale);
+    extraH = dispH + 46;
+  }
+  const pageH = 540 + extraH;
+  const dy = extraH;
+
+  const ops = [];
+  const rect = (x, y, w, h, r, g, b, fill = true) => {
+    ops.push(`${r} ${g} ${b} ${fill ? 'rg' : 'RG'}`);
+    ops.push(`${x} ${y} ${w} ${h} re ${fill ? 'f' : 'S'}`);
+  };
+  const poly = (pts, r, g, b) => {
+    ops.push(`${r} ${g} ${b} rg`);
+    ops.push(`${pts[0][0]} ${pts[0][1]} m`);
+    for (let i = 1; i < pts.length; i += 1) {
+      ops.push(`${pts[i][0]} ${pts[i][1]} l`);
+    }
+    ops.push('h f');
+  };
+  const line = (x1, y1, x2, y2, w, r, g, b) => {
+    ops.push(`${w} w`);
+    ops.push(`${r} ${g} ${b} RG`);
+    ops.push(`${x1} ${y1} m ${x2} ${y2} l S`);
+  };
+  const text = (str, x, y, size, bold, r, g, b) => {
+    ops.push('BT');
+    ops.push(`${bold ? '/F2' : '/F1'} ${size} Tf`);
+    ops.push(`${r} ${g} ${b} rg`);
+    ops.push(`1 0 0 1 ${x} ${y} Tm`);
+    ops.push(`(${escapePdfText(str)}) Tj`);
+    ops.push('ET');
+  };
+
+  // Top slanted geometric ribbon (official Kitwosd letterhead)
+  poly([[0, 524 + dy], [130, 524 + dy], [116, pageH], [0, pageH]], 0.055, 0.647, 0.914);
+  poly([[116, 524 + dy], [595, 524 + dy], [595, pageH], [130, pageH]], 0.133, 0.251, 0.604);
+
+  // Left logo PNG (or fallback mark)
+  if (logoImg) {
+    ops.push('q');
+    ops.push(`56 0 0 56 44 ${439 + dy} cm`);
+    ops.push('/Im1 Do');
+    ops.push('Q');
+  } else {
+    rect(44, 440 + dy, 54, 54, 0.133, 0.251, 0.604, true);
+    text('<kw/>', 52, 468 + dy, 12, true, 1, 1, 1);
+  }
+
+  // Company title
+  text('KITWOSD IT SUPPORT', 108, 476 + dy, 15, true, 0.11, 0.19, 0.42);
+  text('CENTER PVT.LTD', 108, 456 + dy, 15, true, 0.11, 0.19, 0.42);
+
+  // Right-aligned contact block
+  text('PAN : 609969946', 452, 490 + dy, 9.5, true, 0.11, 0.19, 0.42);
+  text('Gwarko, Lalitpur, Nepal', 442, 475 + dy, 9, false, 0.28, 0.33, 0.41);
+  text('www.kitwosd.com', 462, 462 + dy, 9, false, 0.28, 0.33, 0.41);
+  text('info@kitwosd.com', 464, 449 + dy, 9, false, 0.28, 0.33, 0.41);
+  text('+977-9801095004', 462, 436 + dy, 9, false, 0.28, 0.33, 0.41);
+
+  // Letterhead divider
+  line(44, 422 + dy, 551, 422 + dy, 1.2, 0.133, 0.251, 0.604);
+
+  // Subject
+  text('Subject: Edukit Admission Application', 44, 392 + dy, 11.5, true, 0.06, 0.09, 0.16);
+  text(
+    'This document records the admission details submitted for Edukit : The Educational Hub.',
+    44,
+    372 + dy,
+    10,
+    false,
+    0.25,
+    0.3,
+    0.38
+  );
+
+  // Structured application rows
+  const rows = [
+    ['Full Name', record.name],
+    ['Phone Number', record.phone],
+    ['Email Address', record.email],
+    ['Interested Course(s)', record.courses.join(', ')],
+    ['Preferred Shift', record.shift],
+    ['Class Mode', record.mode],
+    ...(!receiptImg ? [['Payment Receipt', record.receiptFormat]] : []),
+    ['Terms & Conditions', 'Accepted (85%+ attendance, non-refundable fee, office rules)'],
+  ];
+
+  let y = 344 + dy;
+  for (let i = 0; i < rows.length; i += 1) {
+    y -= 30;
+    rect(44, y, 507, 30, i % 2 === 0 ? 0.973 : 1, i % 2 === 0 ? 0.98 : 1, i % 2 === 0 ? 0.988 : 1, true);
+    ops.push('0.6 w');
+    rect(44, y, 507, 30, 0.886, 0.91, 0.941, false);
+    text(rows[i][0], 56, y + 11, 10, true, 0.28, 0.33, 0.41);
+    text(rows[i][1], 195, y + 11, 10, false, 0.06, 0.09, 0.16);
+  }
+
+  // Real uploaded receipt image embedded directly in the PDF
+  if (receiptImg) {
+    const labelY = y - 22;
+    text('Payment Receipt:', 44, labelY, 10, true, 0.11, 0.19, 0.42);
+    const imgY = labelY - 10 - dispH;
+    ops.push('0.6 w');
+    rect(44, imgY, dispW + 4, dispH + 4, 0.886, 0.91, 0.941, false);
+    ops.push('q');
+    ops.push(`${dispW} 0 0 ${dispH} 46 ${imgY + 2} cm`);
+    ops.push('/Im2 Do');
+    ops.push('Q');
+  }
+
+  // Bottom-right slanted geometric ribbon
+  poly([[320, 0], [595, 0], [595, 22], [336, 22]], 0.133, 0.251, 0.604);
+  poly([[390, 0], [595, 0], [595, 22], [406, 22]], 0.055, 0.647, 0.914);
+
+  const enc = new TextEncoder();
+  const streamBytes = enc.encode(ops.join('\n'));
+  const xObjEntries = [];
+  if (logoImg) xObjEntries.push('/Im1 7 0 R');
+  if (receiptImg) xObjEntries.push(`/Im2 ${logoImg ? 8 : 7} 0 R`);
+  const xObjRes = xObjEntries.length > 0 ? ` /XObject << ${xObjEntries.join(' ')} >>` : '';
+
+  const chunks = [];
+  const offsets = [0];
+  let len = 0;
+  const pushStr = (s) => {
+    const b = enc.encode(s);
+    chunks.push(b);
+    len += b.length;
+  };
+  const pushBytes = (b) => {
+    chunks.push(b);
+    len += b.length;
+  };
+
+  pushStr('%PDF-1.4\n');
+  const addObj = (id, bodyStr, binaryStream = null) => {
+    offsets[id] = len;
+    pushStr(`${id} 0 obj\n${bodyStr}`);
+    if (binaryStream) {
+      pushBytes(binaryStream);
+      pushStr('\nendstream\nendobj\n');
+    } else {
+      pushStr('\nendobj\n');
+    }
+  };
+
+  addObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  addObj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  addObj(
+    3,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 ${pageH}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >>${xObjRes} >> /Contents 6 0 R >>`
+  );
+  addObj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  addObj(5, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  addObj(6, `<< /Length ${streamBytes.length} >>\nstream\n`, streamBytes);
+  let nextId = 7;
+  if (logoImg) {
+    addObj(
+      nextId,
+      `<< /Type /XObject /Subtype /Image /Width ${logoImg.width} /Height ${logoImg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoImg.bytes.length} >>\nstream\n`,
+      logoImg.bytes
+    );
+    nextId += 1;
+  }
+  if (receiptImg) {
+    addObj(
+      nextId,
+      `<< /Type /XObject /Subtype /Image /Width ${receiptImg.width} /Height ${receiptImg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${receiptImg.bytes.length} >>\nstream\n`,
+      receiptImg.bytes
+    );
+    nextId += 1;
+  }
+
+  const objCount = nextId;
+  const xrefOffset = len;
+  let xref = `xref\n0 ${objCount}\n0000000000 65535 f \n`;
+  for (let i = 1; i < objCount; i += 1) {
+    xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  xref += `trailer\n<< /Size ${objCount} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  pushStr(xref);
+
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
 function AnimatedSelect({ id, value, placeholder, options, onChange, triggerClass }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -62,9 +335,8 @@ function AnimatedSelect({ id, value, placeholder, options, onChange, triggerClas
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`${triggerClass} mt-0 flex cursor-pointer items-center justify-between text-left ${
-          open ? 'border-[#22409A] ring-2 ring-[#BFDBFE]' : ''
-        }`}
+        className={`${triggerClass} mt-0 flex cursor-pointer items-center justify-between text-left ${open ? 'border-[#22409A] ring-2 ring-[#BFDBFE]' : ''
+          }`}
       >
         <span className={value ? 'text-[#0F172A]' : 'text-[#94A3B8]'}>
           {value || placeholder}
@@ -72,9 +344,8 @@ function AnimatedSelect({ id, value, placeholder, options, onChange, triggerClas
         <svg
           viewBox="0 0 20 20"
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200 ${
-            open ? 'rotate-180 text-[#22409A]' : ''
-          }`}
+          className={`h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200 ${open ? 'rotate-180 text-[#22409A]' : ''
+            }`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
@@ -105,11 +376,10 @@ function AnimatedSelect({ id, value, placeholder, options, onChange, triggerClas
                       onChange(opt);
                       setOpen(false);
                     }}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                      selected
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${selected
                         ? 'bg-[#EFF6FF] font-semibold text-[#22409A]'
                         : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
-                    }`}
+                      }`}
                   >
                     <span>{opt}</span>
                     {selected && (
@@ -151,6 +421,8 @@ export default function AdmissionPage() {
   const [paymentPreviewUrl, setPaymentPreviewUrl] = useState('');
   const [errors, setErrors] = useState({});
   const [submittedRecord, setSubmittedRecord] = useState(null);
+  const [pdfUrl, setPdfUrl] = useState('');
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
@@ -161,6 +433,12 @@ export default function AdmissionPage() {
       if (paymentPreviewUrl) URL.revokeObjectURL(paymentPreviewUrl);
     };
   }, [paymentPreviewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    };
+  }, [pdfUrl]);
 
   const handleSelectFile = (file) => {
     if (!file) return;
@@ -199,10 +477,13 @@ export default function AdmissionPage() {
     setAgreedTerms(false);
     removePaymentFile();
     setErrors({});
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    setPdfUrl('');
+    setPdfPreviewOpen(false);
     setSubmittedRecord(null);
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
 
@@ -252,37 +533,24 @@ export default function AdmissionPage() {
     }
 
     setErrors({});
-    setSubmittedRecord({
+    const record = {
       name: name.trim(),
       phone: phone.trim(),
       email: email.trim() || 'Not provided',
       courses: coursesList,
       shift: resolvedShift,
       mode,
-      fileName: paymentFile.name,
-      fileSize: formatFileSize(paymentFile.size),
-    });
-  };
-
-  const buildMailtoHref = () => {
-    if (!submittedRecord) return `mailto:${SITE_INFO.email}`;
-    const body = [
-      'Edu-kit Admission Application',
-      '-----------------------------',
-      `Name: ${submittedRecord.name}`,
-      `Phone: ${submittedRecord.phone}`,
-      `Email: ${submittedRecord.email}`,
-      `Courses: ${submittedRecord.courses.join(', ')}`,
-      `Preferred Shift: ${submittedRecord.shift}`,
-      `Class Mode: ${submittedRecord.mode}`,
-      `Payment Proof Attached Locally: ${submittedRecord.fileName} (${submittedRecord.fileSize})`,
-      '',
-      'Note: Please attach your payment screenshot file in your email client before sending.',
-    ].join('\n');
-
-    return `mailto:${SITE_INFO.email}?subject=${encodeURIComponent(
-      `Edu-kit Admission: ${submittedRecord.name} (${submittedRecord.courses.join(', ')})`
-    )}&body=${encodeURIComponent(body)}`;
+      receiptFormat: getReceiptFormatLabel(paymentFile),
+      isPdf:
+        paymentFile.type === 'application/pdf' ||
+        paymentFile.name.toLowerCase().endsWith('.pdf'),
+      submittedAt: new Date().toLocaleString(),
+    };
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    const blob = await buildAdmissionPdfBlob(record, paymentPreviewUrl);
+    setPdfUrl(URL.createObjectURL(blob));
+    setPdfPreviewOpen(false);
+    setSubmittedRecord(record);
   };
 
   const inputClass =
@@ -336,25 +604,6 @@ export default function AdmissionPage() {
                     </li>
                   ))}
                 </ol>
-
-                <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm transition hover:border-[#22409A]/40">
-                  <input
-                    type="checkbox"
-                    checked={agreedTerms}
-                    onChange={(e) => {
-                      setAgreedTerms(e.target.checked);
-                      setErrors((prev) => ({ ...prev, terms: undefined }));
-                    }}
-                    className="mt-0.5 h-4 w-4 accent-[#22409A]"
-                  />
-                  <span className="font-medium text-[#0F172A]">
-                    I have read and accept the Terms &amp; Conditions above{' '}
-                    <span className="text-[#DC2626]">*</span>
-                  </span>
-                </label>
-                {errors.terms && (
-                  <p className="mt-2 text-xs font-medium text-[#DC2626]">{errors.terms}</p>
-                )}
               </div>
             </motion.div>
 
@@ -428,20 +677,49 @@ export default function AdmissionPage() {
                     <dt className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                       Payment Receipt
                     </dt>
-                    <dd className="mt-1 font-medium text-[#0F172A]">
-                      {submittedRecord.fileName} ({submittedRecord.fileSize})
+                    <dd className="mt-2">
+                      {paymentPreviewUrl ? (
+                        <img
+                          src={paymentPreviewUrl}
+                          alt="Uploaded payment screenshot"
+                          className="max-h-56 w-auto rounded-xl border border-[#CBD5E1] bg-white object-contain p-1 shadow-xs"
+                        />
+                      ) : (
+                        <div className="inline-flex items-center gap-3 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5">
+                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#FEE2E2] text-xs font-extrabold text-[#DC2626]">
+                            {submittedRecord.isPdf ? 'PDF' : 'DOC'}
+                          </span>
+                          <p className="text-sm font-semibold text-[#0F172A]">
+                            {submittedRecord.receiptFormat}
+                          </p>
+                        </div>
+                      )}
                     </dd>
                   </div>
                 </dl>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <a
-                    href={buildMailtoHref()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#22409A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2563EB]"
-                  >
-                    Email Application to Edu-kit
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
+                  {pdfUrl && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setPdfPreviewOpen(true)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#22409A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2563EB]"
+                      >
+                        View PDF
+                      </button>
+                      <a
+                        href={pdfUrl}
+                        download={`edukit-admission-${submittedRecord.name
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-|-$/g, '') || 'form'}.pdf`}
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#22409A]/30 bg-[#EFF6FF] px-5 py-3 text-sm font-bold text-[#22409A] transition hover:bg-[#22409A] hover:text-white"
+                      >
+                        Download PDF
+                      </a>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={handleClearForm}
@@ -450,6 +728,60 @@ export default function AdmissionPage() {
                     Submit Another Response
                   </button>
                 </div>
+
+                <AnimatePresence>
+                  {pdfPreviewOpen && pdfUrl && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="fixed inset-0 z-[95] flex items-center justify-center bg-[#0F172A]/55 p-4 backdrop-blur-sm"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Admission Form PDF Viewer"
+                      onClick={() => setPdfPreviewOpen(false)}
+                    >
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                        transition={{ duration: 0.2, ease: EASE_OUT }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_32px_90px_-20px_rgba(15,23,42,0.45)]"
+                      >
+                        <div className="flex items-center justify-between gap-4 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5">
+                          <span className="font-display text-sm font-bold text-[#0F172A]">
+                            Admission Form PDF
+                          </span>
+                          <div className="flex items-center gap-3">
+                            <a
+                              href={pdfUrl}
+                              download={`edukit-admission-${submittedRecord.name
+                                .toLowerCase()
+                                .replace(/[^a-z0-9]+/g, '-')
+                                .replace(/^-|-$/g, '') || 'form'}.pdf`}
+                              className="rounded-lg bg-[#22409A] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#2563EB]"
+                            >
+                              Download PDF
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => setPdfPreviewOpen(false)}
+                              className="cursor-pointer rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#22409A] hover:text-[#22409A]"
+                            >
+                              Close
+                            </button>
+                          </div>
+                        </div>
+                        <iframe
+                          src={pdfUrl}
+                          title="Edu-kit Admission Form PDF"
+                          className="h-[70vh] w-full bg-white"
+                        />
+                      </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -691,6 +1023,28 @@ export default function AdmissionPage() {
                   )}
                   {errors.paymentFile && (
                     <p className="mt-2 text-xs font-medium text-[#DC2626]">{errors.paymentFile}</p>
+                  )}
+                </div>
+
+                {/* Terms & Conditions acknowledgment */}
+                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm sm:px-7">
+                  <label className="flex cursor-pointer items-start gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={agreedTerms}
+                      onChange={(e) => {
+                        setAgreedTerms(e.target.checked);
+                        setErrors((prev) => ({ ...prev, terms: undefined }));
+                      }}
+                      className="mt-0.5 h-4 w-4 accent-[#22409A]"
+                    />
+                    <span className="font-medium text-[#0F172A]">
+                      I have read and accept the Terms &amp; Conditions above{' '}
+                      <span className="text-[#DC2626]">*</span>
+                    </span>
+                  </label>
+                  {errors.terms && (
+                    <p className="mt-2 text-xs font-medium text-[#DC2626]">{errors.terms}</p>
                   )}
                 </div>
 
