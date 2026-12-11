@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ARTICLES } from '../../data/kitwosd';
 import { ArrowRight } from '../Primitives';
+import { useServiceTransition } from '../../utils/vasariTransition';
 
 const EASE = [0.16, 1, 0.3, 1];
 const RING_EASE = [0.45, 0, 0.12, 1];
@@ -23,7 +24,7 @@ export default function BlogExperience() {
   const [cameraPitch, setCameraPitch] = useState(0);
   const [showRing, setShowRing] = useState(false);
   const reducedMotion = useReducedMotion();
-  const navigate = useNavigate();
+  const { openBlogWithTransition } = useServiceTransition();
   const stageRef = useRef(null);
   const dragStart = useRef(null);
   const lastWheelTime = useRef(0);
@@ -120,8 +121,8 @@ export default function BlogExperience() {
             key="journal-intro"
             initial={{ opacity: 0, x: reducedMotion ? 0 : 0 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: reducedMotion ? 0 : '-18%' }}
-            transition={{ duration: reducedMotion ? 0.01 : 0.75, ease: EASE }}
+            exit={{ opacity: 0, x: reducedMotion ? 0 : '-100%' }}
+            transition={{ duration: reducedMotion ? 0.01 : 2, ease: EASE }}
             className="relative flex min-h-[calc(100svh-var(--header-h))] items-center border-b border-[#E1E7F0] px-5 py-14 sm:px-8 lg:px-12"
           >
             <div
@@ -243,10 +244,12 @@ export default function BlogExperience() {
                       key={article.id}
                       data-ring-card=""
                       type="button"
-                      onClick={() => {
+                      onClick={(event) => {
                         if (suppressClick.current) return;
                         if (index !== activeIndex) {
                           moveTo(index);
+                        } else {
+                          openBlogWithTransition?.(article, event.currentTarget);
                         }
                       }}
                       aria-label={
@@ -346,7 +349,7 @@ export default function BlogExperience() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate(`/blog/${activeArticle.id}`)}
+                    onClick={(event) => openBlogWithTransition?.(activeArticle, event.currentTarget)}
                     className="font-display group mt-4 inline-flex items-center gap-3 rounded-xl bg-[#23469B] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(35,70,155,0.65)] transition hover:-translate-y-0.5 hover:bg-[#1B397F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#23469B] focus-visible:ring-offset-2 sm:mt-6 sm:px-5 sm:py-3"
                   >
                     Read the story
@@ -470,6 +473,10 @@ export default function BlogExperience() {
                     </p>
                     <Link
                       to={`/blog/${article.id}`}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        openBlogWithTransition?.(article, event.currentTarget);
+                      }}
                       className="font-display mt-5 inline-flex items-center gap-2 rounded-md text-xs font-semibold text-[#23469B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9]"
                     >
                       Read article

@@ -109,6 +109,19 @@ export function ServiceTransitionProvider({ children }) {
     [startTransition]
   );
 
+  const openBlogWithTransition = useCallback(
+    (article, cardEl) => startTransition({
+      id: article.id,
+      href: `/blog/${article.id}`,
+      label: article.title,
+      desc: article.excerpt,
+      specLabel: 'JOURNAL ARTICLE',
+      specValue: article.readTime,
+      duration: article.readTime,
+    }, cardEl, 'blog'),
+    [startTransition]
+  );
+
   const transitionKey = transition?.key ?? null;
 
   useEffect(() => {
@@ -191,8 +204,8 @@ export function ServiceTransitionProvider({ children }) {
   }, [clearTimersAndAnims, transitionKey]);
 
   const contextValue = useMemo(
-    () => ({ openServiceWithTransition, openCourseWithTransition }),
-    [openCourseWithTransition, openServiceWithTransition]
+    () => ({ openServiceWithTransition, openCourseWithTransition, openBlogWithTransition }),
+    [openBlogWithTransition, openCourseWithTransition, openServiceWithTransition]
   );
 
   const activeItem = transition?.item;
@@ -222,7 +235,7 @@ export function ServiceTransitionProvider({ children }) {
                 }}
                 className="vasari-mask-line vasari-lbl text-[#22409A]"
               >
-                {SITE_INFO.brand.toUpperCase()} — {activeKind === 'course' ? 'EDU-KIT COURSE' : 'SERVICE'}
+                {SITE_INFO.brand.toUpperCase()} — {activeKind === 'course' ? 'EDU-KIT COURSE' : activeKind === 'blog' ? 'JOURNAL' : 'SERVICE'}
               </span>
             </div>
             <div className="vasari-mask">
