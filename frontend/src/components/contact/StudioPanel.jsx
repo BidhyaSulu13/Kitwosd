@@ -11,189 +11,152 @@ const PANEL_EASE = [0.16, 1, 0.3, 1];
 const VW = 420;
 const VH = 340;
 const CX = 210;
-const CY = 205;
-const M_PER_PX = 3.2;
-const TIME_SCALE = 8.5;
-const SPEED_LIMIT = 40;
+const CY = 178;
+const M_PER_PX = 1.06; // Exact zoom-17 Web Mercator scale at 27.66° N (~1.06 m/unit)
 const ACCENT = '#38BDF8';
-const ACCENT_CORE = '#2563EB';
+const DRAW_DURATION_SEC = 14.0;
+const HOLD_DURATION_SEC = 4.5;
 
-const GWARKO_ROUTE_PTS = [
-  [320, 1020],
-  [320, 840],
-  [560, 840],
-  [560, 560],
-  [710, 420],
-  [710, 220],
+// Web Mercator Zoom-17 base + 81 Zoom-18 HD Esri World Imagery sub-tiles along Gwarko Flyover -> Kitwosd HQ
+const SAT_Z = 17;
+const SAT_TS = 256;
+const SAT_OX = 96602;
+const SAT_OY = 55046;
+const SAT_TX_RANGE = [96602, 96603, 96604, 96605, 96606, 96607, 96608, 96609, 96610, 96611, 96612];
+const SAT_TY_RANGE = [55045, 55046, 55047, 55048, 55049, 55050, 55051, 55052];
+
+const SAT18_Z = 18;
+const SAT18_TS = SAT_TS / 2;
+const SAT18_CORRIDOR_TILES = [
+  [193207, 110092], [193207, 110093], [193207, 110094],
+  [193208, 110092], [193208, 110093], [193208, 110094], [193208, 110095],
+  [193209, 110092], [193209, 110093], [193209, 110094], [193209, 110095],
+  [193210, 110092], [193210, 110093], [193210, 110094], [193210, 110095], [193210, 110096],
+  [193211, 110093], [193211, 110094], [193211, 110095], [193211, 110096],
+  [193212, 110093], [193212, 110094], [193212, 110095], [193212, 110096], [193212, 110097],
+  [193213, 110094], [193213, 110095], [193213, 110096], [193213, 110097],
+  [193214, 110095], [193214, 110096], [193214, 110097], [193214, 110098],
+  [193215, 110095], [193215, 110096], [193215, 110097], [193215, 110098], [193215, 110099],
+  [193216, 110096], [193216, 110097], [193216, 110098], [193216, 110099], [193216, 110100],
+  [193217, 110096], [193217, 110097], [193217, 110098], [193217, 110099], [193217, 110100], [193217, 110101],
+  [193218, 110097], [193218, 110098], [193218, 110099], [193218, 110100], [193218, 110101], [193218, 110102],
+  [193219, 110099], [193219, 110100], [193219, 110101], [193219, 110102], [193219, 110103],
+  [193220, 110099], [193220, 110100], [193220, 110101], [193220, 110102], [193220, 110103], [193220, 110104],
+  [193221, 110100], [193221, 110101], [193221, 110102], [193221, 110103], [193221, 110104],
+  [193222, 110101], [193222, 110102], [193222, 110103], [193222, 110104],
+  [193223, 110102], [193223, 110103], [193223, 110104],
+  [193224, 110102], [193224, 110103], [193224, 110104],
 ];
 
-const GWARKO_STREETS = [
-  'Ring Rd · NH39',
-  'Gwarko Chowk',
-  'Gwarko–Imadol Rd',
-  'NH15 Corridor',
-  'Near NMB Bank',
+/**
+ * Verbatim 63-node OSRM polyline along the main highway NH15 (Gwarko–Lamatar Rd),
+ * starting directly at Gwarko Flyover (27.666696° N, 85.332039° E) and tracing every curve
+ * on the asphalt road straight to 27.657597336666804° N, 85.3473251202386° E (Kitwosd HQ).
+ */
+const NH15_ROUTE_PTS = [
+  [626.5, 235.5], [645.7, 248.9], [650.6, 252.3], [657.6, 257.1],
+  [680.5, 273.6], [694.8, 282.4], [721.1, 295.2], [755.0, 311.6],
+  [767.2, 317.1], [786.2, 325.8], [792.2, 328.4], [842.6, 349.3],
+  [853.7, 353.9], [871.8, 359.3], [890.3, 362.6], [903.0, 364.0],
+  [922.2, 367.0], [923.5, 367.4], [943.9, 373.6], [983.1, 389.8],
+  [1005.3, 397.1], [1015.4, 401.5], [1023.7, 406.5], [1035.7, 415.4],
+  [1050.5, 429.6], [1084.9, 454.3], [1128.2, 482.3], [1172.2, 507.7],
+  [1208.3, 526.8], [1218.7, 533.4], [1295.7, 584.5], [1339.6, 611.4],
+  [1347.8, 616.1], [1358.5, 623.3], [1414.8, 661.9], [1519.4, 727.5],
+  [1551.0, 747.4], [1573.1, 755.1], [1606.3, 760.5], [1627.3, 769.9],
+  [1631.4, 771.9], [1639.5, 779.0], [1645.3, 788.3], [1664.0, 819.0],
+  [1676.3, 843.0], [1690.1, 890.5], [1701.5, 918.0], [1726.3, 970.8],
+  [1741.5, 991.4], [1755.7, 1004.3], [1775.5, 1015.5], [1820.6, 1040.4],
+  [1839.3, 1049.0], [1894.5, 1069.5], [1959.1, 1092.6], [1988.1, 1104.0],
+  [1999.9, 1109.0], [2018.3, 1122.1], [2027.8, 1133.9], [2038.2, 1148.8],
+  [2041.7, 1154.6], [2060.0, 1181.2], [2051.3, 1193.0],
 ];
 
-const GRID_X = [60, 190, 320, 440, 560, 710, 840, 970, 1100];
-const GRID_Y = [100, 220, 320, 420, 560, 700, 840, 960, 1080, 1200];
-
-// Crisp city building parcels flanking Gwarko Chowk, NH15, and Imadol blocks
-const MAP_BLOCKS = [
-  [215, 745, 86, 68],
-  [215, 872, 84, 72],
-  [360, 745, 92, 68],
-  [360, 872, 165, 68],
-  [465, 600, 72, 105],
-  [465, 455, 72, 112],
-  [596, 600, 84, 110],
-  [596, 738, 110, 78],
-  [596, 455, 68, 72],
-  [596, 338, 78, 88],
-  [596, 192, 82, 108],
-  [745, 200, 88, 92],
-  [745, 325, 96, 78],
-  [745, 445, 86, 86],
-  [465, 320, 90, 92],
-  [465, 190, 90, 96],
-  [345, 595, 92, 108],
-  [345, 455, 92, 106],
-  [860, 205, 84, 92],
-  [860, 330, 84, 88],
+// NH15 continuation south-east beyond Kitwosd HQ toward Imadol Tempo Park
+const NH15_CONTINUATION_PTS = [
+  [2060.0, 1181.2],
+  [2081.5, 1199.5],
+  [2147.6, 1284.1],
+  [2212.6, 1356.8],
+  [2243.5, 1403.0],
+  [2269.8, 1462.7],
+  [2468.0, 1436.9],
 ];
 
+// Verbatim OSRM Ring Road (NH39) polyline passing over Gwarko Flyover
+const RING_ROAD_PTS = [
+  [197.4, 824.2], [333.3, 637.0], [358.8, 601.9], [420.6, 519.4],
+  [446.0, 484.4], [463.4, 460.2], [485.9, 428.4], [510.1, 395.6],
+  [531.1, 366.7], [565.6, 319.6], [585.0, 292.3], [606.3, 263.8],
+  [626.5, 235.5], [633.2, 226.7], [645.0, 211.3], [672.9, 179.3],
+  [706.3, 148.8], [758.3, 112.8], [797.4, 90.0], [889.5, 33.9],
+  [1057.9, -67.9], [1192.5, -148.1],
+];
+
+// Verified OSM / Nominatim Lalitpur landmarks
 const MAP_LANDMARKS = [
-  { x: 320, y: 980, label: 'Gwarko Chowk', sub: 'Ring Rd', tone: '#94A3B8' },
-  { x: 525, y: 695, label: 'Balkumari Link', sub: '', tone: '#64748B' },
-  { x: 762, y: 245, label: 'NMB Bank', sub: 'Imadol', tone: '#38BDF8' },
-  { x: 790, y: 365, label: 'Imadol', sub: '44700', tone: '#94A3B8' },
+  { x: 626.5, y: 235.5, label: 'Gwarko Flyover', tone: '#93C5FD' },
+  { x: 375.2, y: 402.0, label: 'B & B Hospital', tone: '#F472B6' },
+  { x: 796.6, y: 431.9, label: 'KIST Medical College', tone: '#F472B6' },
+  { x: 1296.6, y: 606.9, label: 'Rata Makai Chowk', tone: '#FBBF24' },
+  { x: 1621.0, y: 751.9, label: 'Krishna Mandir', tone: '#FBBF24' },
+  { x: 1321.8, y: 1158.8, label: 'Imadol Swimming Pool', tone: '#38BDF8' },
+  { x: 2058.9, y: 1147.9, label: 'Nabil Bank · Bocha', tone: '#38BDF8' },
+  { x: 2468.0, y: 1436.9, label: 'Imadol Tempo Park', tone: '#34D399' },
+];
+
+// Checkpoints along NH15 starting at Gwarko Flyover
+const ROUTE_WAYPOINTS = [
+  { id: 'gwarko', label: 'Gwarko Flyover', pct: 0 },
+  { id: 'ratamakai', label: 'Rata Makai', pct: 0.43 },
+  { id: 'krishna', label: 'Krishna Mandir', pct: 0.61 },
+  { id: 'hq', label: 'Kitwosd HQ', pct: 1 },
 ];
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const easeInOutSine = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+const easeSteadyDraw = (t) => t * 0.65 + easeInOutSine(t) * 0.35;
 
-function buildRoute(pts, streets, r = 32) {
-  const s = [pts[0]];
-  const marks = [];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [ax, ay] = pts[i - 1];
-    const [bx, by] = pts[i];
-    const [cx, cy] = pts[i + 1];
-    const l1 = Math.hypot(bx - ax, by - ay);
-    const l2 = Math.hypot(cx - bx, cy - by);
-    if (l1 < 1 || l2 < 1) continue;
-    const rr = Math.min(r, l1 / 2, l2 / 2);
-    const p1 = [bx - ((bx - ax) / l1) * rr, by - ((by - ay) / l1) * rr];
-    const p2 = [bx + ((cx - bx) / l2) * rr, by + ((cy - by) / l2) * rr];
-    const cross = (bx - ax) * (cy - by) - (by - ay) * (cx - bx);
-    const dot =
-      ((bx - ax) * (cx - bx) + (by - ay) * (cy - by)) / (l1 * l2);
-
-    for (let k = 0; k <= 8; k++) {
-      const t = k / 8;
-      const u = 1 - t;
-      s.push([
-        u * u * p1[0] + 2 * u * t * bx + t * t * p2[0],
-        u * u * p1[1] + 2 * u * t * by + t * t * p2[1],
-      ]);
-      if (k === 4) {
-        marks.push({
-          i: s.length - 1,
-          dir: dot > 0.94 ? 'straight' : cross > 0 ? 'right' : 'left',
-          street: streets[i] ?? 'Gwarko–Imadol Rd',
-        });
-      }
-    }
-  }
-  s.push(pts[pts.length - 1]);
+function buildExactPolyline(pts) {
   const cum = [0];
-  for (let i = 1; i < s.length; i++) {
+  for (let i = 1; i < pts.length; i++) {
     cum.push(
-      cum[i - 1] + Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])
+      cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
     );
   }
   return {
-    d:
-      'M' +
-      s.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L'),
-    samples: s,
+    d: 'M' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L'),
+    pts,
     cum,
     total: cum[cum.length - 1],
-    turns: marks.map((m) => ({
-      at: cum[m.i],
-      dir: m.dir,
-      street: m.street,
-    })),
     start: pts[0],
     end: pts[pts.length - 1],
   };
 }
 
-function pointAt(route, d) {
-  const { samples: s, cum } = route;
+function samplePolyline(poly, d) {
+  const { pts, cum } = poly;
   let i = 1;
   while (i < cum.length - 1 && cum[i] < d) i++;
   const span = cum[i] - cum[i - 1] || 1;
   const t = clamp((d - cum[i - 1]) / span, 0, 1);
   return {
-    x: s[i - 1][0] + (s[i][0] - s[i - 1][0]) * t,
-    y: s[i - 1][1] + (s[i][1] - s[i - 1][1]) * t,
-    angle:
-      (Math.atan2(s[i][1] - s[i - 1][1], s[i][0] - s[i - 1][0]) * 180) /
-      Math.PI,
+    x: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t,
+    y: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t,
   };
 }
 
-const GWARKO_ROUTE = buildRoute(GWARKO_ROUTE_PTS, GWARKO_STREETS);
-
-function TurnGlyph({ kind, className, style }) {
-  if (kind === 'done') {
-    return (
-      <svg viewBox="0 0 24 24" className={className} style={style} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 21V4" />
-        <path d="M5 4h11l-2 4 2 4H5" />
-      </svg>
-    );
-  }
-  if (kind === 'left') {
-    return (
-      <svg viewBox="0 0 24 24" className={className} style={style} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 14 4 9l5-5" />
-        <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-      </svg>
-    );
-  }
-  if (kind === 'right') {
-    return (
-      <svg viewBox="0 0 24 24" className={className} style={style} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m15 14 5-5-5-5" />
-        <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" className={className} style={style} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m12 4-5 5M12 4l5 5M12 4v16" />
-    </svg>
-  );
-}
-
-const TURN_TEXT = {
-  left: 'Turn left',
-  right: 'Turn right',
-  straight: 'Continue',
-};
-
-function formatArrivalClock(etaMinutes) {
-  const t = new Date(Date.now() + etaMinutes * 60000);
-  const h = t.getHours() % 12 || 12;
-  const m = String(t.getMinutes()).padStart(2, '0');
-  return `${h}:${m} ${t.getHours() < 12 ? 'AM' : 'PM'}`;
-}
+const ROUTE_POLY = buildExactPolyline(NH15_ROUTE_PTS);
+const RING_SVG_PATH =
+  'M' + RING_ROAD_PTS.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L');
+const NH15_CONT_SVG_PATH =
+  'M' +
+  NH15_CONTINUATION_PTS.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L');
 
 /**
- * Left Contact Book Page (Page 01): visualizes the Gwarko -> Imadol street grid,
- * Ring Road roundabout, river curve, building blocks, and NMB Bank landmark with
- * live turn-by-turn navigation straight to Kitwosd IT Support Center.
+ * Left Contact Panel: North-Up HD Satellite Map starting at Gwarko Flyover
+ * and smoothly drawing the main NH15 route path directly onto Kitwosd HQ
+ * (27.657597336666804° N, 85.3473251202386° E).
  */
 export default function StudioPanel({
   isFormEngaged = false,
@@ -203,299 +166,248 @@ export default function StudioPanel({
   const reduce = useReducedMotion();
 
   const worldRef = useRef(null);
-  const aheadRef = useRef(null);
-  const glowRef = useRef(null);
-  const restartTimerRef = useRef(null);
+  const drawGlowRef = useRef(null);
+  const drawLineRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const badgeRefs = useRef([]);
 
-  const [moving, setMoving] = useState(true);
-  const [run, setRun] = useState(0);
+  const [playing, setPlaying] = useState(true);
   const [hud, setHud] = useState(() => ({
-    turn: 0,
-    dist: 420,
-    speed: 32,
-    eta: 5,
-    rem: 2.1,
-    done: false,
-    last: false,
-    clock: formatArrivalClock(5),
+    km: '0.0',
+    stepIdx: 0,
+    done: Boolean(reduce),
+    phase: reduce ? 'Route ready · NH15' : 'Starting at Gwarko Flyover',
   }));
 
   const simRef = useRef({
-    d: 0,
-    heading: null,
-    speed: 0,
-    t: 0,
-    done: false,
+    t: reduce ? DRAW_DURATION_SEC : 0,
+    camX: ROUTE_POLY.start[0] + 75,
+    camY: ROUTE_POLY.start[1] + 45,
+    camScale: 0.92,
     key: '',
   });
 
-  const liveRef = useRef({ moving, isFormEngaged });
+  const liveRef = useRef(playing);
   useEffect(() => {
-    liveRef.current = { moving, isFormEngaged };
-  }, [moving, isFormEngaged]);
-
-  useEffect(() => {
-    return () => {
-      if (restartTimerRef.current) window.clearTimeout(restartTimerRef.current);
-    };
-  }, []);
+    liveRef.current = playing;
+  }, [playing]);
 
   useAnimationFrame((_, delta) => {
     const s = simRef.current;
-    const r = GWARKO_ROUTE;
-    const { moving: isMoving } = liveRef.current;
+    const isPlaying = liveRef.current;
     const dt = Math.min(delta, 60) / 1000;
-    s.t += dt;
 
-    const next = r.turns.find((t) => t.at > s.d + 0.5);
-    const toTurn = (next ? next.at : r.total) - s.d;
-    const toEnd = r.total - s.d;
-
-    const cruise =
-      SPEED_LIMIT * 0.94 +
-      SPEED_LIMIT * 0.2 * Math.sin(s.t * 0.55) +
-      SPEED_LIMIT * 0.06 * Math.sin(s.t * 1.9);
-    const wantSpeed =
-      !isMoving || s.done
-        ? 0
-        : Math.min(cruise, 18 + toTurn * 0.72, 10 + toEnd * 0.68);
-    s.speed += (wantSpeed - s.speed) * Math.min(1, dt * 2.5);
-
-    if (isMoving && !s.done && !reduce) {
-      s.d = Math.min(
-        r.total,
-        s.d + ((s.speed / 3.6) * dt * TIME_SCALE) / M_PER_PX
-      );
-      if (s.d >= r.total - 0.5) {
-        s.done = true;
-        if (restartTimerRef.current) window.clearTimeout(restartTimerRef.current);
-        restartTimerRef.current = window.setTimeout(() => {
-          simRef.current.d = 0;
-          simRef.current.done = false;
-          simRef.current.heading = null;
-          setRun((n) => n + 1);
-        }, 2600);
+    if (reduce) {
+      s.t = DRAW_DURATION_SEC;
+    } else if (isPlaying) {
+      s.t += dt;
+      if (s.t >= DRAW_DURATION_SEC + HOLD_DURATION_SEC) {
+        s.t = 0;
       }
     }
 
-    const p = pointAt(r, s.d);
-    const wantHeading = -90 - p.angle;
-    if (s.heading == null) {
-      s.heading = wantHeading;
-    } else {
-      s.heading +=
-        ((((wantHeading - s.heading) % 360) + 540) % 360 - 180) *
-        Math.min(1, dt * 5.5);
-    }
+    const rawProgress = clamp(s.t / DRAW_DURATION_SEC, 0, 1);
+    const easedProgress = easeSteadyDraw(rawProgress);
+    const drawnLen = ROUTE_POLY.total * easedProgress;
+    const tip = samplePolyline(ROUTE_POLY, drawnLen);
+    const done = rawProgress >= 0.995;
+
+    // Camera starts zoomed closely on Gwarko Flyover and calmly pans along the drawing line at crisp street zoom (0.92 -> 0.64)
+    const startFocusX = ROUTE_POLY.start[0] + 75;
+    const startFocusY = ROUTE_POLY.start[1] + 45;
+    const endFocusX = ROUTE_POLY.end[0] - 35;
+    const endFocusY = ROUTE_POLY.end[1] - 20;
+
+    const startBlend = easeInOutSine(clamp((rawProgress - 0.04) / 0.16, 0, 1));
+    const endBlend = easeInOutSine(clamp((rawProgress - 0.82) / 0.18, 0, 1));
+    const zoomGlide = easeInOutSine(clamp((rawProgress - 0.08) / 0.85, 0, 1));
+    const followX = startFocusX + (tip.x - startFocusX) * startBlend;
+    const followY = startFocusY + (tip.y - startFocusY) * startBlend;
+    const wantX = followX + (endFocusX - followX) * endBlend;
+    const wantY = followY + (endFocusY - followY) * endBlend;
+    const wantScale = 0.92 - (0.92 - 0.64) * zoomGlide;
+
+    const camEase = Math.min(1, dt * 4.2);
+    s.camX += (wantX - s.camX) * camEase;
+    s.camY += (wantY - s.camY) * camEase;
+    s.camScale += (wantScale - s.camScale) * camEase;
 
     worldRef.current?.setAttribute(
       'transform',
-      `translate(${CX} ${CY}) rotate(${s.heading.toFixed(2)}) translate(${(-p.x).toFixed(1)} ${(-p.y).toFixed(1)})`
+      `translate(${CX} ${CY}) scale(${s.camScale.toFixed(4)}) translate(${(-s.camX).toFixed(1)} ${(-s.camY).toFixed(1)})`
     );
 
-    const dash = `${Math.max(0.01, r.total - s.d).toFixed(1)} ${(r.total + 20).toFixed(1)}`;
-    for (const el of [aheadRef.current, glowRef.current]) {
-      el?.setAttribute('stroke-dasharray', dash);
-      el?.setAttribute('stroke-dashoffset', (-s.d).toFixed(1));
+    const invLabelScale = clamp(1 / Math.sqrt(Math.max(0.18, s.camScale)), 1, 1.9);
+    const badgeScaleStr = `scale(${invLabelScale.toFixed(3)})`;
+    for (const el of badgeRefs.current) {
+      el?.setAttribute('transform', badgeScaleStr);
     }
 
-    const turn = Math.max(
-      0,
-      r.turns.findIndex((t) => t.at > s.d + 0.5)
+    // Draw line progressively from Gwarko Flyover strictly following NH15 vertices
+    const dashPattern = `${ROUTE_POLY.total.toFixed(1)} ${ROUTE_POLY.total.toFixed(1)}`;
+    const dashOffset = (ROUTE_POLY.total - drawnLen).toFixed(1);
+    for (const el of [drawGlowRef.current, drawLineRef.current]) {
+      if (el) {
+        el.setAttribute('stroke-dasharray', dashPattern);
+        el.setAttribute('stroke-dashoffset', dashOffset);
+      }
+    }
+
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${easedProgress.toFixed(4)})`;
+    }
+
+    const kmDrawn = ((drawnLen * M_PER_PX) / 1000).toFixed(1);
+    const stepIdx = ROUTE_WAYPOINTS.reduce(
+      (acc, wp, idx) => (easedProgress >= wp.pct - 0.03 ? idx : acc),
+      0
     );
-    const m = toTurn * M_PER_PX;
-    const dist =
-      m >= 1000
-        ? Math.round(m / 100) * 100
-        : m >= 100
-          ? Math.round(m / 10) * 10
-          : Math.round(m / 5) * 5;
-    const eta = Math.max(
-      1,
-      Math.ceil((toEnd * M_PER_PX) / (SPEED_LIMIT / 3.6) / 60)
-    );
-    const nextHud = {
-      turn,
-      dist,
-      speed: Math.round(s.speed),
-      eta,
-      rem: Math.round((toEnd * M_PER_PX) / 100) / 10,
-      done: s.done,
-      last: !next,
-      clock: formatArrivalClock(eta),
-    };
-    const key = `${nextHud.turn}|${nextHud.dist}|${nextHud.speed}|${nextHud.eta}|${nextHud.rem}|${nextHud.done}|${nextHud.last}`;
+    const phase = done
+      ? 'Kitwosd HQ · NH15 Bocha'
+      : easedProgress < 0.22
+        ? 'Starting at Gwarko Flyover'
+        : easedProgress < 0.65
+          ? 'Drawing along NH15 · Main Road'
+          : 'Approaching Nabil Bank & Kitwosd';
+
+    const key = `${kmDrawn}|${stepIdx}|${done}|${phase}`;
     if (key !== s.key) {
       s.key = key;
-      setHud(nextHud);
+      setHud({ km: kmDrawn, stepIdx, done, phase });
     }
   });
 
-  // Rich high-visibility dark vector cartography (parcels, Ring Rd roundabout, river bend, NH15, landmarks)
+  // North-Up Real Esri Satellite Tiles + Exact NH15 & Ring Rd Vectors
   const mapLayer = useMemo(
     () => (
       <g>
-        {/* Subtle coordinate map ground grid */}
-        <g stroke="#1E3A8A" strokeOpacity="0.22" strokeWidth="1" fill="none">
-          {GRID_X.map((x) => (
-            <line key={`gx${x}`} x1={x} x2={x} y1={-150} y2={1350} />
-          ))}
-          {GRID_Y.map((y) => (
-            <line key={`gy${y}`} y1={y} y2={y} x1={-150} x2={1300} />
-          ))}
-        </g>
+        <rect x="-400" y="-400" width="3400" height="2400" fill="#0B152C" />
 
-        {/* City architectural parcels / neighborhood blocks */}
-        <g fill="#152342" stroke="#25407A" strokeOpacity="0.55" strokeWidth="1.2">
-          {MAP_BLOCKS.map(([x, y, w, h], idx) => (
-            <rect key={idx} x={x} y={y} width={w} height={h} rx="6" />
-          ))}
-        </g>
-
-        {/* River curve & banks along Balkumari corridor */}
-        <path
-          d="M-120 680 C 170 610, 320 520, 445 360 S 770 140, 1340 100"
-          fill="none"
-          stroke="#1E40AF"
-          strokeOpacity="0.34"
-          strokeWidth="52"
-          strokeLinecap="round"
-        />
-        <path
-          d="M-120 680 C 170 610, 320 520, 445 360 S 770 140, 1340 100"
-          fill="none"
-          stroke="#38BDF8"
-          strokeOpacity="0.22"
-          strokeWidth="22"
-          strokeLinecap="round"
-        />
-
-        {/* Secondary street network */}
-        <g stroke="#293E6E" strokeLinecap="round" fill="none">
-          {GRID_X.map((x, i) => (
-            <line
-              key={`sx${x}`}
-              x1={x}
-              x2={x}
-              y1={-150}
-              y2={1350}
-              strokeWidth={i % 2 === 0 ? 12 : 8}
+        {/* Live Zoom-17 base tiles + 81 Zoom-18 HD corridor Esri World Imagery aerial tiles */}
+        <g style={{ filter: 'saturate(1.08) brightness(0.84) contrast(1.14)' }}>
+          {SAT_TY_RANGE.flatMap((ty) =>
+            SAT_TX_RANGE.map((tx) => (
+              <image
+                key={`z17-${tx}-${ty}`}
+                href={`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${SAT_Z}/${ty}/${tx}`}
+                x={(tx - SAT_OX) * SAT_TS}
+                y={(ty - SAT_OY) * SAT_TS}
+                width={SAT_TS}
+                height={SAT_TS}
+                preserveAspectRatio="none"
+              />
+            ))
+          )}
+          {SAT18_CORRIDOR_TILES.map(([tx18, ty18]) => (
+            <image
+              key={`z18-${tx18}-${ty18}`}
+              href={`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${SAT18_Z}/${ty18}/${tx18}`}
+              x={(tx18 - SAT_OX * 2) * SAT18_TS}
+              y={(ty18 - SAT_OY * 2) * SAT18_TS}
+              width={SAT18_TS}
+              height={SAT18_TS}
+              preserveAspectRatio="none"
             />
           ))}
-          {GRID_Y.map((y, i) => (
-            <line
-              key={`sy${y}`}
-              y1={y}
-              y2={y}
-              x1={-150}
-              x2={1300}
-              strokeWidth={i % 2 === 0 ? 12 : 8}
-            />
-          ))}
-          {/* Diagonal Lalitpur / Patan connector road */}
-          <line x1={1040} y1={860} x2={340} y2={160} strokeWidth="10" />
-          <line x1={-80} y1={980} x2={680} y2={980} strokeWidth="14" />
         </g>
 
-        {/* Primary Arterials (Ring Road & NH15 Gwarko–Imadol Rd) */}
+        {/* Subtle slate contrast veil for glowing route & UI contrast */}
+        <rect
+          x="-400"
+          y="-400"
+          width="3400"
+          height="2400"
+          fill="#091530"
+          fillOpacity="0.14"
+          pointerEvents="none"
+        />
+
+        {/* Ring Road NH39 & NH15 Continuation Baseline */}
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {/* Ring Rd NH39 corridor */}
-          <path d="M320 -100 L320 1300" stroke="#365392" strokeWidth="18" />
+          <path d={RING_SVG_PATH} stroke="#1E3A8A" strokeOpacity="0.34" strokeWidth="14" />
           <path
-            d="M320 -100 L320 1300"
-            stroke="#60A5FA"
-            strokeOpacity="0.24"
-            strokeWidth="2"
+            d={RING_SVG_PATH}
+            stroke="#FBBF24"
+            strokeOpacity="0.4"
+            strokeWidth="1.4"
             strokeDasharray="10 12"
           />
 
-          {/* Gwarko–Imadol Rd (NH15) */}
+          <path d={ROUTE_POLY.d} stroke="#0F172A" strokeOpacity="0.45" strokeWidth="13" />
+          <path d={NH15_CONT_SVG_PATH} stroke="#1E3A8A" strokeOpacity="0.3" strokeWidth="11" />
           <path
-            d="M320 840 L560 840 L560 560 L710 420 L710 140"
-            stroke="#365392"
-            strokeWidth="16"
-          />
-          <path
-            d="M320 840 L560 840 L560 560 L710 420 L710 140"
+            d={NH15_CONT_SVG_PATH}
             stroke="#93C5FD"
-            strokeOpacity="0.2"
-            strokeWidth="1.5"
+            strokeOpacity="0.32"
+            strokeWidth="1.4"
             strokeDasharray="8 10"
           />
-
-          {/* Gwarko Chowk Roundabout Island */}
-          <circle
-            cx="320"
-            cy="840"
-            r="26"
-            fill="#152342"
-            stroke="#4B6CB7"
-            strokeWidth="5"
-          />
-          <circle cx="320" cy="840" r="9" fill="#38BDF8" fillOpacity="0.45" />
         </g>
 
-        {/* Geographic Landmark Markers & Crisp World Labels */}
-        {MAP_LANDMARKS.map((lm) => (
-          <g key={lm.label} transform={`translate(${lm.x} ${lm.y})`}>
-            <circle r="4.5" fill={lm.tone} fillOpacity="0.85" />
-            <circle r="10" fill={lm.tone} fillOpacity="0.16" />
-            <text
-              x="11"
-              y="3"
-              fill="#CBD5E1"
-              fontSize="11"
-              fontWeight="600"
-              letterSpacing="0.04em"
-              style={{ fontFamily: 'inherit' }}
-            >
-              {lm.label}
+        {/* Highway Route Shields (NH39 & NH15) */}
+        <g transform="translate(510.1 395.6)">
+          <g ref={(el) => { badgeRefs.current[MAP_LANDMARKS.length] = el; }}>
+            <rect x="-17" y="-8.5" width="34" height="17" rx="4" fill="#0F172A" fillOpacity="0.92" stroke="#FBBF24" strokeOpacity="0.8" strokeWidth="1.1" />
+            <text x="0" y="3" textAnchor="middle" fill="#FDE68A" fontSize="8.5" fontWeight="800" letterSpacing="0.06em">
+              NH39
             </text>
           </g>
-        ))}
-
-        {/* Gwarko Starting Pin Ring */}
-        <g transform={`translate(${GWARKO_ROUTE.start[0]} ${GWARKO_ROUTE.start[1]})`}>
-          <circle r="9" fill="#0F172A" stroke="#94A3B8" strokeWidth="2.5" />
-          <circle r="3.5" fill="#E2E8F0" />
         </g>
+        <g transform="translate(1050.5 429.6)">
+          <g ref={(el) => { badgeRefs.current[MAP_LANDMARKS.length + 1] = el; }}>
+            <rect x="-17" y="-8.5" width="34" height="17" rx="4" fill="#0F172A" fillOpacity="0.92" stroke="#38BDF8" strokeOpacity="0.8" strokeWidth="1.1" />
+            <text x="0" y="3" textAnchor="middle" fill="#BAE6FD" fontSize="8.5" fontWeight="800" letterSpacing="0.06em">
+              NH15
+            </text>
+          </g>
+        </g>
+
+        {/* Verified Lalitpur Landmarks (Dot-free crisp labels) */}
+        {MAP_LANDMARKS.map((lm, i) => (
+          <g key={lm.label} transform={`translate(${lm.x} ${lm.y})`}>
+            <g ref={(el) => { badgeRefs.current[i] = el; }}>
+              <rect
+                x="0"
+                y="-10"
+                width={lm.label.length * 6.05 + 16}
+                height="18"
+                rx="5"
+                fill="#071024"
+                fillOpacity="0.88"
+                stroke={lm.tone}
+                strokeOpacity="0.48"
+                strokeWidth="0.9"
+              />
+              <text
+                x="8"
+                y="2"
+                fill="#F8FAFC"
+                fontSize="9.2"
+                fontWeight="600"
+                letterSpacing="0.025em"
+              >
+                {lm.label}
+              </text>
+            </g>
+          </g>
+        ))}
       </g>
     ),
     []
   );
 
-  const turn = GWARKO_ROUTE.turns[hud.turn];
-  const lastLeg = hud.last || !turn;
   const activeTone = isFormEngaged ? ACCENT : '#60A5FA';
-  const iconKind = hud.done
-    ? 'done'
-    : lastLeg
-      ? 'straight'
-      : turn.dir;
-  const iconKey = hud.done
-    ? 'done'
-    : lastLeg
-      ? 'ahead'
-      : `${hud.turn}${turn.dir}`;
-  const label = hud.done
-    ? 'Arrived at studio'
-    : lastLeg
-      ? 'Straight ahead'
-      : TURN_TEXT[turn.dir];
-  const big = hud.done
-    ? null
-    : hud.dist >= 1000
-      ? [(hud.dist / 1000).toFixed(1), 'km']
-      : [String(hud.dist), 'm'];
-  const sub = hud.done
-    ? 'Near NMB Bank · Imadol 44700'
-    : lastLeg
-      ? 'to Kitwosd IT Support Center'
-      : `onto ${turn.street}`;
-  const ring = 2 * Math.PI * 23;
+
+  const focusContact = () => {
+    if (onStartMessage) {
+      onStartMessage();
+    } else {
+      document.getElementById('contact-name')?.focus({ preventScroll: true });
+    }
+  };
 
   return (
-    <div className="relative flex h-[195px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#EEF3FB] via-[#F6F9FE] to-white p-2.5 sm:h-[230px] sm:p-4 lg:h-full lg:px-8 lg:py-7">
+    <div className="relative flex h-[160px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#EEF3FB] via-[#F6F9FE] to-white p-2.5 sm:h-[196px] sm:p-4 lg:col-span-6 lg:h-full lg:px-6 lg:py-5">
       {/* Subtle architectural dot backdrop */}
       <div
         aria-hidden="true"
@@ -532,36 +444,23 @@ export default function StudioPanel({
         className="relative z-10 hidden items-end justify-between gap-3 lg:flex"
       >
         <h2 className="font-service text-2xl font-semibold tracking-[-0.03em] text-[#0F172A]">
-          Gwarko to <span className="text-[#22409A]">Kitwosd</span>.
+          Gwarko Flyover to <span className="text-[#22409A]">Kitwosd</span>.
         </h2>
-
-        <span className="font-service text-[10px] font-semibold uppercase tracking-[0.16em] text-[#94A3B8]">
-          Page 01 · Live Route
-        </span>
       </motion.div>
 
-      {/* EV-Inspired Live Gwarko -> Imadol Cockpit Map */}
+      {/* North-Up Satellite Route Map (Starts at Gwarko Flyover & draws cleanly along NH15) */}
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 14, scale: 0.975 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.6, delay: 0.14, ease: PANEL_EASE }}
-        className={`relative z-10 min-h-0 flex-1 select-none overflow-hidden rounded-[22px] bg-[#0D172E] text-white ring-1 transition-all duration-500 lg:my-4 lg:rounded-[28px] ${
+        className={`relative z-10 min-h-0 flex-1 select-none overflow-hidden rounded-[18px] bg-[#0D172E] text-white ring-1 transition-all duration-500 sm:rounded-[22px] lg:my-3 lg:rounded-[24px] ${
           isFormEngaged
             ? 'ring-[#38BDF8]/40 shadow-[0_28px_64px_-24px_rgba(34,64,154,0.6),inset_0_1px_0_rgba(255,255,255,0.14)]'
             : 'ring-white/10 shadow-[0_28px_64px_-26px_rgba(15,23,42,0.55),inset_0_1px_0_rgba(255,255,255,0.09)]'
         }`}
       >
-        {/* Subtle ambient radial tint inside cockpit canvas */}
-        <motion.div
-          aria-hidden="true"
-          animate={{ opacity: isFormEngaged ? 0.24 : 0.14 }}
-          transition={{ duration: 0.6 }}
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#38BDF8] blur-3xl"
-        />
-
-        {/* Animated Rotating Geographic Street Map */}
+        {/* Satellite SVG Stage (Fixed North-Up) */}
         <motion.svg
-          key={run}
           viewBox={`0 0 ${VW} ${VH}`}
           preserveAspectRatio="xMidYMid slice"
           className="absolute inset-0 h-full w-full"
@@ -574,37 +473,22 @@ export default function StudioPanel({
             <filter id={`${uid}b`} x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="8" />
             </filter>
-            <linearGradient id={`${uid}h`} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor={activeTone} stopOpacity="0.34" />
-              <stop offset="1" stopColor={activeTone} stopOpacity="0" />
-            </linearGradient>
-            {/* Lighter edge vignette so streets, blocks, and labels stay clearly visible */}
-            <radialGradient id={`${uid}v`} cx="50%" cy="56%" r="76%">
-              <stop offset="0.58" stopColor="#0D172E" stopOpacity="0" />
-              <stop offset="1" stopColor="#0D172E" stopOpacity="0.72" />
+            <radialGradient id={`${uid}v`} cx="50%" cy="54%" r="76%">
+              <stop offset="0.64" stopColor="#0D172E" stopOpacity="0" />
+              <stop offset="1" stopColor="#0D172E" stopOpacity="0.62" />
             </radialGradient>
           </defs>
 
           <g ref={worldRef}>
             {mapLayer}
 
-            {/* Traveled trail tint */}
+            {/* Progressively Drawn Main Road NH15 Path (Halo + Core Route Line) */}
             <path
-              d={GWARKO_ROUTE.d}
-              fill="none"
-              stroke="#fff"
-              strokeOpacity="0.22"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {/* Glowing ahead route halo + core path */}
-            <path
-              ref={glowRef}
-              d={GWARKO_ROUTE.d}
+              ref={drawGlowRef}
+              d={ROUTE_POLY.d}
               fill="none"
               stroke={activeTone}
-              strokeOpacity="0.75"
+              strokeOpacity="0.72"
               strokeWidth="16"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -612,216 +496,154 @@ export default function StudioPanel({
               style={{ transition: 'stroke .6s' }}
             />
             <path
-              ref={aheadRef}
-              d={GWARKO_ROUTE.d}
+              ref={drawLineRef}
+              d={ROUTE_POLY.d}
               fill="none"
               stroke={activeTone}
-              strokeWidth="7"
+              strokeWidth="6.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               style={{ transition: 'stroke .6s' }}
             />
 
-            {/* Destination Beacon at Kitwosd IT Support Center */}
-            <g transform={`translate(${GWARKO_ROUTE.end[0]} ${GWARKO_ROUTE.end[1]})`}>
-              <circle r="24" fill={ACCENT} fillOpacity="0.16" />
-              <circle
-                r="14"
-                fill="#0D172E"
-                stroke={ACCENT}
-                strokeWidth="3"
-              />
-              <circle r="4.5" fill="#fff" />
-              <text
-                x="20"
-                y="4"
-                fill="#F8FAFC"
-                fontSize="12"
-                fontWeight="700"
-                letterSpacing="0.04em"
-              >
-                KITWOSD HQ
-              </text>
+            {/* Destination Pin & Badge at Exact Kitwosd Location (27.6575973, 85.3473251) */}
+            <g transform={`translate(${ROUTE_POLY.end[0]} ${ROUTE_POLY.end[1]})`}>
+              <g ref={(el) => { badgeRefs.current[MAP_LANDMARKS.length + 2] = el; }}>
+                <polygon
+                  points="-5,-4 5,-4 0,2"
+                  fill="#22409A"
+                  stroke="#93C5FD"
+                  strokeOpacity="0.7"
+                  strokeWidth="0.9"
+                />
+                <rect
+                  x="-46"
+                  y="-24"
+                  width="92"
+                  height="20"
+                  rx="6"
+                  fill="#22409A"
+                  stroke="#93C5FD"
+                  strokeOpacity="0.7"
+                  strokeWidth="1"
+                />
+                <text
+                  x="0"
+                  y="-10.5"
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontSize="10.2"
+                  fontWeight="700"
+                  letterSpacing="0.05em"
+                >
+                  KITWOSD HQ
+                </text>
+              </g>
             </g>
           </g>
 
           <rect width={VW} height={VH} fill={`url(#${uid}v)`} />
-
-          {/* Fixed Navigation Pointer & Headlight Beam */}
-          <g transform={`translate(${CX} ${CY})`}>
-            {moving && !reduce && (
-              <motion.circle
-                fill="none"
-                stroke={activeTone}
-                strokeWidth="2"
-                initial={{ r: 14, opacity: 0.7 }}
-                animate={{ r: [14, 38], opacity: [0.7, 0] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
-              />
-            )}
-            <motion.path
-              d="M-7 -8 L-52 -132 Q0 -150 52 -132 L7 -8 Z"
-              fill={`url(#${uid}h)`}
-              animate={{ opacity: moving ? 1 : 0 }}
-              transition={{ duration: 0.5 }}
-            />
-            <circle r="24" fill={ACCENT_CORE} opacity="0.22" />
-            <path
-              d="M0 -17 L13.5 13 Q0 5.5 -13.5 13 Z"
-              fill="#fff"
-              stroke="#fff"
-              strokeWidth="3"
-              strokeLinejoin="round"
-              style={{ filter: 'drop-shadow(0 4px 10px rgba(0,0,0,.6))' }}
-            />
-          </g>
         </motion.svg>
 
-        {/* Lighter header/footer scrims keeping map geometry visible across the canvas */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[108px] bg-gradient-to-b from-[#0D172E]/90 via-[#0D172E]/45 to-transparent sm:h-[128px]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[92px] bg-gradient-to-t from-[#0D172E]/92 via-[#0D172E]/50 to-transparent sm:h-[115px]" />
+        {/* Subtle gradient scrims */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[82px] bg-gradient-to-b from-[#0D172E]/88 via-[#0D172E]/40 to-transparent sm:h-[110px]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[84px] bg-gradient-to-t from-[#0D172E]/92 via-[#0D172E]/50 to-transparent sm:h-[115px]" />
 
-        {/* Tap anywhere on map to pause/resume live drive */}
+        {/* Tap anywhere on map to pause/resume route draw */}
         <button
           type="button"
-          onClick={() => setMoving((m) => !m)}
-          aria-label={moving ? 'Pause route simulation' : 'Resume route simulation'}
+          onClick={() => setPlaying((p) => !p)}
+          aria-label={playing ? 'Pause route draw animation' : 'Resume route draw animation'}
           className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/50"
         />
 
-        {/* HUD Foreground Overlay */}
-        <div className="pointer-events-none relative flex h-full flex-col justify-between p-3.5 sm:p-5">
-          {/* Top Turn Instruction + Animated Turn Glyph Box */}
-          <div className="flex items-start justify-between gap-3">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={iconKey}
-                initial={{ opacity: 0, y: 7 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -7 }}
-                transition={{ duration: 0.22 }}
-                className="min-w-0"
-              >
-                <p className="text-[11px] font-medium text-white/70 sm:text-[13.5px]">
-                  {label}
-                </p>
-                {big ? (
-                  <p className="mt-0.5 text-[28px] font-medium leading-none tracking-[-0.04em] tabular-nums sm:mt-1 sm:text-[40px]">
-                    {big[0]}
-                    <span className="ml-1 text-[14px] tracking-normal text-white/55 sm:ml-1.5 sm:text-[17px]">
-                      {big[1]}
-                    </span>
-                  </p>
-                ) : (
-                  <p className="mt-1 truncate text-[22px] font-medium leading-none tracking-[-0.03em] sm:text-[28px]">
-                    Kitwosd Hub
-                  </p>
-                )}
-                <p className="mt-1.5 truncate text-[11px] text-white/55 sm:mt-2 sm:text-[12.5px]">
-                  {sub}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.1] ring-1 ring-white/15 backdrop-blur-md sm:size-12 sm:rounded-2xl">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={iconKey}
-                  initial={{ opacity: 0, scale: 0.5, rotate: -30 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  exit={{ opacity: 0, scale: 0.5, rotate: 30 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <TurnGlyph
-                    kind={iconKind}
-                    className="size-5 sm:size-6"
-                    style={hud.done ? { color: ACCENT } : undefined}
-                  />
-                </motion.span>
-              </AnimatePresence>
+        {/* Clean Satellite Route HUD Overlay */}
+        <div className="pointer-events-none relative flex h-full flex-col justify-between p-3 sm:p-5">
+          {/* Top Bar: Active Phase + North-Up Indicator */}
+          <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+            <div className="min-w-0">
+              <p className="text-[10.5px] font-medium text-[#93C5FD] sm:text-[13px]">
+                {hud.phase}
+              </p>
+              <p className="mt-0.5 text-[21px] font-medium leading-none tracking-[-0.03em] tabular-nums sm:mt-1 sm:text-[34px]">
+                {hud.km}
+                <span className="ml-1 text-[12px] tracking-normal text-white/60 sm:ml-1.5 sm:text-[16px]">
+                  / 1.9 km
+                </span>
+              </p>
+              <p className="mt-1 truncate text-[10px] text-white/60 sm:mt-1.5 sm:text-[12px]">
+                Via Gwarko–Lamatar Rd (NH15)
+              </p>
             </div>
+
+            <span
+              title="North-Up map orientation"
+              className="hidden size-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-[10px] font-bold text-[#38BDF8] ring-1 ring-white/15 backdrop-blur-md sm:inline-flex"
+            >
+              N↑
+            </span>
           </div>
 
           {/* Center Paused Toast */}
-          <div className="absolute inset-x-0 top-[42%] flex justify-center sm:top-[38%]" aria-live="polite">
+          <div className="absolute inset-x-0 top-[44%] flex justify-center sm:top-[40%]" aria-live="polite">
             <AnimatePresence mode="wait">
-              {!moving && !hud.done && !reduce && (
+              {!playing && !reduce && (
                 <motion.div
                   key="paused"
                   initial={{ opacity: 0, y: 10, scale: 0.94 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.96 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                  className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#0D172E] shadow-lg sm:px-3.5 sm:py-1.5 sm:text-[12px]"
+                  className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[10.5px] font-medium text-[#0D172E] shadow-lg sm:px-3.5 sm:py-1.5 sm:text-[12px]"
                 >
-                  <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 fill-current" aria-hidden="true">
-                    <rect x="2" y="1.5" width="3" height="9" rx="0.6" />
-                    <rect x="7" y="1.5" width="3" height="9" rx="0.6" />
-                  </svg>
                   Paused · tap to resume
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* Bottom Telemetry Row: Arrival + Gwarko Tag + Speed Gauge */}
-          <div className="flex items-end justify-between gap-2">
+          {/* Bottom Milestone Strip */}
+          <div className="space-y-2 sm:space-y-2.5">
             <div>
-              <p className="text-[11px] font-medium text-white/70 sm:text-[13px]">
-                Arrival
+              <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/55 sm:text-[11px]">
+                Destination
               </p>
-              <p className="mt-0.5 text-[26px] font-medium leading-none tracking-[-0.04em] tabular-nums sm:mt-1 sm:text-[34px]">
-                {hud.done ? 0 : hud.eta}
-                <span className="ml-1 text-[13px] tracking-normal text-white/55 sm:ml-1.5 sm:text-[15px]">
-                  min
-                </span>
+              <p className="mt-0.5 text-[14px] font-semibold tracking-[-0.02em] text-white sm:text-[17px]">
+                Kitwosd IT Support Center
               </p>
-              <p className="mt-1 text-[10.5px] tabular-nums text-white/55 sm:mt-1.5 sm:text-[12px]">
-                From Gwarko · {hud.rem.toFixed(1)} km · {hud.clock}
+              <p className="mt-0.5 text-[10px] tabular-nums text-white/60 sm:text-[11.5px]">
+                Gwarko Flyover → NH15 · Near NMB Bank
               </p>
             </div>
 
-            {/* Animated Speedometer Ring Gauge */}
-            <div
-              className="relative flex size-[46px] shrink-0 items-center justify-center sm:size-[56px]"
-              role="img"
-              aria-label={`${hud.speed} kilometres per hour, limit ${SPEED_LIMIT}`}
-            >
-              <svg viewBox="0 0 58 58" className="absolute inset-0 -rotate-90">
-                <circle
-                  cx="29"
-                  cy="29"
-                  r="23"
-                  fill="rgba(13,23,46,0.78)"
-                  stroke="rgba(255,255,255,0.14)"
-                  strokeWidth="3.5"
+            <div className="hidden sm:block">
+              <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/15">
+                <div
+                  ref={progressBarRef}
+                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#38BDF8] via-[#60A5FA] to-white"
+                  style={{ transform: 'scaleX(0)' }}
                 />
-                <circle
-                  cx="29"
-                  cy="29"
-                  r="23"
-                  fill="none"
-                  stroke={ACCENT}
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeDasharray={ring}
-                  strokeDashoffset={
-                    ring * (1 - clamp(hud.speed / (SPEED_LIMIT * 1.3), 0, 1))
-                  }
-                  style={{ transition: 'stroke-dashoffset .35s linear, stroke .3s' }}
-                />
-              </svg>
-              <span className="relative text-center leading-none">
-                <span className="block text-[14px] font-semibold tabular-nums sm:text-[16px]">
-                  {hud.speed}
-                </span>
-                <span className="mt-0.5 block text-[7px] font-medium uppercase tracking-wide text-white/60 sm:text-[8px]">
-                  km/h
-                </span>
-              </span>
-              <span className="absolute -right-1 -top-1 flex size-[18px] items-center justify-center rounded-full bg-white text-[8.5px] font-bold tabular-nums text-[#0D172E] ring-2 ring-[#2563EB] sm:size-[21px] sm:text-[9.5px]">
-                {SPEED_LIMIT}
-              </span>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[9.5px] font-medium tracking-[0.04em]">
+                {ROUTE_WAYPOINTS.map((wp, idx) => {
+                  const passed = idx <= hud.stepIdx;
+                  const current = idx === hud.stepIdx;
+                  return (
+                    <span
+                      key={wp.id}
+                      className={`transition-colors duration-300 ${
+                        current
+                          ? 'text-[#38BDF8]'
+                          : passed
+                            ? 'text-white/85'
+                            : 'text-white/40'
+                      }`}
+                    >
+                      {wp.label}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
@@ -832,45 +654,50 @@ export default function StudioPanel({
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.24, ease: PANEL_EASE }}
-        className="relative z-10 hidden items-center justify-between gap-3 rounded-xl border border-[#CBD5E1]/90 bg-white/95 px-4 py-3 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.16)] backdrop-blur-sm lg:flex"
+        className="relative z-10 hidden items-center justify-between gap-3 rounded-2xl border border-[#CBD5E1]/85 bg-white/95 px-4 py-3 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.18)] backdrop-blur-sm lg:flex"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <img
-            src={SITE_INFO.logo}
-            alt=""
-            className="h-8 w-8 shrink-0 rounded-full object-contain"
-          />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF3FB] p-1 ring-1 ring-[#22409A]/15">
+            <img
+              src={SITE_INFO.logo}
+              alt=""
+              className="h-full w-full rounded-full object-contain"
+            />
+          </span>
           <div className="min-w-0">
-            <p className="font-service truncate text-[13px] font-bold text-[#0F172A]">
-              Kitwosd IT Support Center
-            </p>
-            <p className="truncate text-[11.5px] text-[#64748B]">
-              {SITE_INFO.address}
+            <div className="flex items-center gap-2">
+              <p className="font-service truncate text-[13px] font-bold text-[#0F172A]">
+                {SITE_INFO.brand} IT Support
+              </p>
+              <span className="shrink-0 rounded-md bg-[#EEF3FB] px-1.5 py-0.5 font-service text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#22409A]">
+                Imadol 44700
+              </span>
+            </div>
+            <p className="mt-0.5 truncate text-[11.5px] text-[#64748B]">
+              Near NMB Bank · Bocha, Lalitpur
             </p>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {onStartMessage && (
-            <motion.button
-              type="button"
-              whileHover={reduce ? undefined : { x: 2 }}
-              whileTap={reduce ? undefined : { scale: 0.97 }}
-              onClick={onStartMessage}
-              className="font-service inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] transition-colors hover:border-[#22409A] hover:text-[#22409A]"
-            >
-              <span>Message</span>
-              <span aria-hidden="true">&rarr;</span>
-            </motion.button>
-          )}
+          <motion.button
+            type="button"
+            whileHover={reduce ? undefined : { x: 2 }}
+            whileTap={reduce ? undefined : { scale: 0.97 }}
+            onClick={focusContact}
+            className="font-service inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] transition-colors hover:border-[#22409A] hover:bg-white hover:text-[#22409A]"
+          >
+            <span>Message</span>
+            <span aria-hidden="true">&rarr;</span>
+          </motion.button>
           <a
-            href={SITE_INFO.mapUrl}
+            href="https://www.google.com/maps?q=27.657597336666804,85.3473251202386"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-display inline-flex items-center gap-1.5 rounded-lg bg-[#22409A] px-3.5 py-1.5 font-service text-[11px] font-semibold text-white shadow-[0_8px_18px_-8px_rgba(34,64,154,0.55)] transition-colors hover:bg-[#1B337A]"
+            className="font-service inline-flex items-center gap-1.5 rounded-xl bg-[#22409A] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-[0_10px_20px_-10px_rgba(34,64,154,0.65)] transition-all hover:-translate-y-0.5 hover:bg-[#1B337A]"
           >
             <span>Directions</span>
-            <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.9">
               <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </a>
@@ -884,7 +711,7 @@ export default function StudioPanel({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-[4] hidden w-14 bg-gradient-to-r from-transparent via-white/70 to-[#F1F5F9]/75 lg:block"
+        className="pointer-events-none absolute inset-y-0 right-0 z-[4] hidden w-12 bg-gradient-to-r from-transparent via-white/70 to-white lg:block"
       />
 
     </div>

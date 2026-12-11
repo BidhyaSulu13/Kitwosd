@@ -166,7 +166,7 @@ export default function ContactForm({
   const isBusy = status === 'submitting' || status === 'folding';
 
   return (
-    <div className="relative flex h-full flex-col justify-center overflow-hidden bg-white p-4 sm:p-6 lg:px-10 lg:py-6">
+    <div className="relative flex h-full flex-col justify-center overflow-hidden bg-white p-4 sm:p-5 lg:px-8 lg:py-5">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_50%,rgba(34,64,154,0.06),transparent_60%)]"
@@ -299,7 +299,7 @@ export default function ContactForm({
               </motion.p>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-2.5 space-y-2 sm:mt-3.5 sm:space-y-2.5">
+            <form onSubmit={handleSubmit} className="mt-2 space-y-2 sm:mt-3 sm:space-y-2">
               {/* Failed delivery notice shown right after string cut recovery */}
               <AnimatePresence>
                 {status === 'failed' && (

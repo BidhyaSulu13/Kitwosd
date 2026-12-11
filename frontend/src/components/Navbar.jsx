@@ -660,13 +660,7 @@ const nextItem = displayNavItems[nextIdx];
 
 
 {/* Right-side actions */}
-<div className="relative z-10 flex items-center gap-2.5 justify-self-end">
-
-  {/* Desktop Enquiry + Admission Buttons */}
-  <div className="hidden items-center gap-2.5 lg:flex">
-
-    
-
+<div className="relative z-10 flex items-center gap-2.5 justify-self-end lg:justify-self-start">
     {/* Admission Open Button */}
     <motion.a
       href="/admission"
@@ -680,12 +674,10 @@ const nextItem = displayNavItems[nextIdx];
         setOpenMenuId(null);
         navigateTo('/admission');
       }}
-      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(34,64,154,0.16)] transition-colors duration-200 hover:bg-[#1B347F]"
+      className="hidden items-center justify-center whitespace-nowrap rounded-lg bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(34,64,154,0.16)] transition-colors duration-200 hover:bg-[#1B347F] md:inline-flex"
     >
       Admission Open
     </motion.a>
-
-  </div>
 
   {/* Mobile Search */}
   {onOpenSearch && (
@@ -1130,10 +1122,8 @@ const nextItem = displayNavItems[nextIdx];
                   );
                 })}
               </div>
-              {/* Enquiry + Admission Buttons */}
+              {/* Admission buttons */}
               <div className="flex flex-col gap-2.5">
-
-
                 {/* Admission Open Button */}
                 <motion.a
                   href="/admission"

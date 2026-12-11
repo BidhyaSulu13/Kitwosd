@@ -29,6 +29,7 @@ const BlogArticlePage = lazy(() =>
 );
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const EventsPage = lazy(() => import('./pages/EventsPage'));
+const AdmissionPage = lazy(() => import('./pages/AdmissionPage'));
 const ContactPage = lazy(() =>
   import('./pages/ContactPages').then((module) => ({ default: module.ContactPage }))
 );
@@ -204,6 +205,7 @@ function AppShell() {
           <Route path="/events" element={<EventsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/aboutus" element={<AboutPage />} />
+          <Route path="/admission" element={<AdmissionPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route
             path="*"

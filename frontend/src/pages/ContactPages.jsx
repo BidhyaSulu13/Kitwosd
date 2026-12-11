@@ -98,11 +98,11 @@ const BOOK_CSS = `
 `;
 
 function clampLayout(width, height) {
-  const padY = 12;
+  const padY = 44;
   const usableH = Math.max(360, height - padY);
-  const pageW = Math.min(606, Math.max(410, Math.floor((width - 104) / 2)));
-  const bookH = Math.min(728, usableH);
-  const top = Math.max(4, Math.floor((usableH - bookH) / 2));
+  const pageW = Math.min(536, Math.max(380, Math.floor((width - 176) / 2)));
+  const bookH = Math.min(628, usableH);
+  const top = Math.max(16, Math.floor((height - bookH) / 2));
   return { width, height: bookH, stageH: height, pageW, top };
 }
 
@@ -396,8 +396,8 @@ export function ContactPage() {
     input?.focus({ preventScroll: true });
   }, []);
 
-  const pageW = layout ? layout.pageW : 560;
-  const bookH = layout ? layout.height : 640;
+  const pageW = layout ? layout.pageW : 510;
+  const bookH = layout ? layout.height : 590;
   const pcH = bookH * 0.135;
 
   return (
@@ -405,12 +405,12 @@ export function ContactPage() {
       <style>{BOOK_CSS}</style>
 
       {/* Mobile / Tablet (< lg): Clean single-screen stacked card */}
-      <section className="mx-auto flex h-full max-w-[740px] items-center px-4 py-3 sm:px-6 sm:py-5 lg:hidden">
+      <section className="mx-auto flex h-full max-w-[660px] items-center px-4 py-4 sm:px-6 sm:py-6 lg:hidden">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="grid h-full max-h-[760px] w-full grid-rows-[auto_1fr] overflow-hidden rounded-2xl border-2 border-[#1E3A8A]/80 bg-white shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]"
+          className="grid h-full max-h-[660px] w-full grid-rows-[auto_1fr] overflow-hidden rounded-2xl border-2 border-[#1E3A8A]/80 bg-white shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]"
         >
           <StudioPanel
             isFormEngaged={isEngaged}
@@ -429,7 +429,7 @@ export function ContactPage() {
         ref={stageRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="relative mx-auto hidden h-full max-w-[1440px] overflow-hidden px-6 py-4 lg:block"
+        className="relative mx-auto hidden h-full max-w-[1320px] overflow-hidden px-8 py-6 lg:block"
         style={{ perspective: '2200px' }}
       >
         {/* Warm studio surface light */}

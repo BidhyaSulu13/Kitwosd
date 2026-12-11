@@ -5,8 +5,8 @@ import { MEDIA } from '../data/kitwosd';
 
 const EVENT_STATUSES = [
   { id: 'upcoming', label: 'Upcoming', detail: 'Upcoming events' },
-  { id: 'ongoing', label: 'Ongoing', detail: 'Happening now' },
-  { id: 'completed', label: 'Completed', detail: 'Event history' },
+  { id: 'ongoing', label: 'Ongoing', detail: 'Ongoing events' },
+  { id: 'completed', label: 'Completed', detail: 'Past events' },
 ];
 
 const EVENT_DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
@@ -443,35 +443,7 @@ export default function EventsPage() {
                 has explored together.
               </p>
             </div>
-            <div className="flex w-full flex-col gap-2 sm:w-[340px] sm:shrink-0 sm:items-end">
-              <div className="relative w-full">
-                <label htmlFor="event-search" className="sr-only">
-                  Search events
-                </label>
-                <svg
-                  viewBox="0 0 20 20"
-                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#718096]"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="8.5" cy="8.5" r="5.5" />
-                  <path d="m12.5 12.5 4 4" />
-                </svg>
-                <input
-                  id="event-search"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => {
-                    setSelectedWorkshop(null);
-                    setSearchQuery(event.target.value);
-                  }}
-                  placeholder="Search events, workshops, or locations"
-                  className="h-11 w-full rounded-xl border border-[#DDE5F0] bg-white pl-11 pr-4 text-sm text-[#172B5A] shadow-sm outline-none transition placeholder:text-[#94A3B8] hover:border-[#B9C9E2] focus:border-[#22409A] focus:ring-4 focus:ring-[#22409A]/[0.08]"
-                />
-              </div>
+            <div className="flex shrink-0 items-center sm:pb-1">
               <Link
                 to="/contact"
                 className="inline-flex w-fit items-center gap-2 text-sm font-bold text-[#22409A] transition-all hover:gap-3"
@@ -483,90 +455,126 @@ export default function EventsPage() {
           </div>
 
           <div className="mt-4 rounded-[22px] border border-[#E2E8F0] bg-white p-3 shadow-[0_24px_70px_-52px_rgba(15,23,42,0.4)] sm:mt-5 sm:rounded-[26px] sm:p-4">
-            <div
-              role="tablist"
-              aria-label="Filter events by status"
-              className="grid grid-cols-3 gap-1.5 sm:gap-2"
-            >
-              {EVENT_STATUSES.map((status) => {
-                const count = EVENTS.filter((event) => event.status === status.id).length;
-                const isActive = activeStatus === status.id;
+            <div className="flex flex-col gap-2.5 border-b border-[#E2E8F0] pb-3 lg:flex-row lg:items-center lg:justify-between">
+              <div
+                role="tablist"
+                aria-label="Filter events by status"
+                className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F5F7FB] p-1"
+              >
+                {EVENT_STATUSES.map((status) => {
+                  const isActive = activeStatus === status.id;
 
-                return (
-                  <motion.button
-                    key={status.id}
-                    type="button"
-                    role="tab"
-                    id={`event-tab-${status.id}`}
-                    aria-selected={isActive}
-                    tabIndex={isActive ? 0 : -1}
-                    aria-controls="event-results"
-                    onClick={() => {
-                      setSelectedWorkshop(null);
-                      setActiveStatus(status.id);
-                      setActiveFormat('All formats');
-                    }}
-                    onKeyDown={(event) => {
-                      const currentIndex = EVENT_STATUSES.findIndex(
-                        (item) => item.id === status.id
-                      );
-                      let nextIndex;
+                  return (
+                    <button
+                      key={status.id}
+                      type="button"
+                      role="tab"
+                      id={`event-tab-${status.id}`}
+                      aria-selected={isActive}
+                      tabIndex={isActive ? 0 : -1}
+                      aria-controls="event-results"
+                      onClick={() => {
+                        setSelectedWorkshop(null);
+                        setActiveStatus(status.id);
+                        setActiveFormat('All formats');
+                      }}
+                      onKeyDown={(event) => {
+                        const currentIndex = EVENT_STATUSES.findIndex(
+                          (item) => item.id === status.id
+                        );
+                        let nextIndex;
 
-                      if (event.key === 'ArrowRight') {
-                        nextIndex = (currentIndex + 1) % EVENT_STATUSES.length;
-                      } else if (event.key === 'ArrowLeft') {
-                        nextIndex =
-                          (currentIndex - 1 + EVENT_STATUSES.length) %
-                          EVENT_STATUSES.length;
-                      } else if (event.key === 'Home') {
-                        nextIndex = 0;
-                      } else if (event.key === 'End') {
-                        nextIndex = EVENT_STATUSES.length - 1;
-                      } else {
-                        return;
-                      }
+                        if (event.key === 'ArrowRight') {
+                          nextIndex = (currentIndex + 1) % EVENT_STATUSES.length;
+                        } else if (event.key === 'ArrowLeft') {
+                          nextIndex =
+                            (currentIndex - 1 + EVENT_STATUSES.length) %
+                            EVENT_STATUSES.length;
+                        } else if (event.key === 'Home') {
+                          nextIndex = 0;
+                        } else if (event.key === 'End') {
+                          nextIndex = EVENT_STATUSES.length - 1;
+                        } else {
+                          return;
+                        }
 
-                      event.preventDefault();
-                      const nextStatus = EVENT_STATUSES[nextIndex];
-                      setSelectedWorkshop(null);
-                      setActiveStatus(nextStatus.id);
-                      setActiveFormat('All formats');
-                      document.getElementById(`event-tab-${nextStatus.id}`)?.focus();
-                    }}
-                    whileHover={{ y: -2, scale: 1.01 }}
-                    whileTap={{ scale: 0.985 }}
-                    transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-                    className={`relative flex min-h-[68px] items-center justify-between gap-2 overflow-hidden rounded-[15px] px-2.5 py-2 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-2 sm:min-h-[72px] sm:rounded-[18px] sm:px-5 sm:py-3 ${
-                      isActive
-                        ? 'bg-[#172B5A] text-white'
-                        : 'bg-[#F5F7FB] text-[#475569] hover:bg-[#EDF2FA]'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="event-status-indicator"
-                        className="absolute inset-0 rounded-[18px] bg-[#172B5A]"
-                        transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                      />
-                    )}
-                    <span className="relative z-[1]">
-                      <span className="block text-[8px] font-bold uppercase tracking-[0.12em] opacity-70 sm:text-[9px] sm:tracking-[0.16em]">
-                        {status.label}
-                      </span>
-                      <span className="mt-1 block font-display text-[11px] font-bold leading-tight sm:text-sm">
-                        {status.detail}
-                      </span>
-                    </span>
-                    <span
-                      className={`relative z-[1] grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[10px] font-bold sm:h-8 sm:min-w-8 sm:px-2 sm:text-xs ${
-                        isActive ? 'bg-white/15 text-white' : 'bg-white text-[#22409A]'
+                        event.preventDefault();
+                        const nextStatus = EVENT_STATUSES[nextIndex];
+                        setSelectedWorkshop(null);
+                        setActiveStatus(nextStatus.id);
+                        setActiveFormat('All formats');
+                        document.getElementById(`event-tab-${nextStatus.id}`)?.focus();
+                      }}
+                      className={`relative inline-flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] sm:px-3.5 sm:text-[13px] ${
+                        isActive ? 'text-white' : 'text-[#475569] hover:text-[#172B5A]'
                       }`}
                     >
-                      {count}
-                    </span>
-                  </motion.button>
-                );
-              })}
+                      {isActive && (
+                        <motion.span
+                          layoutId="event-status-indicator"
+                          className="absolute inset-0 rounded-lg bg-[#172B5A]"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                      <span className="relative z-[1] font-display whitespace-nowrap">
+                        {status.detail}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
+                <div className="relative w-full sm:flex-1 lg:w-[260px] xl:w-[300px]">
+                  <label htmlFor="event-search" className="sr-only">
+                    Search events
+                  </label>
+                  <svg
+                    viewBox="0 0 20 20"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#718096]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="8.5" cy="8.5" r="5.5" />
+                    <path d="m12.5 12.5 4 4" />
+                  </svg>
+                  <input
+                    id="event-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => {
+                      setSelectedWorkshop(null);
+                      setSearchQuery(event.target.value);
+                    }}
+                    placeholder="Search events, workshops, or locations"
+                    className="h-9 w-full rounded-xl border border-[#DDE5F0] bg-[#F8FAFC] pl-10 pr-3.5 text-xs text-[#172B5A] outline-none transition placeholder:text-[#94A3B8] hover:border-[#B9C9E2] focus:border-[#22409A] focus:bg-white focus:ring-2 focus:ring-[#BFDBFE] sm:text-sm"
+                  />
+                </div>
+
+                <div className="shrink-0">
+                  <label htmlFor="event-format" className="sr-only">
+                    Filter by event format
+                  </label>
+                  <select
+                    id="event-format"
+                    value={activeFormat}
+                    onChange={(event) => {
+                      setSelectedWorkshop(null);
+                      setActiveFormat(event.target.value);
+                    }}
+                    className="h-9 w-full cursor-pointer rounded-xl border border-[#DDE5F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#172B5A] outline-none transition hover:border-[#B9C9E2] focus:border-[#22409A] focus:bg-white focus:ring-2 focus:ring-[#BFDBFE] sm:w-auto sm:text-sm"
+                  >
+                    {formats.map((format) => (
+                      <option key={format} value={format}>
+                        {format}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
             </div>
 
             <div className={`${selectedWorkshop ? 'hidden' : ''} mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E8EDF4] pb-3`}>
@@ -575,26 +583,6 @@ export default function EventsPage() {
                 <span className="px-1.5 text-[#CBD5E1]">/</span>
                 {EVENT_STATUSES.find((status) => status.id === activeStatus)?.detail}
               </p>
-              <div className="flex flex-wrap gap-1.5" aria-label="Filter by event format">
-                {formats.map((format) => (
-                  <button
-                    key={format}
-                    type="button"
-                    onClick={() => {
-                      setSelectedWorkshop(null);
-                      setActiveFormat(format);
-                    }}
-                    aria-pressed={activeFormat === format}
-                    className={`rounded-full px-3 py-1.5 text-[10px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] ${
-                      activeFormat === format
-                        ? 'bg-[#E8EEF9] text-[#22409A]'
-                        : 'text-[#718096] hover:bg-[#F1F5F9] hover:text-[#334155]'
-                    }`}
-                  >
-                    {format}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div
