@@ -26,26 +26,24 @@ export default function BlogExperience() {
   const dragStart = useRef(null);
   const lastWheelTime = useRef(0);
   const suppressClick = useRef(false);
-  const ringStep = featuredArticles.length ? 360 / featuredArticles.length : 0;
-  const activeArticle = featuredArticles[activeIndex] || featuredArticles[0];
+  const featuredCount = featuredArticles.length;
+  const ringStep = featuredCount ? 360 / featuredCount : 0;
+  const safeIndex = featuredCount ? activeIndex % featuredCount : 0;
+  const activeArticle = featuredArticles[safeIndex] || featuredArticles[0];
 
   const move = useCallback((step) => {
-    if (!featuredArticles.length) return;
-    setActiveIndex((current) => (current + step + featuredArticles.length) % featuredArticles.length);
+    if (!featuredCount) return;
+    setActiveIndex((current) => (current + step + featuredCount) % featuredCount);
     setRingRotation((current) => current - step * ringStep);
-  }, [featuredArticles.length, ringStep]);
+  }, [featuredCount, ringStep]);
 
   const moveTo = useCallback((index) => {
-    const count = featuredArticles.length;
+    const count = featuredCount;
     if (!count) return;
-    const distance = ((index - activeIndex + count / 2) % count + count) % count - count / 2;
+    const distance = ((index - safeIndex + count / 2) % count + count) % count - count / 2;
     setActiveIndex(index);
     setRingRotation((rotation) => rotation - distance * ringStep);
-  }, [activeIndex, featuredArticles.length, ringStep]);
-
-  useEffect(() => {
-    if (activeIndex >= featuredArticles.length) setActiveIndex(0);
-  }, [activeIndex, featuredArticles.length]);
+  }, [safeIndex, featuredCount, ringStep]);
 
   useEffect(() => {
     const timer = window.setTimeout(
