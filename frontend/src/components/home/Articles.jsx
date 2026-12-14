@@ -1,9 +1,10 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ARTICLES } from '../../data/kitwosd';
 import { EASE_OUT, useEmbersReveal } from '../../utils/embers';
 import { useDialogBehavior } from '../../utils/hooks';
 import { ArrowRight, SectionHeader } from '../Primitives';
+import PolaroidLineCarousel from '../ui/PolaroidLineCarousel';
 
 function ArticleDialog({ article, onClose, onSelectSection }) {
   const closeBtnRef = useRef(null);
@@ -103,7 +104,19 @@ function ArticleDialog({ article, onClose, onSelectSection }) {
 export default function Articles({ onSelectSection }) {
   const sectionRef = useEmbersReveal();
   const [selectedArticle, setSelectedArticle] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   const closeDialog = useCallback(() => setSelectedArticle(null), []);
+
+  const slides = useMemo(
+    () =>
+      ARTICLES.map((article) => ({
+        image: article.image,
+        title: article.title,
+        caption: `${article.category} · ${article.date} · ${article.readTime}`,
+        alt: article.title,
+      })),
+    []
+  );
 
   return (
     <section
@@ -121,76 +134,28 @@ export default function Articles({ onSelectSection }) {
           description="Practical articles from Kitwosd on digital transformation, custom software, and choosing the right IT partner in Nepal."
         />
 
-        {/* Balanced 2-Column Editorial Spread */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {ARTICLES.map((article, idx) => (
-            <article
-              key={article.id}
-              data-embers="settle"
-              data-lag={80 + idx * 140}
-              data-dist="96"
-              className="kw-stage-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-[#F8FAFC] shadow-[0_24px_56px_-26px_rgba(15,23,42,0.14)] transition-colors duration-300 hover:border-[#4338CA]/45 hover:bg-white"
+        <div className="mt-10 overflow-hidden rounded-3xl border border-[#CBD5E1]/80 bg-[#F4F7FC] shadow-[0_24px_56px_-26px_rgba(15,23,42,0.12)]">
+          <PolaroidLineCarousel
+            slides={slides}
+            height="560px"
+            cardWidth={270}
+            background="#F4F7FC"
+            ink="#0F172A"
+            string="#94A3B8"
+            onChange={setActiveIndex}
+            onSelectSlide={(idx) => setSelectedArticle(ARTICLES[idx] || null)}
+            ariaLabel="Latest news and articles"
+          />
+          <div className="flex items-center justify-end border-t border-slate-200/80 bg-white/80 px-6 py-4 backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => setSelectedArticle(ARTICLES[activeIndex] || ARTICLES[0])}
+              className="inline-flex items-center gap-2 rounded-full bg-[#2449A3] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#1b3d8e]"
             >
-              <div className="relative h-56 overflow-hidden bg-[#EEF2FF] sm:h-64">
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="kw-stage-card-img h-full w-full object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/60 via-transparent to-transparent"
-                />
-                <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 sm:inset-x-5">
-                  <span className="rounded-md bg-white/92 px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.12em] text-[#4338CA] backdrop-blur-md">
-                    {article.date}
-                  </span>
-                  <span className="rounded-md bg-[#0F172A]/60 px-2.5 py-1 font-display text-[11px] font-semibold text-white backdrop-blur-md">
-                    {article.readTime}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                <div>
-                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#4338CA]">
-                    {article.category}
-                  </span>
-                  <h3 className="font-display mt-2 text-[20px] font-bold leading-snug tracking-[-0.02em] text-[#0F172A] transition-colors group-hover:text-[#4338CA] sm:text-[22px]">
-                    {article.title}
-                  </h3>
-                  <p className="mt-3 text-[14.5px] leading-relaxed text-[#475569]">
-                    {article.excerpt}
-                  </p>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#E2E8F0] pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedArticle(article)}
-                    className="kw-trace-host relative inline-flex items-center gap-2 py-0.5 font-display text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#4338CA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4338CA]"
-                  >
-                    <span>Read article</span>
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                    <span className="kw-trace" aria-hidden="true" />
-                  </button>
-
-                  {article.url && (
-                    <a
-                      href={article.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-display text-[12px] font-semibold text-[#64748B] transition-colors hover:text-[#22409A]"
-                    >
-                      kitwosd.com
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
+              <span>Read article</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 

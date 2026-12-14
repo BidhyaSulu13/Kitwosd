@@ -1,7 +1,6 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight } from '../Primitives';
-import { SITE_INFO } from '../../data/kitwosd';
 import { useDialogBehavior } from '../../utils/hooks';
 
 async function downloadSyllabusPdf(course, weeks) {
@@ -327,27 +326,45 @@ export function CourseSyllabusDrawer({ course, syllabus, onClose }) {
 export function CourseInquiryModal({ course, onClose }) {
   const closeButtonRef = useRef(null);
   useDialogBehavior(true, onClose, closeButtonRef);
+  const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setBusy(true);
+    setError('');
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get('name') || '').trim();
     const email = String(formData.get('email') || '').trim();
     const phone = String(formData.get('phone') || '').trim();
     const message = String(formData.get('message') || '').trim();
-    const body = [
-      `Course: ${course.label}`,
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Phone: ${phone || 'Not provided'}`,
-      '',
-      message,
-    ].join('\n');
-    const href = `mailto:${SITE_INFO.email}?subject=${encodeURIComponent(
-      `Course enquiry: ${course.label}`
-    )}&body=${encodeURIComponent(body)}`;
 
-    window.location.href = href;
+    try {
+      const response = await fetch('/api/content/inbox', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: `enquiry-${Date.now()}`,
+          name,
+          email,
+          phone,
+          subject: `Course enquiry: ${course.label}`,
+          course: course.label,
+          message,
+          createdAt: new Date().toISOString(),
+        }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'Could not send enquiry. Please try again.');
+      }
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message || 'Could not send enquiry.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const fieldClassName =
@@ -442,23 +459,28 @@ export function CourseInquiryModal({ course, onClose }) {
             />
           </label>
           <div className="border-t border-[#E2E8F0] pt-4">
-            <p className="text-xs leading-5 text-[#64748B]">
-              Continuing opens your email app with this inquiry addressed to{' '}
-              <a
-                href={`mailto:${SITE_INFO.email}`}
-                className="font-medium text-[#22409A] underline decoration-[#BFDBFE] underline-offset-2"
+            {error && (
+              <p role="alert" className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                {error}
+              </p>
+            )}
+            {submitted ? (
+              <div className="rounded-xl bg-emerald-50 p-4 text-center">
+                <p className="font-display text-sm font-bold text-emerald-900">Enquiry sent</p>
+                <p className="mt-1 text-xs text-emerald-700">
+                  We have received your question about {course.label} and will reply shortly.
+                </p>
+              </div>
+            ) : (
+              <button
+                type="submit"
+                disabled={busy}
+                className="group mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#22409A] px-5 py-3 font-service text-sm font-bold text-white transition-colors hover:bg-[#2563EB] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-2"
               >
-                {SITE_INFO.email}
-              </a>
-              .
-            </p>
-            <button
-              type="submit"
-              className="group mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#22409A] px-5 py-3 font-service text-sm font-bold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-2"
-            >
-              Continue by email
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
+                {busy ? 'Sending...' : 'Send enquiry'}
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </button>
+            )}
           </div>
         </form>
       </motion.div>
