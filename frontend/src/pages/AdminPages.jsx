@@ -1,42 +1,331 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Navigate, Link, useNavigate } from 'react-router-dom';
 import { api } from '../admin/api';
-import { loadAdminContent, saveArrayItem, saveObjectCollection, removeArrayItem, useContentSnapshot } from '../admin/contentStore';
+import {
+  loadAdminContent,
+  saveArrayItem,
+  saveObjectCollection,
+  removeArrayItem,
+  useContentSnapshot,
+} from '../admin/contentStore';
 
 const CREDENTIALS = { email: 'kitwosditcenter@gmail.com', password: 'kitwosd@12345itcenter' };
+
 const sections = [
-  { id: 'overview', label: 'Dashboard' },
-  { id: 'services', label: 'Services', collections: ['services'] },
-  { id: 'courses', label: 'Courses', collections: ['courses', 'courseDetails'] },
-  { id: 'blog', label: 'Blog articles', collections: ['blog'] },
-  { id: 'events', label: 'Events', collections: ['events', 'eventPhotos', 'eventGalleries'] },
-  { id: 'reels', label: 'Reels', collections: ['reels'] },
-  { id: 'projects', label: 'Projects', collections: ['projects'] },
-  { id: 'people', label: 'Clients & team', collections: ['clients', 'team'] },
-  { id: 'about', label: 'About us', collections: ['about'] },
-  { id: 'home', label: 'Home', collections: ['homeRibbon', 'media'] },
-  { id: 'inbox', label: 'Contact inbox', collections: ['inbox'] },
-  { id: 'admissions', label: 'Admissions', collections: ['admissions', 'admission'] },
-  { id: 'settings', label: 'Site settings', collections: ['settings'] },
+  { id: 'overview', label: 'Dashboard', badge: 'Overview' },
+  { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media'] },
+  { id: 'services', label: 'Services Page', collections: ['services'] },
+  { id: 'courses', label: 'Courses Page', collections: ['courses', 'courseDetails'] },
+  { id: 'blog', label: 'Blog Page', collections: ['blog'] },
+  { id: 'events', label: 'Events Page', collections: ['events', 'eventPhotos', 'eventGalleries'] },
+  { id: 'reels', label: 'Reel Page', collections: ['reels'] },
+  { id: 'about', label: 'About Us Page', collections: ['about', 'clients', 'team', 'projects'] },
+  { id: 'admissions', label: 'Admission Page', collections: ['admissions', 'admission'] },
+  { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
+  { id: 'settings', label: 'Site Settings', collections: ['settings'] },
 ];
-const collectionLabels = { services: 'Services', courses: 'Courses', courseDetails: 'Course details & syllabi', blog: 'Blog articles', events: 'Events', eventPhotos: 'Event photos', eventGalleries: 'Event galleries', reels: 'Reels', projects: 'Projects', clients: 'Clients', team: 'Team members', about: 'About us content', homeRibbon: 'Homepage showcase', media: 'Media URLs', inbox: 'Contact inbox', admissions: 'Admission applications', admission: 'Admission form settings', settings: 'Site settings' };
-const getValue = (value, path) => path.reduce((current, key) => current?.[key], value);
-const getLabel = (item) => item?.label || item?.title || item?.name || item?.id || item?.email || 'Untitled item';
+
+const collectionLabels = {
+  services: 'Services',
+  courses: 'Courses',
+  courseDetails: 'Course details & syllabi',
+  blog: 'Blog articles',
+  events: 'Events',
+  eventPhotos: 'Event photos',
+  eventGalleries: 'Event galleries',
+  reels: 'Reels',
+  projects: 'Projects',
+  clients: 'Clients',
+  team: 'Team members',
+  about: 'About us content',
+  homeRibbon: 'Homepage showcase',
+  media: 'Media URLs',
+  inbox: 'Contact inbox',
+  admissions: 'Admission applications',
+  admission: 'Admission form settings',
+  settings: 'Site settings',
+};
+
+const getLabel = (item) => item?.label || item?.title || item?.name || item?.fullName || item?.id || item?.email || 'Untitled item';
+
 function emptyLike(value) {
   if (Array.isArray(value)) return [];
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, key === 'id' ? '' : emptyLike(entry)]));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, key === 'id' ? '' : emptyLike(entry)])
+    );
+  }
   if (typeof value === 'boolean') return false;
   if (typeof value === 'number') return 0;
   return '';
 }
 
-function AdminHeader({ onLogout }) {
+function humanize(key) {
+  return String(key)
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/^./, (letter) => letter.toUpperCase());
+}
+
+function setAtPath(value, path, next) {
+  if (!path.length) return next;
+  const [head, ...tail] = path;
+  const copy = Array.isArray(value) ? [...value] : { ...value };
+  copy[head] = setAtPath(copy[head], tail, next);
+  return copy;
+}
+
+const glassStyles = `
+.kw-glass-app {
+  --kw-ink: #1e2430;
+  --kw-muted: #525b6c;
+  --kw-line: rgb(30 36 48 / 12%);
+  --kw-rim: rgb(255 255 255 / 62%);
+  --kw-edge-light: rgb(255 255 255 / 85%);
+  --kw-edge-shade: rgb(30 36 48 / 10%);
+  --kw-gloss: rgb(255 255 255 / 48%);
+  --kw-frame: rgb(255 255 255 / 42%);
+  --kw-rail: rgb(248 250 255 / 62%);
+  --kw-card: rgb(255 255 255 / 58%);
+  --kw-card-light: rgb(255 255 255 / 45%);
+  --kw-raised: rgb(255 255 255 / 88%);
+  --kw-inner: rgb(255 255 255 / 52%);
+  --kw-surface: #f4f7fc;
+  --kw-primary: #1f2430;
+  --kw-primary-ink: #ffffff;
+  --kw-teal: #0b6e58;
+  --kw-coral: #c2412d;
+  --kw-shadow: 20 32 56;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  color: var(--kw-ink);
+  background:
+    radial-gradient(circle at 12% 14%, rgb(191 219 254 / 75%), transparent 42%),
+    radial-gradient(circle at 86% 18%, rgb(221 214 254 / 65%), transparent 40%),
+    radial-gradient(circle at 74% 84%, rgb(167 243 208 / 48%), transparent 44%),
+    linear-gradient(135deg, #e8eef8 0%, #f3f6fb 52%, #e6edf7 100%);
+  font-variant-numeric: tabular-nums;
+}
+.kw-glass-app[data-theme="dark"] {
+  --kw-ink: #f8fafc;
+  --kw-muted: #cbd5e1;
+  --kw-line: rgb(248 250 252 / 14%);
+  --kw-rim: rgb(255 255 255 / 18%);
+  --kw-edge-light: rgb(255 255 255 / 24%);
+  --kw-edge-shade: rgb(2 6 23 / 42%);
+  --kw-gloss: rgb(255 255 255 / 8%);
+  --kw-frame: rgb(15 23 42 / 58%);
+  --kw-rail: rgb(15 23 42 / 68%);
+  --kw-card: rgb(30 41 59 / 58%);
+  --kw-card-light: rgb(51 65 85 / 32%);
+  --kw-raised: rgb(30 41 59 / 86%);
+  --kw-inner: rgb(15 23 42 / 48%);
+  --kw-surface: #0f172a;
+  --kw-primary: #e2e8f0;
+  --kw-primary-ink: #0f172a;
+  --kw-teal: #5eead4;
+  --kw-coral: #fca5a5;
+  --kw-shadow: 2 6 23;
+  background:
+    radial-gradient(circle at 14% 16%, rgb(30 58 138 / 55%), transparent 45%),
+    radial-gradient(circle at 84% 20%, rgb(88 28 135 / 42%), transparent 42%),
+    radial-gradient(circle at 75% 85%, rgb(17 94 89 / 40%), transparent 45%),
+    linear-gradient(135deg, #090d16 0%, #0f172a 55%, #090d16 100%);
+}
+.kw-glass-pill {
+  border: 1px solid var(--kw-rim);
+  background: linear-gradient(165deg, var(--kw-gloss), transparent 36% 74%, var(--kw-gloss)), var(--kw-rail);
+  box-shadow:
+    inset 1px 1px 1px var(--kw-edge-light),
+    inset -1px -1px 1px var(--kw-edge-shade),
+    0 10px 28px rgb(var(--kw-shadow) / 14%);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+.kw-glass-stage {
+  border: 1px solid var(--kw-rim);
+  border-radius: 30px;
+  background: linear-gradient(148deg, var(--kw-gloss), transparent 22% 78%, var(--kw-gloss)), var(--kw-frame);
+  box-shadow:
+    inset 1px 1px 1px var(--kw-edge-light),
+    inset -1px -1px 1px var(--kw-edge-shade),
+    0 24px 68px rgb(var(--kw-shadow) / 18%);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+}
+.kw-glass-card {
+  border: 1px solid var(--kw-rim);
+  border-radius: 20px;
+  background: linear-gradient(144deg, var(--kw-card-light), transparent 66%), var(--kw-card);
+  box-shadow:
+    inset 0 1px 1px var(--kw-edge-light),
+    inset 0 -1px 1px var(--kw-edge-shade),
+    0 8px 20px rgb(var(--kw-shadow) / 8%);
+}
+.kw-teal-hero {
+  color: #ffffff;
+  border-color: rgb(196 248 231 / 48%);
+  background: radial-gradient(ellipse at 5% -20%, #3a9381, transparent 68%), linear-gradient(145deg, #1e7461, #08443a);
+  box-shadow: inset 0 1px 2px rgb(214 252 240 / 45%), 0 10px 24px rgb(19 78 64 / 22%);
+}
+`;
+
+function IconSearch() {
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur sm:px-8">
-      <div className="flex items-center gap-3"><img src="/logo.png" alt="Kitwosd" className="h-10 w-10 rounded-full object-cover"/><div><p className="font-display text-sm font-bold text-slate-900">Kitwosd CMS</p><p className="text-[11px] text-slate-500">Website administration</p></div></div>
-      <div className="flex items-center gap-4"><Link to="/" className="hidden text-sm font-semibold text-slate-500 hover:text-[#2449A3] sm:block">View website ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â€</Link><button onClick={onLogout} className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">Log out</button></div>
-    </header>
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
   );
+}
+
+function IconBell() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
+  );
+}
+
+function IconPanelToggle({ open }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M9 3v18" />
+      {open ? <path d="m16 15-3-3 3-3" /> : <path d="m13 9 3 3-3 3" />}
+    </svg>
+  );
+}
+
+function IconChevronDown() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+function NavIcon({ id }) {
+  const props = {
+    viewBox: '0 0 24 24',
+    className: 'h-4 w-4 shrink-0',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.75',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+  };
+  switch (id) {
+    case 'overview':
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="7" height="9" rx="1" />
+          <rect x="14" y="3" width="7" height="5" rx="1" />
+          <rect x="14" y="12" width="7" height="9" rx="1" />
+          <rect x="3" y="16" width="7" height="5" rx="1" />
+        </svg>
+      );
+    case 'admissions':
+      return (
+        <svg {...props}>
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+      );
+    case 'inbox':
+      return (
+        <svg {...props}>
+          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+          <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+        </svg>
+      );
+    case 'services':
+      return (
+        <svg {...props}>
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        </svg>
+      );
+    case 'courses':
+      return (
+        <svg {...props}>
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        </svg>
+      );
+    case 'blog':
+      return (
+        <svg {...props}>
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      );
+    case 'events':
+      return (
+        <svg {...props}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+      );
+    case 'reels':
+      return (
+        <svg {...props}>
+          <rect x="2" y="2" width="20" height="20" rx="2.18" />
+          <path d="m10 8 6 4-6 4V8Z" />
+        </svg>
+      );
+    case 'projects':
+      return (
+        <svg {...props}>
+          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+        </svg>
+      );
+    case 'people':
+      return (
+        <svg {...props}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case 'about':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4M12 8h.01" />
+        </svg>
+      );
+    case 'home':
+      return (
+        <svg {...props}>
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      );
+    case 'settings':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      );
+    case 'logout':
+      return (
+        <svg {...props}>
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+      );
+  }
 }
 
 export function AdminLoginPage() {
@@ -47,12 +336,15 @@ export function AdminLoginPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    api.session().then((session) => { if (session.authenticated) navigate('/admin', { replace: true }); }).catch(() => {});
+    api.session().then((session) => {
+      if (session.authenticated) navigate('/admin', { replace: true });
+    }).catch(() => {});
   }, [navigate]);
 
   const submit = async (event) => {
     event.preventDefault();
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
       await api.login({ email, password });
       navigate('/admin', { replace: true });
@@ -64,73 +356,1042 @@ export function AdminLoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_80%_10%,#dbeafe_0,transparent_38%),#f5f7fb] px-5 py-12">
-      <form onSubmit={submit} className="w-full max-w-[440px] rounded-[26px] border border-slate-200 bg-white p-7 shadow-[0_30px_90px_-45px_rgba(20,38,74,.32)] sm:p-10">
-        <div className="mb-8 flex items-center gap-3"><img src="/logo.png" alt="Kitwosd" className="h-12 w-12 rounded-full object-cover"/><div><p className="font-display text-lg font-bold text-slate-900">Kitwosd Admin</p><p className="text-xs text-slate-500">Administrator sign in</p></div></div>
-        <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Secure access</p><h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-slate-900">Welcome back</h1><p className="mt-2 text-sm leading-6 text-slate-500">Sign in to manage website content.</p>
-        <label className="mt-7 block text-sm font-semibold text-slate-700">Email address<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#2449A3] focus:ring-4 focus:ring-blue-100"/></label>
-        <label className="mt-4 block text-sm font-semibold text-slate-700">Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#2449A3] focus:ring-4 focus:ring-blue-100"/></label>
-        {error && <p role="alert" className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">{error}</p>}
-        <button disabled={busy} className="mt-6 w-full rounded-xl bg-[#2449A3] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-[#1b3d8e] disabled:opacity-60">{busy ? 'Signing inÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦' : 'Sign in to dashboard'}</button>
-        <Link to="/" className="mt-5 block text-center text-sm font-semibold text-slate-500 hover:text-[#2449A3]">ÃƒÂ¢Ã¢â‚¬Â Ã‚Â Back to website</Link>
+    <main className="kw-glass-app flex items-center justify-center px-5 py-12" data-theme="light">
+      <style>{glassStyles}</style>
+      <form onSubmit={submit} className="kw-glass-stage w-full max-w-[440px] p-7 sm:p-10">
+        <div className="mb-8 flex items-center gap-3">
+          <img src="/logo.png" alt="Kitwosd" className="h-12 w-12 rounded-full object-cover ring-2 ring-white/80" />
+          <div>
+            <p className="font-display text-lg font-bold">Kitwosd Admin</p>
+            <p className="text-xs opacity-75">Content & Admissions</p>
+          </div>
+        </div>
+        <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Team Sign In</p>
+        <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight">Welcome back</h1>
+        <p className="mt-2 text-sm leading-6 opacity-75">Sign in to update your website, review admissions, and reply to messages.</p>
+        <label className="mt-7 block text-sm font-semibold">
+          Email address
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="mt-2 w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-4 py-3 outline-none focus:border-[#2449A3] focus:ring-4 focus:ring-blue-100"
+          />
+        </label>
+        <label className="mt-4 block text-sm font-semibold">
+          Password
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="mt-2 w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-4 py-3 outline-none focus:border-[#2449A3] focus:ring-4 focus:ring-blue-100"
+          />
+        </label>
+        {error && (
+          <p role="alert" className="mt-4 rounded-xl bg-rose-500/15 px-3 py-2 text-sm font-semibold text-rose-700">
+            {error}
+          </p>
+        )}
+        <button
+          disabled={busy}
+          className="mt-6 w-full rounded-full bg-[var(--kw-primary)] px-5 py-3.5 text-sm font-bold text-[var(--kw-primary-ink)] shadow-lg transition hover:-translate-y-0.5 disabled:opacity-60"
+        >
+          {busy ? 'Signing in...' : 'Sign in to dashboard'}
+        </button>
+        <Link to="/" className="mt-5 block text-center text-sm font-semibold opacity-75 hover:opacity-100">
+          Back to website
+        </Link>
       </form>
     </main>
   );
 }
 
 function Overview({ content, onSelect }) {
-  const counts = sections.filter((section) => section.collections).map((section) => ({ ...section, count: section.collections.reduce((sum, key) => { const value = content[key]; return sum + (Array.isArray(value) ? value.length : Object.keys(value || {}).length); }, 0) }));
-  return <><div className="mb-8"><p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Administration</p><h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Website overview</h1><p className="mt-2 text-sm text-slate-500">Manage published content and contact requests.</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{counts.map((item) => <button key={item.id} onClick={() => onSelect(item.id)} className="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"><span className="mt-5 block text-2xl font-bold text-slate-900">{item.count}</span><span className="mt-1 block text-sm font-semibold text-slate-500">{item.label}</span></button>)}</div><div className="mt-8 rounded-2xl border border-blue-100 bg-blue-50/70 p-5 text-sm leading-6 text-blue-950"><strong>Server-backed content.</strong> Updates are saved by the backend and appear on public pages. Contact requests are stored in the inbox.</div></>;
+  const counts = sections
+    .filter((section) => section.collections)
+    .map((section) => ({
+      ...section,
+      count: section.collections.reduce((sum, key) => {
+        const value = content[key];
+        return sum + (Array.isArray(value) ? value.length : Object.keys(value || {}).length);
+      }, 0),
+    }));
+
+  const totalItems = counts.reduce((sum, item) => sum + item.count, 0);
+  const admissionsCount = Array.isArray(content.admissions) ? content.admissions.length : 0;
+  const inboxCount = Array.isArray(content.inbox) ? content.inbox.length : 0;
+  const coursesCount = Array.isArray(content.courses) ? content.courses.length : 0;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Overview</p>
+          <h1 className="font-display mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Good to see you</h1>
+          <p className="mt-1.5 text-sm opacity-75">Here is a quick look at your pages, student applications, and messages.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kitwosd-content-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+          className="rounded-full border border-[var(--kw-rim)] bg-[var(--kw-raised)] px-4 py-2 text-xs font-bold transition hover:scale-[1.02]"
+        >
+          Download backup
+        </button>
+      </div>
+
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="kw-glass-card kw-teal-hero flex flex-col justify-between p-4">
+          <div className="flex items-center justify-between text-xs font-bold opacity-90">
+            <span>Published items</span>
+            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px]">Live</span>
+          </div>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight">{totalItems}</p>
+          <p className="mt-2 text-[11px] opacity-85">Across {counts.length} website sections</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onSelect('admissions')}
+          className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between text-xs font-bold opacity-75">
+            <span>Admissions</span>
+            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-[var(--kw-teal)]">Forms</span>
+          </div>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight">{admissionsCount}</p>
+          <p className="mt-2 text-[11px] opacity-70">Review student applications</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelect('inbox')}
+          className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between text-xs font-bold opacity-75">
+            <span>Messages</span>
+            <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] text-[var(--kw-coral)]">Inbox</span>
+          </div>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight">{inboxCount}</p>
+          <p className="mt-2 text-[11px] opacity-70">Read contact inquiries</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelect('courses')}
+          className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between text-xs font-bold opacity-75">
+            <span>Courses</span>
+            <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] text-[#2449A3]">Academy</span>
+          </div>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight">{coursesCount}</p>
+          <p className="mt-2 text-[11px] opacity-70">Update courses & syllabi</p>
+        </button>
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-sm font-bold uppercase tracking-[.14em] opacity-70">Jump to a page</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {counts.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => onSelect(item.id)}
+              className="kw-glass-card flex items-center justify-between p-4 text-left transition hover:-translate-y-0.5"
+            >
+              <div>
+                <p className="text-sm font-bold">{item.label}</p>
+                <p className="mt-0.5 text-xs opacity-65">{item.collections.join(', ')}</p>
+              </div>
+              <span className="rounded-full bg-[var(--kw-inner)] px-3 py-1 text-sm font-extrabold">{item.count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
-function humanize(key) { return String(key).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, (letter) => letter.toUpperCase()); }
-function setAtPath(value, path, next) {
-  if (!path.length) return next;
-  const [head, ...tail] = path;
-  const copy = Array.isArray(value) ? [...value] : { ...value };
-  copy[head] = setAtPath(copy[head], tail, next);
-  return copy;
-}
 function DraftFields({ value, onChange, path = [] }) {
-  if (Array.isArray(value)) return <div className="space-y-3">{value.map((item, index) => <div key={index} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-sm font-semibold text-slate-700">{humanize(path.at(-1) || 'Item')} {index + 1}</span><button type="button" onClick={() => { const next = [...value]; next.splice(index, 1); onChange(next, path); }} className="text-sm font-semibold text-rose-700">Remove</button></div><DraftFields value={item} path={[...path, index]} onChange={(entry) => { const next = [...value]; next[index] = entry; onChange(next, path); }}/></div>)}<button type="button" onClick={() => onChange([...value, value.length ? emptyLike(value[0]) : ''], path)} className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-semibold text-[#2449A3]">Add {humanize(path.at(-1) || 'item')}</button></div>;
-  if (value && typeof value === 'object') return <div className="grid gap-4 md:grid-cols-2">{Object.entries(value).map(([key, entry]) => <label key={key} className={`block text-sm font-medium text-slate-700 ${Array.isArray(entry) || (entry && typeof entry === 'object') || (typeof entry === 'string' && entry.length > 100) ? 'md:col-span-2' : ''}`}><span className="mb-1.5 block">{humanize(key)}</span>{Array.isArray(entry) || (entry && typeof entry === 'object') ? <div className="rounded-xl border border-slate-200 p-4"><DraftFields value={entry} path={[...path, key]} onChange={(next) => onChange(setAtPath(value, [key], next), path)}/></div> : typeof entry === 'boolean' ? <select value={String(entry)} onChange={(event) => onChange(setAtPath(value, [key], event.target.value === 'true'), path)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5"><option value="true">Yes</option><option value="false">No</option></select> : typeof entry === 'string' && entry.length > 100 ? <textarea rows={4} value={entry ?? ''} onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"/> : <input type={typeof entry === 'number' ? 'number' : 'text'} value={entry ?? ''} onChange={(event) => onChange(setAtPath(value, [key], typeof entry === 'number' ? Number(event.target.value) : event.target.value), path)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"/>}</label>)}</div>;
-  return <input value={value ?? ''} onChange={(event) => onChange(event.target.value, path)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"/>;
+  if (Array.isArray(value)) {
+    return (
+      <div className="space-y-3">
+        {value.map((item, index) => (
+          <div key={index} className="rounded-xl border border-[var(--kw-line)] bg-[var(--kw-inner)] p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-sm font-semibold">{humanize(path.at(-1) || 'Item')} {index + 1}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = [...value];
+                  next.splice(index, 1);
+                  onChange(next, path);
+                }}
+                className="text-xs font-bold text-[var(--kw-coral)] hover:underline"
+              >
+                Remove
+              </button>
+            </div>
+            <DraftFields
+              value={item}
+              path={[...path, index]}
+              onChange={(entry) => {
+                const next = [...value];
+                next[index] = entry;
+                onChange(next, path);
+              }}
+            />
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => onChange([...value, value.length ? emptyLike(value[0]) : ''], path)}
+          className="rounded-xl border border-dashed border-[var(--kw-line)] px-3 py-2 text-xs font-bold text-[#2449A3] hover:bg-[var(--kw-inner)]"
+        >
+          + Add {humanize(path.at(-1) || 'item')}
+        </button>
+      </div>
+    );
+  }
+  if (value && typeof value === 'object') {
+    return (
+      <div className="grid gap-4 md:grid-cols-2">
+        {Object.entries(value).map(([key, entry]) => (
+          <label
+            key={key}
+            className={`block text-sm font-medium ${
+              Array.isArray(entry) || (entry && typeof entry === 'object') || (typeof entry === 'string' && entry.length > 100)
+                ? 'md:col-span-2'
+                : ''
+            }`}
+          >
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider opacity-70">{humanize(key)}</span>
+            {Array.isArray(entry) || (entry && typeof entry === 'object') ? (
+              <div className="rounded-xl border border-[var(--kw-line)] p-4">
+                <DraftFields
+                  value={entry}
+                  path={[...path, key]}
+                  onChange={(next) => onChange(setAtPath(value, [key], next), path)}
+                />
+              </div>
+            ) : typeof entry === 'boolean' ? (
+              <select
+                value={String(entry)}
+                onChange={(event) => onChange(setAtPath(value, [key], event.target.value === 'true'), path)}
+                className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm"
+              >
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            ) : typeof entry === 'string' && entry.length > 100 ? (
+              <textarea
+                rows={4}
+                value={entry ?? ''}
+                onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm outline-none focus:border-[#2449A3]"
+              />
+            ) : (
+              <input
+                type={typeof entry === 'number' ? 'number' : 'text'}
+                value={entry ?? ''}
+                onChange={(event) =>
+                  onChange(
+                    setAtPath(value, [key], typeof entry === 'number' ? Number(event.target.value) : event.target.value),
+                    path
+                  )
+                }
+                className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm outline-none focus:border-[#2449A3]"
+              />
+            )}
+          </label>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <input
+      value={value ?? ''}
+      onChange={(event) => onChange(event.target.value, path)}
+      className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm outline-none focus:border-[#2449A3]"
+    />
+  );
 }
+
 function CollectionEditor({ name, value, refresh }) {
   const isArray = Array.isArray(value);
   const [index, setIndex] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [viewItem, setViewItem] = useState(null);
+  const [pdfItem, setPdfItem] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const edit = (i = null) => { const sample = value?.[0] || (name === 'reels' ? { id: '', title: '', description: '', platform: '', cover: '', videoUrl: '' } : { id: '', title: '', description: '', image: '' }); const next = i === null ? emptyLike(sample) : value[i]; if (i === null && next.id !== undefined) next.id = `${name}-${Date.now()}`; setIndex(i); setDraft(next); setError(''); };
-  const save = async (event) => { event.preventDefault(); setBusy(true); setError(''); try { if (isArray) await saveArrayItem(name, index, draft); else await saveObjectCollection(name, draft); setDraft(null); setIndex(null); await refresh(); } catch (e) { setError(e.message); } finally { setBusy(false); } };
-  const remove = async (i) => { if (!window.confirm('Permanently delete this content item?')) return; setBusy(true); try { await removeArrayItem(name, i); await refresh(); } catch (e) { setError(e.message); } finally { setBusy(false); } };
-  return <section className="mb-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold text-slate-900">{collectionLabels[name]}</h2><p className="mt-1 text-sm text-slate-500">Manage the content shown on the public website.</p></div>{isArray && !['inbox', 'admissions'].includes(name) && <button onClick={() => edit()} className="rounded-lg bg-[#2449A3] px-4 py-2.5 text-sm font-bold text-white">Add item</button>}</div>{error && <p role="alert" className="mb-3 text-sm text-rose-700">{error}</p>}{isArray ? <div className="space-y-3">{(value || []).map((item, i) => <div key={item.id || i} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"><div><p className="font-semibold">{getLabel(item)}</p><p className="text-xs text-slate-500">{item.id || item.email || `Record ${i + 1}`}</p></div><div className="flex gap-2"><button onClick={() => edit(i)} className="rounded-lg border px-3 py-2 text-sm font-semibold">Edit</button><button onClick={() => remove(i)} disabled={busy} className="rounded-lg border border-rose-100 px-3 py-2 text-sm font-semibold text-rose-700">Delete</button></div></div>)}{!value?.length && <p className="py-8 text-center text-sm text-slate-500">No records yet.</p>}</div> : <form onSubmit={save}><DraftFields value={draft || value || {}} onChange={(next) => setDraft(next)}/><button disabled={busy} className="mt-5 rounded-lg bg-[#2449A3] px-5 py-2.5 text-sm font-bold text-white">Save changes</button></form>}{isArray && draft !== null && <div className="fixed inset-0 z-40 grid place-items-center overflow-hidden bg-slate-950/45 p-4"><form onSubmit={save} className="my-5 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"><div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-6 py-4"><h3 className="text-xl font-bold">{index === null ? 'Add' : 'Edit'} {collectionLabels[name]}</h3><button type="button" onClick={() => setDraft(null)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Close</button></div><div className="min-h-0 flex-1 overflow-y-auto px-6 py-5"><DraftFields value={draft} onChange={(next) => setDraft(next)}/></div><div className="sticky bottom-0 z-10 flex shrink-0 items-center justify-between gap-4 border-t border-slate-100 bg-white px-6 py-4">{error ? <p role="alert" className="text-sm text-rose-700">{error}</p> : <span className="text-sm text-slate-500">Changes save to the website.</span>}<button disabled={busy} className="shrink-0 rounded-lg bg-[#2449A3] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy ? 'SavingÃ¢â‚¬Â¦' : 'Save and publish'}</button></div></form></div>}</section>;
+  const isSubmission = ['inbox', 'admissions'].includes(name);
+
+  const items = useMemo(
+    () => (isArray ? (value || []).map((item, idx) => ({ item, idx })) : []),
+    [isArray, value]
+  );
+
+  const edit = (i = null) => {
+    const sample =
+      value?.[0] ||
+      (name === 'reels'
+        ? { id: '', title: '', description: '', platform: '', cover: '', videoUrl: '' }
+        : { id: '', title: '', description: '', image: '' });
+    const next = i === null ? emptyLike(sample) : structuredClone(value[i]);
+    if (i === null && next.id !== undefined) next.id = `${name}-${Date.now()}`;
+    setIndex(i);
+    setDraft(next);
+    setError('');
+  };
+
+  const save = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      if (isArray) await saveArrayItem(name, index, draft);
+      else await saveObjectCollection(name, draft);
+      setDraft(null);
+      setIndex(null);
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (i) => {
+    if (!window.confirm('Permanently delete this content item?')) return;
+    setBusy(true);
+    try {
+      await removeArrayItem(name, i);
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="kw-glass-card mb-6 p-5 sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold">{collectionLabels[name] || humanize(name)}</h2>
+          <p className="mt-0.5 text-xs opacity-70">Everything here appears live on your website.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {isArray && !['inbox', 'admissions'].includes(name) && (
+            <button
+              onClick={() => edit()}
+              className="rounded-full bg-[var(--kw-primary)] px-4 py-2 text-xs font-bold text-[var(--kw-primary-ink)] transition hover:opacity-90"
+            >
+              + Add item
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <p role="alert" className="mb-3 rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-semibold text-[var(--kw-coral)]">
+          {error}
+        </p>
+      )}
+
+      {isArray ? (
+        <div className="space-y-2.5">
+          {items.map(({ item, idx }) => (
+            <div
+              key={item.id || idx}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold">{getLabel(item)}</p>
+                <p className="truncate text-xs opacity-65">{item.id || item.email || item.course || `Record ${idx + 1}`}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {isSubmission && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setViewItem(item)}
+                      className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
+                    >
+                      View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPdfItem(item)}
+                      className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20"
+                    >
+                      View PDF
+                    </button>
+                  </>
+                )}
+                <button
+                  onClick={() => edit(idx)}
+                  className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => remove(idx)}
+                  disabled={busy}
+                  className="rounded-full border border-rose-500/25 bg-rose-500/10 px-3.5 py-1.5 text-xs font-bold text-[var(--kw-coral)] transition hover:bg-rose-500/20"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+          {!items.length && <p className="py-8 text-center text-sm opacity-65">Nothing found here yet.</p>}
+        </div>
+      ) : (
+        <form onSubmit={save}>
+          <DraftFields value={draft || value || {}} onChange={(next) => setDraft(next)} />
+          <button
+            disabled={busy}
+            className="mt-5 rounded-full bg-[var(--kw-primary)] px-5 py-2.5 text-xs font-bold text-[var(--kw-primary-ink)]"
+          >
+            {busy ? 'Saving...' : 'Save changes'}
+          </button>
+        </form>
+      )}
+
+      {viewItem && createPortal(
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 text-[#1e2430] shadow-2xl backdrop-blur-xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200/80 px-6 py-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#2449A3]">
+                  {collectionLabels[name] || humanize(name)}
+                </p>
+                <h3 className="text-lg font-bold">{getLabel(viewItem)}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewItem(null)}
+                className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold hover:bg-slate-100"
+              >
+                Close
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-5">
+              {Object.entries(viewItem).map(([key, val]) => {
+                if (val === undefined || val === null || val === '') return null;
+                const isImage = typeof val === 'string' && val.startsWith('data:image/');
+                return (
+                  <div key={key} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{humanize(key)}</p>
+                    {isImage ? (
+                      <img src={val} alt={key} className="mt-2 max-h-64 rounded-xl border border-slate-200 object-contain" />
+                    ) : (
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm font-medium text-slate-900">
+                        {typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val)}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {pdfItem && createPortal(
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white text-[#1e2430] shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 className="text-base font-bold">
+                {name === 'admissions' ? 'Admission Form PDF' : 'Contact Inquiry PDF'}
+              </h3>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="rounded-full bg-[#2449A3] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#1b3d8e]"
+                >
+                  Print / Save PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPdfItem(null)}
+                  className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold hover:bg-slate-100"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-100 p-6">
+              <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+                <div className="flex items-center justify-between border-b-2 border-[#2449A3] pb-4">
+                  <div className="flex items-center gap-3">
+                    <img src="/logo.png" alt="Kitwosd" className="h-12 w-12 rounded-full object-cover" />
+                    <div>
+                      <h4 className="font-display text-lg font-extrabold text-[#1e2430]">KITWOSD</h4>
+                      <p className="text-xs text-slate-500">IT Support Center & Edu-Kit Hub, Lalitpur</p>
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2449A3]">
+                    {name === 'admissions' ? 'Admission Record' : 'Contact Inquiry'}
+                  </span>
+                </div>
+                <table className="mt-6 w-full border-collapse text-sm">
+                  <tbody>
+                    {Object.entries(pdfItem).map(([key, val]) => {
+                      if (val === undefined || val === null || val === '') return null;
+                      const isImage = typeof val === 'string' && val.startsWith('data:image/');
+                      return (
+                        <tr key={key} className="border-b border-slate-200">
+                          <th className="w-44 py-2.5 pr-4 text-left align-top text-xs font-bold uppercase tracking-wider text-slate-500">
+                            {humanize(key)}
+                          </th>
+                          <td className="py-2.5 text-slate-900">
+                            {isImage ? (
+                              <img src={val} alt={key} className="max-h-56 rounded-lg border border-slate-200 object-contain" />
+                            ) : (
+                              <span className="whitespace-pre-wrap break-words">
+                                {typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val)}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {isArray && draft !== null && createPortal(
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={save}
+            className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 text-[#1e2430] shadow-2xl backdrop-blur-xl"
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200/80 px-6 py-4">
+              <h3 className="text-lg font-bold">
+                {index === null ? 'Add' : 'Edit'} {collectionLabels[name] || humanize(name)}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDraft(null)}
+                className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold hover:bg-slate-100"
+              >
+                Close
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+              <DraftFields value={draft} onChange={(next) => setDraft(next)} />
+            </div>
+            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/80 px-6 py-4">
+              {error ? (
+                <p role="alert" className="text-xs font-semibold text-rose-600">
+                  {error}
+                </p>
+              ) : (
+                <span className="text-xs text-slate-500">Changes save directly to the live website.</span>
+              )}
+              <button
+                disabled={busy}
+                className="shrink-0 rounded-full bg-[#1f2430] px-5 py-2.5 text-xs font-bold text-white disabled:opacity-60"
+              >
+                {busy ? 'Saving...' : 'Save and publish'}
+              </button>
+            </div>
+          </form>
+        </div>,
+        document.body
+      )}
+    </section>
+  );
 }
+
 function ContentEditor({ section, content, onRefresh }) {
-  return <><div className="mb-7"><p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Content manager</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{section.label}</h1><p className="mt-2 text-sm text-slate-500">Edit labeled fields and nested content below.</p></div>{section.collections.map((name) => <CollectionEditor key={name} name={name} value={content[name]} refresh={onRefresh}/>)}</>;
+  return (
+    <div>
+      <div className="mb-6">
+        <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Page Editor</p>
+        <h1 className="font-display mt-1 text-3xl font-bold tracking-tight">{section.label}</h1>
+        <p className="mt-1.5 text-sm opacity-75">Update the text, images, and details for this page below.</p>
+      </div>
+      {section.collections.map((name) => (
+        <CollectionEditor key={name} name={name} value={content[name]} refresh={onRefresh} />
+      ))}
+    </div>
+  );
 }
+
 export function AdminDashboard() {
   const content = useContentSnapshot();
   const [active, setActive] = useState('overview');
   const [authenticated, setAuthenticated] = useState(null);
   const [apiError, setApiError] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [workspace, setWorkspace] = useState('Kitwosd CMS');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifTab, setNotifTab] = useState('all');
+  const [readNotifs, setReadNotifs] = useState({});
   const navigate = useNavigate();
+
   const section = useMemo(() => sections.find((item) => item.id === active) || sections[0], [active]);
 
+  const notifications = useMemo(() => {
+    const adm = (Array.isArray(content.admissions) ? content.admissions : []).map((item, idx) => ({
+      id: `adm-${item.id || idx}`,
+      target: 'admissions',
+      name: item.fullName || item.name || item.email || 'New applicant',
+      text: `submitted an admission form${item.course ? ` for ${item.course}` : ''}.`,
+      meta: item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Admission',
+      type: 'admission',
+    }));
+    const msg = (Array.isArray(content.inbox) ? content.inbox : []).map((item, idx) => ({
+      id: `msg-${item.id || idx}`,
+      target: 'inbox',
+      name: item.name || item.email || 'Visitor',
+      text: item.subject ? `sent a message: "${item.subject}"` : 'sent a contact inquiry.',
+      meta: item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Contact',
+      type: 'inbox',
+    }));
+    return [...adm, ...msg];
+  }, [content.admissions, content.inbox]);
+
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !readNotifs[n.id]).length,
+    [notifications, readNotifs]
+  );
+
+  const visibleNotifications = useMemo(
+    () => (notifTab === 'unread' ? notifications.filter((n) => !readNotifs[n.id]) : notifications),
+    [notifications, notifTab, readNotifs]
+  );
+
+  const navGroups = useMemo(
+    () => [
+      {
+        items: [{ id: 'overview', label: 'Dashboard' }],
+      },
+      {
+        heading: 'Website Pages',
+        items: [
+          { id: 'home', label: 'Home Page' },
+          { id: 'services', label: 'Services Page' },
+          { id: 'courses', label: 'Courses Page' },
+          { id: 'blog', label: 'Blog Page' },
+          { id: 'events', label: 'Events Page' },
+          { id: 'reels', label: 'Reel Page' },
+          { id: 'about', label: 'About Us Page' },
+          { id: 'admissions', label: 'Admission Page' },
+          { id: 'inbox', label: 'Contact Page' },
+        ],
+      },
+    ],
+    []
+  );
+
+  const filteredSections = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return sections;
+    return sections.filter(
+      (s) => s.label.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
   useEffect(() => {
-    api.session().then(async () => {
-      setAuthenticated(true);
-      try { await loadAdminContent(); } catch (error) { setApiError(error.message); }
-    }).catch(() => { setAuthenticated(false); navigate('/admin/login', { replace: true }); });
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setWorkspaceOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    api
+      .session()
+      .then(async () => {
+        setAuthenticated(true);
+        try {
+          await loadAdminContent();
+        } catch (error) {
+          setApiError(error.message);
+        }
+      })
+      .catch(() => {
+        setAuthenticated(false);
+        navigate('/admin/login', { replace: true });
+      });
   }, [navigate]);
 
   const logout = async () => {
-    try { await api.logout(); } finally { navigate('/', { replace: true }); }
+    try {
+      await api.logout();
+    } finally {
+      navigate('/', { replace: true });
+    }
   };
-  if (authenticated === null) return <div className="grid min-h-screen place-items-center bg-[#f4f6fa] text-sm font-semibold text-slate-500">Checking administrator sessionÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</div>;
-  if (!authenticated) return <Navigate to="/admin/login" replace/>;
 
-  return <div className="min-h-screen bg-[#f4f6fa] text-slate-900"><AdminHeader onLogout={logout}/><div className="mx-auto flex max-w-[1680px]"><aside className={`fixed inset-y-[72px] left-0 z-20 w-[270px] border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-[72px] lg:z-10 lg:block lg:h-[calc(100vh-72px)] lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}><div className="flex h-full flex-col px-3 py-5"><p className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Manage website</p><nav className="min-h-0 flex-1 space-y-1 overflow-y-auto">{sections.map((item) => <button key={item.id} onClick={() => { setActive(item.id); setMobileOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition ${section.id === item.id ? 'bg-blue-50 text-[#2449A3]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>{item.label}{section.id === item.id && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#2449A3]"/>}</button>)}</nav><div className="mt-4 border-t border-slate-100 pt-3"><button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-rose-50 hover:text-rose-700"><span className="grid h-7 w-7 place-items-center rounded-lg bg-slate-100">ÃƒÂ¢Ã¢â‚¬Â Ã‚Âª</span>Log out</button></div></div></aside>{mobileOpen && <button aria-label="Close admin menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-10 bg-slate-950/30 lg:hidden"/>}<main className="min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8 lg:px-10"><button onClick={() => setMobileOpen((open) => !open)} className="mb-5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold lg:hidden">ÃƒÂ¢Ã‹Å“Ã‚Â° Menu</button><div className="mx-auto max-w-[1280px]">{apiError && <p role="alert" className="mb-5 rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-700">{apiError}</p>}{section.id === 'overview' ? <Overview content={content} onSelect={setActive}/> : <ContentEditor key={section.id} section={section} content={content} onRefresh={loadAdminContent}/>}</div></main></div></div>;
+  if (authenticated === null) {
+    return (
+      <div className="kw-glass-app grid place-items-center text-sm font-semibold" data-theme="light">
+        <style>{glassStyles}</style>
+        Checking your session...
+      </div>
+    );
+  }
+  if (!authenticated) return <Navigate to="/admin/login" replace />;
+
+  return (
+    <div className="kw-glass-app px-3 py-4 sm:px-6 lg:px-10" data-theme="light">
+      <style>{glassStyles}</style>
+
+      {/* Floating Pill Top Bar */}
+      <header className="kw-glass-pill sticky top-4 z-30 mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-full px-4 py-2">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            className="hidden h-9 w-9 place-items-center rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] transition hover:bg-[var(--kw-raised)] lg:grid"
+          >
+            <IconPanelToggle open={sidebarOpen} />
+          </button>
+          <img src="/logo.png" alt="Kitwosd" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/70" />
+          <div className="hidden items-center gap-2 text-xs sm:flex">
+            <span className="font-display font-extrabold uppercase tracking-[.14em]">{workspace}</span>
+            <span className="opacity-40">/</span>
+            <span className="font-semibold opacity-80">{section.label}</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          className="hidden items-center gap-2.5 rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-2 text-xs font-semibold opacity-85 transition hover:bg-[var(--kw-raised)] hover:opacity-100 md:flex"
+        >
+          <IconSearch />
+          <span>Find a page...</span>
+        </button>
+
+        <div className="relative flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setNotifOpen((o) => !o)}
+            aria-label="Open notifications"
+            className={`relative grid h-9 w-9 place-items-center rounded-full border border-[var(--kw-line)] transition ${
+              notifOpen ? 'bg-blue-500/15 text-[#2449A3]' : 'bg-[var(--kw-inner)] hover:bg-[var(--kw-raised)]'
+            }`}
+          >
+            <IconBell />
+            {unreadCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#ff3040] px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </button>
+
+          {notifOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+              <div className="kw-glass-stage absolute right-0 top-12 z-50 w-[340px] max-w-[90vw] overflow-hidden rounded-2xl bg-white/95 p-3 text-[#1e2430] shadow-2xl backdrop-blur-xl">
+                <div className="flex items-center justify-between px-1 pb-2">
+                  <h3 className="text-lg font-extrabold tracking-tight">Notifications</h3>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setReadNotifs(Object.fromEntries(notifications.map((n) => [n.id, true])))
+                      }
+                      className="text-xs font-semibold text-[#2449A3] hover:underline"
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+
+                <div className="mb-2 flex gap-1.5 px-1">
+                  {['all', 'unread'].map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setNotifTab(tab)}
+                      className={`rounded-full px-3 py-1 text-xs font-bold capitalize transition ${
+                        notifTab === tab
+                          ? 'bg-blue-500/15 text-[#2449A3]'
+                          : 'text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="max-h-80 space-y-1 overflow-y-auto pr-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                  {visibleNotifications.map((n) => {
+                    const isRead = !!readNotifs[n.id];
+                    return (
+                      <button
+                        key={n.id}
+                        type="button"
+                        onClick={() => {
+                          setReadNotifs((prev) => ({ ...prev, [n.id]: true }));
+                          setActive(n.target);
+                          setNotifOpen(false);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-slate-100/90"
+                      >
+                        <div className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-200 text-xs font-bold text-slate-700">
+                          {n.name.charAt(0).toUpperCase()}
+                          <span
+                            className={`absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full text-[9px] text-white ring-2 ring-white ${
+                              n.type === 'admission' ? 'bg-[#2449A3]' : 'bg-emerald-600'
+                            }`}
+                          >
+                            {n.type === 'admission' ? 'A' : 'M'}
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-xs leading-snug">
+                            <span className="font-bold">{n.name}</span> {n.text}
+                          </p>
+                          <p className={`mt-0.5 text-[11px] font-semibold ${isRead ? 'text-slate-400' : 'text-[#2449A3]'}`}>
+                            {n.meta}
+                          </p>
+                        </div>
+                        {!isRead && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#2449A3]" />}
+                      </button>
+                    );
+                  })}
+                  {!visibleNotifications.length && (
+                    <p className="py-8 text-center text-xs text-slate-500">
+                      {notifTab === 'unread' ? 'You are all caught up.' : 'No notifications yet.'}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </header>
+
+      {/* Main Spatial Workspace */}
+      <div className="mx-auto flex max-w-[1440px] gap-4">
+        {/* Collapsible Frosted Sidebar */}
+        <aside
+          className={`kw-glass-pill fixed inset-y-4 left-3 z-40 rounded-3xl transition-all duration-300 lg:sticky lg:top-[84px] lg:z-10 lg:h-[calc(100svh-104px)] ${
+            mobileOpen ? 'w-[260px] translate-x-0 p-3' : '-translate-x-[120%] lg:translate-x-0'
+          } ${sidebarOpen ? 'lg:w-[260px] lg:p-3 lg:opacity-100' : 'lg:w-0 lg:overflow-hidden lg:border-0 lg:p-0 lg:opacity-0'}`}
+        >
+          <div className="flex h-full w-[234px] flex-col">
+            {/* Workspace Switcher */}
+            <div className="relative mb-3">
+              <button
+                type="button"
+                onClick={() => setWorkspaceOpen((o) => !o)}
+                className="flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-left transition hover:bg-[var(--kw-inner)]"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--kw-primary)] text-xs font-extrabold text-[var(--kw-primary-ink)]">
+                    {workspace.charAt(0)}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold">{workspace}</p>
+                    <p className="text-[10px] opacity-65">Production</p>
+                  </div>
+                </div>
+                <IconChevronDown />
+              </button>
+
+              {workspaceOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setWorkspaceOpen(false)} />
+                  <div className="kw-glass-stage absolute left-0 top-12 z-50 w-full rounded-2xl p-1.5 shadow-xl">
+                    {['Kitwosd CMS', 'Admissions Desk', 'Editorial Hub'].map((ws) => (
+                      <button
+                        key={ws}
+                        type="button"
+                        onClick={() => {
+                          setWorkspace(ws);
+                          setWorkspaceOpen(false);
+                        }}
+                        className={`block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                          workspace === ws ? 'bg-[var(--kw-primary)] text-[var(--kw-primary-ink)]' : 'hover:bg-[var(--kw-inner)]'
+                        }`}
+                      >
+                        {ws}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Grouped Navigation */}
+            <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {navGroups.map((group, gIdx) => (
+                <div key={gIdx} className="space-y-0.5">
+                  {group.heading && (
+                    <p className="px-2.5 pb-1 text-[10px] font-extrabold uppercase tracking-[.16em] opacity-50">
+                      {group.heading}
+                    </p>
+                  )}
+                  {group.items.map((item) => {
+                    const isActive = section.id === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setActive(item.id);
+                          setMobileOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-[13px] transition ${
+                          isActive
+                            ? 'bg-[var(--kw-primary)] font-semibold text-[var(--kw-primary-ink)] shadow-sm'
+                            : 'font-medium opacity-80 hover:bg-[var(--kw-inner)] hover:opacity-100'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 truncate">
+                          <NavIcon id={item.id} />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+
+            {/* Bottom Utility Items */}
+            <div className="mt-3 space-y-1 border-t border-[var(--kw-line)] pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActive('settings');
+                  setMobileOpen(false);
+                }}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition ${
+                  section.id === 'settings'
+                    ? 'bg-[var(--kw-primary)] font-semibold text-[var(--kw-primary-ink)]'
+                    : 'font-medium opacity-80 hover:bg-[var(--kw-inner)] hover:opacity-100'
+                }`}
+              >
+                <NavIcon id="settings" />
+                <span>Site settings</span>
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-[var(--kw-coral)] transition hover:bg-rose-500/10"
+              >
+                <NavIcon id="logout" />
+                <span>Log out</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {mobileOpen && (
+          <button
+            aria-label="Close admin menu"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-xs lg:hidden"
+          />
+        )}
+
+        {/* Frosted Glass Stage */}
+        <main className="kw-glass-stage min-w-0 flex-1 p-5 sm:p-8">
+          <button
+            onClick={() => setMobileOpen((open) => !open)}
+            className="mb-4 rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-4 py-2 text-xs font-bold lg:hidden"
+          >
+            Menu
+          </button>
+
+          {apiError && (
+            <p role="alert" className="mb-5 rounded-2xl bg-rose-500/15 p-4 text-xs font-semibold text-[var(--kw-coral)]">
+              {apiError}
+            </p>
+          )}
+
+          {section.id === 'overview' ? (
+            <Overview content={content} onSelect={setActive} />
+          ) : (
+            <ContentEditor key={section.id} section={section} content={content} onRefresh={loadAdminContent} />
+          )}
+        </main>
+      </div>
+
+      {/* Command Search Modal */}
+      {searchOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 px-4 pt-[14vh] backdrop-blur-sm">
+          <div className="absolute inset-0" onClick={() => setSearchOpen(false)} />
+          <div className="kw-glass-stage relative w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl">
+            <div className="flex items-center gap-3 border-b border-[var(--kw-line)] px-4 py-3">
+              <IconSearch />
+              <input
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Jump to section..."
+                className="flex-1 bg-transparent text-sm outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="rounded-md border border-[var(--kw-line)] px-2 py-0.5 font-mono text-[10px] opacity-75 hover:opacity-100"
+              >
+                ESC
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-2">
+              {filteredSections.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActive(item.id);
+                    setSearchOpen(false);
+                    setSearchQuery('');
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition hover:bg-[var(--kw-inner)]"
+                >
+                  <span>{item.label}</span>
+                  <span className="text-[10px] opacity-60">{item.collections ? item.collections.join(', ') : 'Overview'}</span>
+                </button>
+              ))}
+              {!filteredSections.length && (
+                <p className="py-6 text-center text-xs opacity-65">No matching sections.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
