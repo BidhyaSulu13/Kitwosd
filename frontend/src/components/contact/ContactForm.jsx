@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SERVICES, SITE_INFO } from '../../data/kitwosd';
+import { addContactInquiry } from '../../admin/contentStore';
 import { prefersReducedMotion } from '../../utils/embers';
 import { drawBackFoilTexture, drawBlueprintTexture, flyPaperPlane } from '../../utils/paperPlaneEngine';
 
 const FLOW_EASE = [0.16, 1, 0.3, 1];
 
-const SERVICE_OPTIONS = [
+const getServiceOptions = () => [
   'App Development',
   'Digital Marketing',
   'Web Development',
@@ -19,7 +20,7 @@ const INITIAL_FORM = {
   name: '',
   email: '',
   phone: '',
-  service: SERVICE_OPTIONS[0],
+  service: 'App Development',
   message: '',
   file: null,
 };
@@ -43,8 +44,14 @@ async function submitContactRequest(form) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return;
   }
-
-  await new Promise((resolve) => window.setTimeout(resolve, 60));
+  await addContactInquiry({
+    name: form.name,
+    email: form.email,
+    phone: form.phone,
+    service: form.service,
+    message: form.message,
+    attachmentName: form.file?.name || '',
+  });
 }
 
 /** Branded contact form that folds into a 3D WebGL2 paper plane on submit and flies off with a dotted contrail. */
@@ -53,6 +60,7 @@ export default function ContactForm({
   onStatusChange,
   bridgePulse = 0,
 }) {
+  const serviceOptions = getServiceOptions();
   const [form, setForm] = useState(INITIAL_FORM);
   const [focusedField, setFocusedField] = useState(null);
   // 'idle' | 'submitting' | 'folding' | 'delivered' | 'failed'
@@ -434,7 +442,7 @@ export default function ContactForm({
                     onChange={(e) => setForm((f) => ({ ...f, service: e.target.value }))}
                     className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A] transition-all focus:border-[#22409A] focus:outline-none focus:ring-2 focus:ring-[#22409A]/20 sm:px-3.5 sm:py-2"
                   >
-                    {SERVICE_OPTIONS.map((option) => (
+                    {serviceOptions.map((option) => (
                       <option key={option} value={option}>
                         {option}
                       </option>

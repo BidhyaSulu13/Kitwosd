@@ -141,7 +141,7 @@ const VALUES = [
   ['Continuous learning', 'Keep growing skills as technology evolves.'],
 ];
 
-const BUSINESS_SERVICES = ['web-development', 'app-development', 'digital-marketing', 'it-consultation']
+const getBusinessServices = () => ['web-development', 'app-development', 'digital-marketing', 'it-consultation']
   .map((id) => SERVICES.find((service) => service.id === id))
   .filter(Boolean);
 
@@ -178,6 +178,7 @@ function SectionHeading({ eyebrow, title, description, light = false }) {
 }
 
 function AboutPage() {
+  const businessServices = getBusinessServices();
   const sceneRef = useRef(null);
   const petalsRef = useRef(null);
   const arborRef = useRef(null);
@@ -412,7 +413,7 @@ function AboutPage() {
                     {ABOUT_SUMMARIES.company}
                   </p>
                   <ul className="mt-6 grid gap-2 text-sm text-[#334155] sm:grid-cols-2">
-                    {BUSINESS_SERVICES.map((service) => (
+                    {businessServices.map((service) => (
                       <li key={service.id} className="flex items-center gap-2">
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#22409A]" aria-hidden="true" />
                         {service.label}

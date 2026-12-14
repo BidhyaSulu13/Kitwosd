@@ -1,4 +1,4 @@
-import { MEDIA, TEAM_MEMBERS } from '../data/kitwosd';
+import { MEDIA, TEAM_MEMBERS } from '../data/kitwosd.js';
 
 /** 12 authentic Kitwosd people, studio, and Edu-kit training cards for the About Us story */
 export const STORY_CARDS = [
