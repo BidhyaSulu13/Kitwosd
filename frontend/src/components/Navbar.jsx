@@ -664,6 +664,7 @@ const nextItem = displayNavItems[nextIdx];
     {/* Admission Open Button */}
     <motion.a
       href="/admission"
+      aria-current={activeSection === 'admission' ? 'page' : undefined}
       whileHover={{
         y: -2,
         boxShadow: '0 8px 18px rgba(34,64,154,0.18)',
@@ -674,8 +675,15 @@ const nextItem = displayNavItems[nextIdx];
         setOpenMenuId(null);
         navigateTo('/admission');
       }}
-      className="hidden items-center justify-center whitespace-nowrap rounded-lg bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(34,64,154,0.16)] transition-colors duration-200 hover:bg-[#1B347F] md:inline-flex"
+      className={`hidden items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 font-display text-[13px] font-bold text-white transition-all duration-200 md:inline-flex ${
+        activeSection === 'admission'
+          ? 'bg-[#1B347F] ring-2 ring-[#22409A] ring-offset-2 shadow-[0_6px_16px_rgba(34,64,154,0.28)]'
+          : 'bg-[#22409A] shadow-[0_3px_10px_rgba(34,64,154,0.16)] hover:bg-[#1B347F]'
+      }`}
     >
+      {activeSection === 'admission' && (
+        <span className="h-2 w-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />
+      )}
       Admission Open
     </motion.a>
 
@@ -1127,6 +1135,7 @@ const nextItem = displayNavItems[nextIdx];
                 {/* Admission Open Button */}
                 <motion.a
                   href="/admission"
+                  aria-current={activeSection === 'admission' ? 'page' : undefined}
                   whileHover={{
                     y: -1,
                     boxShadow: '0 8px 18px rgba(34,64,154,0.18)'
@@ -1137,8 +1146,15 @@ const nextItem = displayNavItems[nextIdx];
                     setOpenMenuId(null);
                     navigateTo('/admission');
                   }}
-                  className="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#22409A] px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(34,64,154,0.16)] transition-colors duration-200 hover:bg-[#1B347F]"
+                  className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 font-display text-[13px] font-bold text-white transition-all duration-200 ${
+                    activeSection === 'admission'
+                      ? 'bg-[#1B347F] ring-2 ring-[#22409A] ring-offset-2 shadow-[0_6px_16px_rgba(34,64,154,0.28)]'
+                      : 'bg-[#22409A] shadow-[0_3px_10px_rgba(34,64,154,0.16)] hover:bg-[#1B347F]'
+                  }`}
                 >
+                  {activeSection === 'admission' && (
+                    <span className="h-2 w-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />
+                  )}
                   Admission Open
                 </motion.a>
 

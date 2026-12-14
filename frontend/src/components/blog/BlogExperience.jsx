@@ -9,7 +9,7 @@ const EASE = [0.16, 1, 0.3, 1];
 const RING_EASE = [0.45, 0, 0.12, 1];
 const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 const AUTO_ADVANCE_MS = 4800;
-const INTRO_DURATION_MS = 4200;
+const INTRO_DURATION_MS = 750;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export default function BlogExperience() {
@@ -122,70 +122,103 @@ export default function BlogExperience() {
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-[#F7F9FC] pt-[var(--header-h)] text-[#111827]">
-      <AnimatePresence mode="wait" initial={false}>
-        {!showRing ? (
-          <motion.section
-            key="journal-intro"
-            initial={{ opacity: 0, x: reducedMotion ? 0 : 0 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: reducedMotion ? 0 : '-100%' }}
-            transition={{ duration: reducedMotion ? 0.01 : 2, ease: EASE }}
-            className="relative flex min-h-[calc(100svh-var(--header-h))] items-center border-b border-[#E1E7F0] px-5 py-14 sm:px-8 lg:px-12"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_22%,rgba(109,145,217,0.18),transparent_38%)]"
-            />
-            <div className="relative mx-auto w-full max-w-[1320px]">
-              <div className="flex items-center gap-2.5">
-                <span className="h-px w-7 bg-[#23469B]" />
-                <span className="font-display text-[10px] font-bold uppercase tracking-[0.2em] text-[#23469B] sm:text-[11px]">
-                  The Kitwosd Journal
-                </span>
-              </div>
-
-              <div className="mt-14 grid items-end gap-8 lg:mt-20 lg:grid-cols-[1.2fr_.8fr] lg:gap-16">
-                <motion.div
-                  initial={{ opacity: 0, y: reducedMotion ? 0 : 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: reducedMotion ? 0.01 : 0.7, ease: EASE }}
+      <div className="relative min-h-[calc(100svh-var(--header-h))] overflow-hidden">
+        <AnimatePresence initial={false}>
+          {!showRing && (
+            <motion.section
+              key="journal-intro"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, x: '0%' }}
+              exit={{
+                x: reducedMotion ? 0 : '100%',
+                transition: { duration: reducedMotion ? 0.01 : 0.85, ease: [0.22, 1, 0.36, 1] },
+              }}
+              transition={{ duration: reducedMotion ? 0.01 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => setShowRing(true)}
+              onWheel={() => setShowRing(true)}
+              style={{ willChange: 'transform' }}
+              className="absolute inset-0 z-10 flex cursor-pointer items-center overflow-hidden border-b border-[#E1E7F0] bg-[radial-gradient(ellipse_75%_65%_at_50%_40%,#FFFFFF_0%,#EFF6FF_60%,#F7F9FC_100%)] px-5 py-14 shadow-[-24px_0_60px_rgba(15,23,42,0.08)] sm:px-8 lg:px-12"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(34,64,154,0.07)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_70%_65%_at_50%_45%,#000_35%,transparent_100%)]"
+              />
+              <div className="relative mx-auto w-full max-w-[1160px] text-center">
+                <h1
+                  aria-label="Ideas that move business forward."
+                  className="font-display mx-auto max-w-[920px] text-[clamp(2.9rem,8.4vw,6.8rem)] font-semibold leading-[0.95] tracking-[-0.06em] text-[#0F172A]"
                 >
-                  <h1 className="font-display max-w-[900px] text-[clamp(2.8rem,8vw,7.2rem)] font-semibold leading-[0.96] tracking-[-0.065em] text-[#111827]">
-                    Ideas that move
-                    <span className="block text-[#23469B]">business forward.</span>
-                  </h1>
-                </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, y: reducedMotion ? 0 : 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reducedMotion ? 0 : 0.16, duration: reducedMotion ? 0.01 : 0.7, ease: EASE }}
-                  className="max-w-[390px] lg:justify-self-end"
-                >
-                  <p className="text-[14px] leading-7 text-[#68758B] sm:text-[16px]">
-                    Clear perspectives on technology, digital growth, and the ideas shaping better businesses.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setShowRing(true)}
-                    className="font-display group mt-7 inline-flex items-center gap-3 rounded-xl bg-[#23469B] px-5 py-3 text-[12px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(35,70,155,0.65)] transition hover:-translate-y-0.5 hover:bg-[#1B397F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#23469B] focus-visible:ring-offset-2"
+                  <span className="block" aria-hidden="true">
+                    {'Ideas that move'.split('').map((ch, idx) => (
+                      <motion.span
+                        key={`l1-${idx}`}
+                        initial={reducedMotion ? false : { opacity: 0, y: -140, rotate: -8 }}
+                        animate={{ opacity: 1, y: 0, rotate: 0 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 260,
+                          damping: 16,
+                          mass: 0.7,
+                          delay: reducedMotion ? 0 : idx * 0.015,
+                        }}
+                        className="inline-block"
+                      >
+                        {ch === ' ' ? '\u00A0' : ch}
+                      </motion.span>
+                    ))}
+                  </span>
+                  <span
+                    className="block bg-gradient-to-r from-[#22409A] via-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent"
+                    aria-hidden="true"
                   >
-                    Explore the stories
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </button>
-                </motion.div>
+                    {'business forward.'.split('').map((ch, idx) => (
+                      <motion.span
+                        key={`l2-${idx}`}
+                        initial={reducedMotion ? false : { opacity: 0, y: -140, rotate: 8 }}
+                        animate={{ opacity: 1, y: 0, rotate: 0 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 260,
+                          damping: 16,
+                          mass: 0.7,
+                          delay: reducedMotion ? 0 : 0.15 + idx * 0.015,
+                        }}
+                        className="inline-block"
+                      >
+                        {ch === ' ' ? '\u00A0' : ch}
+                      </motion.span>
+                    ))}
+                  </span>
+                </h1>
+
+                <p className="mx-auto mt-7 max-w-[540px] text-[15px] leading-7 text-[#64748B] sm:text-[17px]">
+                  Clear perspectives on technology, digital growth, and the ideas shaping better businesses.
+                </p>
+
+                <p className="mt-10 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#94A3B8]">
+                  Perspectives from the Kitwosd team
+                </p>
               </div>
-              <p className="mt-14 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#929DB0] sm:mt-20">
-                <span className="h-8 w-px bg-[#6D91D9]" />
-                Perspectives from the Kitwosd team
-              </p>
-            </div>
-          </motion.section>
-        ) : (
+              {!reducedMotion && (
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: INTRO_DURATION_MS / 1000, ease: 'linear' }}
+                  className="absolute bottom-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-[#22409A] via-[#38BDF8] to-[#22409A]"
+                />
+              )}
+            </motion.section>
+          )}
+        </AnimatePresence>
+
+        {showRing && (
           <motion.section
             key="journal-ring"
-            initial={{ opacity: 0, x: reducedMotion ? 0 : '18%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: reducedMotion ? 0 : '-10%' }}
+            initial={{ x: reducedMotion ? 0 : '-100%' }}
+            animate={{ x: '0%' }}
+            transition={{ duration: reducedMotion ? 0.01 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+            style={{ willChange: 'transform' }}
             transition={{ duration: reducedMotion ? 0.01 : 0.85, ease: EASE }}
             className="relative flex min-h-[calc(100svh-var(--header-h))] items-center overflow-hidden px-5 pb-3 pt-10 sm:px-8 sm:pb-8 sm:pt-16 lg:px-12 [@media(max-height:520px)]:pb-1 [@media(max-height:520px)]:pt-2"
           >
@@ -435,7 +468,7 @@ export default function BlogExperience() {
             </div>
           </motion.section>
         )}
-      </AnimatePresence>
+      </div>
 
       {archiveArticles.length > 0 && (
         <section className="relative border-t border-[#E1E7F0] bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12">

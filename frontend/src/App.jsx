@@ -88,6 +88,8 @@ function AppShell() {
     location.pathname.startsWith('/about/') ||
     location.pathname === '/aboutus' ||
     location.pathname.startsWith('/aboutus/');
+  const isAdmissionPage =
+    location.pathname === '/admission' || location.pathname.startsWith('/admission/');
   const isContactPage =
     location.pathname === '/contact' || location.pathname.startsWith('/contact/');
   const isAdminPage = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
@@ -103,9 +105,11 @@ function AppShell() {
             ? 'reel'
             : isAboutPage
               ? 'about'
-              : isContactPage
-                ? 'contact'
-                : 'home';
+              : isAdmissionPage
+                ? 'admission'
+                : isContactPage
+                  ? 'contact'
+                  : 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);

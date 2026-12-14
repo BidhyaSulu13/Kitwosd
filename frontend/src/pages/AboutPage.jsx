@@ -184,7 +184,6 @@ function AboutPage() {
   const arborRef = useRef(null);
   const [loaderGone, setLoaderGone] = useState(false);
   const [introShown, setIntroShown] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
 
   useEffect(() => {
     const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -216,10 +215,6 @@ function AboutPage() {
       arborRef.current = null;
     };
   }, []);
-
-  const toggleSound = () => {
-    if (arborRef.current) setSoundOn(arborRef.current.toggleSound());
-  };
 
   return (
     <main className="bg-[#F8FAFC] pt-[var(--header-h)] text-[#0F172A]">
@@ -271,24 +266,6 @@ function AboutPage() {
 
         <div className={`kw-about-loader${loaderGone ? ' is-gone' : ''}`} aria-hidden="true">
           <span />
-        </div>
-
-        <div className="kw-about-corner">
-          <span>Scroll to explore</span>
-          <i aria-hidden="true" />
-          <button
-            type="button"
-            className="kw-about-sound"
-            aria-pressed={soundOn}
-            aria-label={soundOn ? 'Mute ambient sound' : 'Enable ambient sound'}
-            onClick={toggleSound}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z" />
-              <path className="sound-waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-              <path className="sound-cross" d="m16 10 4 4m0-4-4 4" />
-            </svg>
-          </button>
         </div>
       </section>
 
