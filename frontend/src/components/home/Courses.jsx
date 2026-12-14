@@ -377,7 +377,7 @@ function CoverflowCarousel({
   );
 }
 
-const COURSE_SLIDES = COURSES.map((course) => ({
+const getCourseSlides = () => COURSES.map((course) => ({
   id: course.id,
   src: course.image,
   alt: course.label,
@@ -391,6 +391,7 @@ const COURSE_SLIDES = COURSES.map((course) => ({
  */
 export default function Courses() {
   const sectionRef = useEmbersReveal();
+  const courseSlides = getCourseSlides();
 
   return (
     <section
@@ -422,7 +423,7 @@ export default function Courses() {
         </div>
 
         <div data-embers="settle" data-lag="80" data-dist="64" className="mt-4">
-          <CoverflowCarousel slides={COURSE_SLIDES} label="Edu-kit courses" />
+          <CoverflowCarousel slides={courseSlides} label="Edu-kit courses" />
         </div>
       </div>
     </section>

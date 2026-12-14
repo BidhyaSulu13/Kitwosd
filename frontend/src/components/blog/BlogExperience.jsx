@@ -1,47 +1,51 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ARTICLES } from '../../data/kitwosd';
 import { ArrowRight } from '../Primitives';
+import { useServiceTransition } from '../../utils/vasariTransition';
 
 const EASE = [0.16, 1, 0.3, 1];
 const RING_EASE = [0.45, 0, 0.12, 1];
 const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 const AUTO_ADVANCE_MS = 4800;
 const INTRO_DURATION_MS = 750;
-const RECENT_ARTICLES = [...ARTICLES].sort(
-  (first, second) => Date.parse(second.date) - Date.parse(first.date)
-);
-const FEATURED_ARTICLES = RECENT_ARTICLES.slice(0, 5);
-const ARCHIVE_ARTICLES = RECENT_ARTICLES.slice(5);
-
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export default function BlogExperience() {
+  const recentArticles = [...ARTICLES].sort((first, second) => Date.parse(second.date) - Date.parse(first.date));
+  const featuredArticles = recentArticles.slice(0, 5);
+  const archiveArticles = recentArticles.slice(5);
   const [activeIndex, setActiveIndex] = useState(0);
   const [ringRotation, setRingRotation] = useState(0);
   const [cameraPitch, setCameraPitch] = useState(0);
   const [showRing, setShowRing] = useState(false);
   const reducedMotion = useReducedMotion();
-  const navigate = useNavigate();
+  const { openBlogWithTransition } = useServiceTransition();
   const stageRef = useRef(null);
   const dragStart = useRef(null);
   const lastWheelTime = useRef(0);
   const suppressClick = useRef(false);
-  const ringStep = 360 / FEATURED_ARTICLES.length;
-  const activeArticle = FEATURED_ARTICLES[activeIndex];
+  const ringStep = featuredArticles.length ? 360 / featuredArticles.length : 0;
+  const activeArticle = featuredArticles[activeIndex] || featuredArticles[0];
 
   const move = useCallback((step) => {
-    setActiveIndex((current) => (current + step + FEATURED_ARTICLES.length) % FEATURED_ARTICLES.length);
+    if (!featuredArticles.length) return;
+    setActiveIndex((current) => (current + step + featuredArticles.length) % featuredArticles.length);
     setRingRotation((current) => current - step * ringStep);
-  }, [ringStep]);
+  }, [featuredArticles.length, ringStep]);
 
   const moveTo = useCallback((index) => {
-    const count = FEATURED_ARTICLES.length;
+    const count = featuredArticles.length;
+    if (!count) return;
     const distance = ((index - activeIndex + count / 2) % count + count) % count - count / 2;
     setActiveIndex(index);
     setRingRotation((rotation) => rotation - distance * ringStep);
-  }, [activeIndex, ringStep]);
+  }, [activeIndex, featuredArticles.length, ringStep]);
+
+  useEffect(() => {
+    if (activeIndex >= featuredArticles.length) setActiveIndex(0);
+  }, [activeIndex, featuredArticles.length]);
 
   useEffect(() => {
     const timer = window.setTimeout(
@@ -52,10 +56,10 @@ export default function BlogExperience() {
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (!showRing || reducedMotion) return undefined;
+    if (!showRing || reducedMotion || !featuredArticles.length) return undefined;
     const timer = window.setTimeout(() => move(1), AUTO_ADVANCE_MS);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, move, reducedMotion, showRing]);
+  }, [activeIndex, featuredArticles.length, move, reducedMotion, showRing]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -111,6 +115,10 @@ export default function BlogExperience() {
       setCameraPitch(clamp(start.pitch + dy * 0.22, -68, 68));
     }
   };
+
+  if (!activeArticle) {
+    return <main className="min-h-screen bg-[#F7F9FC] px-6 pt-[var(--header-h)]"><div className="mx-auto max-w-5xl py-24 text-center"><h1 className="font-display text-4xl font-semibold text-[#111827]">The journal is being updated</h1><p className="mt-4 text-slate-600">New articles will appear here soon.</p></div></main>;
+  }
 
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-[#F7F9FC] pt-[var(--header-h)] text-[#111827]">
@@ -246,7 +254,7 @@ export default function BlogExperience() {
                       <span
                         key={index}
                         className={`absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                          index === Math.round((activeIndex * 14) / FEATURED_ARTICLES.length) % 14
+                          index === Math.round((activeIndex * 14) / featuredArticles.length) % 14
                             ? 'bg-[#9AB9FF] shadow-[0_0_10px_#9AB9FF]'
                             : 'bg-[#8DA6D6]/65'
                         }`}
@@ -271,15 +279,17 @@ export default function BlogExperience() {
                     '--ring-depth': 'clamp(185px, 27vw, 340px)',
                   }}
                 >
-                  {FEATURED_ARTICLES.map((article, index) => (
+                  {featuredArticles.map((article, index) => (
                     <button
                       key={article.id}
                       data-ring-card=""
                       type="button"
-                      onClick={() => {
+                      onClick={(event) => {
                         if (suppressClick.current) return;
                         if (index !== activeIndex) {
                           moveTo(index);
+                        } else {
+                          openBlogWithTransition?.(article, event.currentTarget);
                         }
                       }}
                       aria-label={
@@ -379,7 +389,7 @@ export default function BlogExperience() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate(`/blog/${activeArticle.id}`)}
+                    onClick={(event) => openBlogWithTransition?.(activeArticle, event.currentTarget)}
                     className="font-display group mt-4 inline-flex items-center gap-3 rounded-xl bg-[#23469B] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(35,70,155,0.65)] transition hover:-translate-y-0.5 hover:bg-[#1B397F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#23469B] focus-visible:ring-offset-2 sm:mt-6 sm:px-5 sm:py-3"
                   >
                     Read the story
@@ -394,7 +404,7 @@ export default function BlogExperience() {
                   role="tablist"
                   aria-label="Choose an article"
                 >
-                  {FEATURED_ARTICLES.map((article, index) => {
+                  {featuredArticles.map((article, index) => {
                     const selected = index === activeIndex;
                     const showProgress = selected && !reducedMotion;
 
@@ -460,7 +470,7 @@ export default function BlogExperience() {
         )}
       </div>
 
-      {ARCHIVE_ARTICLES.length > 0 && (
+      {archiveArticles.length > 0 && (
         <section className="relative border-t border-[#E1E7F0] bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="mx-auto max-w-[1320px]">
             <div className="mb-9 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
@@ -477,7 +487,7 @@ export default function BlogExperience() {
               </p>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {ARCHIVE_ARTICLES.map((article) => (
+              {archiveArticles.map((article) => (
                 <article
                   key={article.id}
                   className="group overflow-hidden rounded-2xl border border-[#E4EAF2] bg-[#F8FAFC] transition duration-300 hover:-translate-y-1 hover:border-[#C8D6EC] hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.35)]"
@@ -503,6 +513,10 @@ export default function BlogExperience() {
                     </p>
                     <Link
                       to={`/blog/${article.id}`}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        openBlogWithTransition?.(article, event.currentTarget);
+                      }}
                       className="font-display mt-5 inline-flex items-center gap-2 rounded-md text-xs font-semibold text-[#23469B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9]"
                     >
                       Read article

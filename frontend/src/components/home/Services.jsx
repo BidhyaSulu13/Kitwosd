@@ -467,7 +467,7 @@ function SqueezeCarousel({
   );
 }
 
-const SERVICE_SLIDES = SERVICES.map((service) => ({
+const getServiceSlides = () => SERVICES.map((service) => ({
   id: service.id,
   title: `${service.label}.`,
   description: service.desc,
@@ -492,6 +492,7 @@ const SERVICE_SLIDES = SERVICES.map((service) => ({
  */
 export default function Services() {
   const sectionRef = useEmbersReveal();
+  const serviceSlides = getServiceSlides();
 
   return (
     <section
@@ -516,7 +517,7 @@ export default function Services() {
 
         <div data-embers="settle" data-lag="80" data-dist="64" className="mt-8 sm:mt-10">
           <SqueezeCarousel
-            slides={SERVICE_SLIDES}
+            slides={serviceSlides}
             label="Services we provide"
             height="clamp(220px, 32cqi, 380px)"
             radius={12}

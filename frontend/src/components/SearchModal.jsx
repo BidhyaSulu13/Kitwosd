@@ -200,10 +200,7 @@ function SearchDialog({ onClose, navItems, siteInfo, onSelectSection }) {
     };
   }, []);
 
-  const allEntries = useMemo(
-    () => buildSearchIndex(navItems, siteInfo),
-    [navItems, siteInfo]
-  );
+  const allEntries = buildSearchIndex(navItems, siteInfo);
 
   const filteredEntries = useMemo(() => {
     const q = query.trim().toLowerCase();

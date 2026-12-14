@@ -2,27 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, SectionHeader } from '../components/Primitives';
 import { SITE_INFO } from '../data/kitwosd';
+import { ADMISSION_CONTENT } from '../data/admission';
+import { addAdmissionApplication } from '../admin/contentStore';
 import { EASE_OUT } from '../utils/embers';
-
-const COURSE_OPTIONS = [
-  'Digital Marketing',
-  'Full Stack MERN',
-  'Python/Django',
-  'Flutter',
-  'Web Development (Frontend)',
-  'Graphics Design',
-  'UI/UX',
-];
-
-const SHIFT_OPTIONS = ['Morning', 'Afternoon', 'Evening'];
-
-const MODE_OPTIONS = ['Offline (In-person, Lalitpur)', 'Online'];
-
-const TERMS_CONDITIONS = [
-  'You will get 100% paid internship after the course completion but the attendance must be above 85%.',
-  'The amount given during the admission is non refundable.',
-  'You must maintain the rules and regulation inside the office, if find violates you will be punished and fired accordingly.',
-];
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
@@ -547,6 +529,12 @@ export default function AdmissionPage() {
       submittedAt: new Date().toLocaleString(),
     };
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    try {
+      await addAdmissionApplication({ ...record, receiptFileName: paymentFile.name, receiptFileSize: paymentFile.size });
+    } catch (submissionError) {
+      setErrors({ submission: submissionError.message });
+      return;
+    }
     const blob = await buildAdmissionPdfBlob(record, paymentPreviewUrl);
     setPdfUrl(URL.createObjectURL(blob));
     setPdfPreviewOpen(false);
@@ -595,7 +583,7 @@ export default function AdmissionPage() {
                 </p>
 
                 <ol className="mt-5 space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 text-sm leading-relaxed text-[#1E293B]">
-                  {TERMS_CONDITIONS.map((rule, index) => (
+                  {ADMISSION_CONTENT.terms.map((rule, index) => (
                     <li key={rule} className="flex gap-3">
                       <span className="font-display inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#22409A] text-xs font-bold text-white">
                         {index + 1}
@@ -875,7 +863,7 @@ export default function AdmissionPage() {
                         id="adm-course"
                         value={course}
                         placeholder="Select a course"
-                        options={COURSE_OPTIONS}
+                        options={ADMISSION_CONTENT.courses}
                         onChange={(val) => {
                           setCourse(val);
                           setErrors((prev) => ({ ...prev, courses: undefined }));
@@ -895,7 +883,7 @@ export default function AdmissionPage() {
                         id="adm-shift"
                         value={shift}
                         placeholder="Select a shift"
-                        options={SHIFT_OPTIONS}
+                        options={ADMISSION_CONTENT.shifts}
                         onChange={(val) => {
                           setShift(val);
                           setErrors((prev) => ({ ...prev, shift: undefined }));
@@ -915,7 +903,7 @@ export default function AdmissionPage() {
                         id="adm-mode"
                         value={mode}
                         placeholder="Select class mode"
-                        options={MODE_OPTIONS}
+                        options={ADMISSION_CONTENT.modes}
                         onChange={(val) => {
                           setMode(val);
                           setErrors((prev) => ({ ...prev, mode: undefined }));
@@ -1049,6 +1037,7 @@ export default function AdmissionPage() {
                 </div>
 
                 {/* Submit / Clear Actions */}
+                {errors.submission && <p role="alert" className="w-full rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{errors.submission}</p>}
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                   <button
                     type="submit"

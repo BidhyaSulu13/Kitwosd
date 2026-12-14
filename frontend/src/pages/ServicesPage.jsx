@@ -15,7 +15,7 @@ import {
 } from '../utils/vasariTransition';
 import '../components/services/servicesTransition.css';
 
-const WHY_MEDIA = [MEDIA.studioWide, MEDIA.tableCollab, MEDIA.cohortLab];
+const getWhyMedia = () => [MEDIA.studioWide, MEDIA.tableCollab, MEDIA.cohortLab];
 
 function ServiceCard({ service, index, registerCard, onHoverCard, onLeaveCard, onOpenService }) {
   const surfaceRef = useRef(null);
@@ -265,6 +265,7 @@ function WhyCard({ reason, index, registerCard, onHoverCard, onLeaveCard, onOpen
 }
 
 export default function ServicesPage() {
+  const whyMedia = getWhyMedia();
   const { openServiceWithTransition } = useServiceTransition();
 
   const heroRef = useRef(null);
@@ -306,14 +307,14 @@ export default function ServicesPage() {
           meta: 'Strategy  /  Tailored Process  /  Support Beyond Launch',
           description: reason.description,
           note: 'Kitwosd IT Support Center & Edu-kit Hub — Lalitpur, Nepal.',
-          image: WHY_MEDIA[idx % WHY_MEDIA.length],
+          image: whyMedia[idx % whyMedia.length],
           primaryHref: '/services/it-consultation',
           primaryLabel: 'Book an IT consultation',
           secondaryHref: `mailto:${SITE_INFO.email}?subject=${encodeURIComponent(reason.title)}`,
           secondaryLabel: 'Contact our team',
         },
       })),
-    []
+    [whyMedia]
   );
 
   useMaskReveal(heroRef, { immediate: true });

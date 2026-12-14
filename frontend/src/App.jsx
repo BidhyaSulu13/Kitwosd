@@ -7,6 +7,8 @@ import { ServiceTransitionProvider as PageTransitionProvider } from './component
 import { ServiceTransitionProvider as VasariTransitionProvider } from './components/services/ServiceVasariTransition';
 import HomePages from './pages/HomePages';
 import { useScrolled } from './utils/hooks';
+import { loadPublicContent, useContentSnapshot } from './admin/contentStore';
+import { AdminDashboard, AdminLoginPage } from './pages/AdminPages';
 
 const SearchModal = lazy(() => import('./components/SearchModal'));
 const ServicesPage = lazy(() =>
@@ -30,6 +32,7 @@ const BlogArticlePage = lazy(() =>
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const EventsPage = lazy(() => import('./pages/EventsPage'));
 const AdmissionPage = lazy(() => import('./pages/AdmissionPage'));
+const ReelPage = lazy(() => import('./pages/ReelPage'));
 const ContactPage = lazy(() =>
   import('./pages/ContactPages').then((module) => ({ default: module.ContactPage }))
 );
@@ -65,6 +68,7 @@ function ScrollToTopButton() {
 }
 
 function AppShell() {
+  useContentSnapshot();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
   const location = useLocation();
@@ -78,6 +82,7 @@ function AppShell() {
   const isBlogPage = location.pathname === '/blog' || location.pathname.startsWith('/blog/');
   const isEventsPage =
     location.pathname === '/events' || location.pathname.startsWith('/events/');
+  const isReelPage = location.pathname === '/reel' || location.pathname.startsWith('/reel/');
   const isAboutPage =
     location.pathname === '/about' ||
     location.pathname.startsWith('/about/') ||
@@ -87,6 +92,7 @@ function AppShell() {
     location.pathname === '/admission' || location.pathname.startsWith('/admission/');
   const isContactPage =
     location.pathname === '/contact' || location.pathname.startsWith('/contact/');
+  const isAdminPage = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
   const activeSection = isServicePage
     ? 'services'
     : isCoursePage
@@ -95,13 +101,15 @@ function AppShell() {
         ? 'blog'
         : isEventsPage
           ? 'events'
-          : isAboutPage
-            ? 'about'
-            : isAdmissionPage
-              ? 'admission'
-              : isContactPage
-                ? 'contact'
-                : 'home';
+          : isReelPage
+            ? 'reel'
+            : isAboutPage
+              ? 'about'
+              : isAdmissionPage
+                ? 'admission'
+                : isContactPage
+                  ? 'contact'
+                  : 'home';
 
   const openSearch = useCallback(() => {
     setSearchMounted(true);
@@ -134,6 +142,11 @@ function AppShell() {
         return;
       }
 
+      if (sectionId === 'reel') {
+        navigate('/reel');
+        return;
+      }
+
       if (sectionId === 'about') {
         navigate('/about');
         return;
@@ -158,6 +171,10 @@ function AppShell() {
     },
     [location.pathname, navigate]
   );
+
+  useEffect(() => {
+    loadPublicContent();
+  }, []);
 
   useEffect(() => {
     const pending = pendingSectionRef.current;
@@ -189,6 +206,17 @@ function AppShell() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  if (isAdminPage) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#F4F6FA]" />}>
+        <Routes>
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin/*" element={<AdminDashboard />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <Header
@@ -207,6 +235,7 @@ function AppShell() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:articleId" element={<BlogArticlePage />} />
           <Route path="/events" element={<EventsPage />} />
+          <Route path="/reel" element={<ReelPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/aboutus" element={<AboutPage />} />
           <Route path="/admission" element={<AdmissionPage />} />

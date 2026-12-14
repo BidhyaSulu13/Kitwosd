@@ -4,7 +4,7 @@ import { ABOUT_SUMMARIES, TEAM_MEMBERS } from '../../data/kitwosd';
 import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../../utils/embers';
 import { SectionHeader } from '../Primitives';
 
-const TOTAL = TEAM_MEMBERS.length;
+const getTotal = () => TEAM_MEMBERS.length;
 const SLIDE_DURATION = 1400;
 const AUTOPLAY_WAIT = 2000;
 const SIDE_SCALE = 740 / 1240; // ~0.596774
@@ -84,8 +84,8 @@ function shadeTintRgb(rgb, amt) {
 function buildStageGradient(pos) {
   const baseIdx = Math.floor(pos);
   const frac = pos - baseIdx;
-  const c0 = MEMBER_THEMES[mod(baseIdx, TOTAL)];
-  const c1 = MEMBER_THEMES[mod(baseIdx + 1, TOTAL)];
+  const c0 = MEMBER_THEMES[mod(baseIdx, getTotal())];
+  const c1 = MEMBER_THEMES[mod(baseIdx + 1, getTotal())];
   const rgb = mixRgb(c0, c1, frac);
   const stops = GRADIENT_STOPS.map((s) => `${shadeTintRgb(rgb, s.amt)} ${s.pos}%`).join(', ');
   return `linear-gradient(to bottom, ${stops})`;
@@ -169,7 +169,7 @@ export default function Team() {
     engineRef.current.cardW = cardW;
     engineRef.current.stepPx = stepPx;
 
-    for (let i = 0; i < TOTAL; i++) {
+    for (let i = 0; i < getTotal(); i++) {
       const el = cardRefs.current[i];
       if (el) el.style.width = `${cardW}px`;
     }
@@ -186,7 +186,7 @@ export default function Team() {
     const w = stage.clientWidth || 1000;
     const { cardW, stepPx } = eng;
     const nearest = Math.round(eng.pos);
-    const currentIdx = mod(nearest, TOTAL);
+    const currentIdx = mod(nearest, getTotal());
     const settleFrac = Math.abs(eng.pos - nearest);
 
     if (floorShadowRef.current) {
@@ -204,13 +204,13 @@ export default function Team() {
     }
 
     // Map each of the 6 unique DOM cards to its closest wrapped slot around `pos`
-    for (let slideIdx = 0; slideIdx < TOTAL; slideIdx++) {
+    for (let slideIdx = 0; slideIdx < getTotal(); slideIdx++) {
       const el = cardRefs.current[slideIdx];
       if (!el) continue;
 
-      let offset = slideIdx - mod(eng.pos, TOTAL);
-      if (offset > TOTAL / 2) offset -= TOTAL;
-      if (offset < -TOTAL / 2) offset += TOTAL;
+      let offset = slideIdx - mod(eng.pos, getTotal());
+      if (offset > getTotal() / 2) offset -= getTotal();
+      if (offset < -getTotal() / 2) offset += getTotal();
 
       const absOffset = Math.abs(offset);
       const t = Math.min(1, absOffset);
@@ -287,7 +287,7 @@ export default function Team() {
         eng.queuedDir = 0;
         renderFrame();
         if (announce) {
-          const m = TEAM_MEMBERS[mod(Math.round(to), TOTAL)];
+          const m = TEAM_MEMBERS[mod(Math.round(to), getTotal())];
           setAnnouncement(`${m.name}, ${m.role}`);
         }
         return;
@@ -299,7 +299,7 @@ export default function Team() {
       eng.moving = true;
 
       if (announce) {
-        const m = TEAM_MEMBERS[mod(Math.round(to), TOTAL)];
+        const m = TEAM_MEMBERS[mod(Math.round(to), getTotal())];
         setAnnouncement(`${m.name}, ${m.role}`);
       }
 
@@ -342,9 +342,9 @@ export default function Team() {
       const eng = engineRef.current;
       if (eng.dragging) return;
       const base = eng.moving ? eng.to : Math.round(eng.pos);
-      let delta = targetIdx - mod(base, TOTAL);
-      if (delta > TOTAL / 2) delta -= TOTAL;
-      if (delta < -TOTAL / 2) delta += TOTAL;
+      let delta = targetIdx - mod(base, getTotal());
+      if (delta > getTotal() / 2) delta -= getTotal();
+      if (delta < -getTotal() / 2) delta += getTotal();
       if (delta === 0) return;
 
       if (eng.moving) {
@@ -484,7 +484,7 @@ export default function Team() {
     if (prefersReducedMotion()) {
       eng.pos = target;
       renderFrame();
-      const m = TEAM_MEMBERS[mod(target, TOTAL)];
+      const m = TEAM_MEMBERS[mod(target, getTotal())];
       setAnnouncement(`${m.name}, ${m.role}`);
       return;
     }
@@ -628,7 +628,7 @@ export default function Team() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="font-display shrink-0 text-[12px] font-bold tabular-nums text-[#22409A]">
-                  0{activeIndex + 1} / 0{TOTAL}
+                  0{activeIndex + 1} / 0{getTotal()}
                 </span>
                 <span className="h-3.5 w-px shrink-0 bg-[#1D222B]/15" aria-hidden="true" />
                 <AnimatePresence mode="wait" initial={false}>
