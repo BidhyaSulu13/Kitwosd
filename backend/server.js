@@ -75,8 +75,9 @@ const server = createServer(async (request, response) => {
   }
 });
 
-await initializeContentStore();
+const contentStore = await initializeContentStore();
 server.listen(PORT, () => {
   console.log(`Kitwosd API listening on http://localhost:${PORT}`);
+  console.log(`Content store: MySQL (${contentStore.databaseName})`);
   console.log(`Admin login: ${process.env.ADMIN_EMAIL || 'kitwosditcenter@gmail.com'}`);
 });

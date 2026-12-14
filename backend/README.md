@@ -1,6 +1,6 @@
 # Kitwosd backend
 
-The backend is a separate Node.js API and can run in its own terminal. It has no third-party runtime dependencies.
+The backend is a separate Node.js API and uses the existing XAMPP MySQL database through `mysql2/promise`.
 
 ## Run locally
 
@@ -27,16 +27,29 @@ The default local credentials are:
 - Email: `kitwosditcenter@gmail.com`
 - Password: `kitwosd@12345itcenter`
 
-To override them, copy `.env.example` to `.env` and change `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the backend.
+To configure the backend, copy `.env.example` to `.env` and set the `DB_*` values. Admin credentials can be overridden with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
-The API seeds the current website content into `backend/data/content.json` on first start. Admin changes are persisted in that file. Keep it on persistent storage when deploying the backend.
+## Import existing JSON content
+
+Run the migration once before starting the backend:
+
+```powershell
+cd E:\Kitwosd\backend
+npm run migrate:json
+```
+
+The migration validates `data/content.json`, creates a timestamped backup beside the original, and imports public content into `site_content`. Inbox and admission records go to their dedicated tables. It uses a transaction and skips records whose keys or IDs already exist, so it can be safely rerun. The original JSON file is never changed or deleted.
+
+The backend seeds any missing public content keys from the frontend defaults without overwriting existing database records.
 
 ## API layout
 
 - `routes/` maps HTTP routes to controllers.
 - `controllers/` validates login, contact requests, and content CRUD.
 - `middleware/` enforces administrator sessions for content writes and the inbox.
-- `services/` stores JSON content and manages in-memory login sessions.
+- `config/database.js` creates the MySQL connection pool.
+- `services/` stores CMS content in MySQL and manages in-memory login sessions.
+- `scripts/migrate-json-to-mysql.js` safely imports the legacy JSON content and private form records.
 - `data/defaults.js` seeds the backend from the current frontend content models.
 
 The public site reads content from `GET /api/content`. Protected admin APIs use the HttpOnly session cookie from `/api/auth/login`. Content collections support `GET`, `PUT`, `POST`, item `PUT`, and item `DELETE` as appropriate.
