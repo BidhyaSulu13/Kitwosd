@@ -1,4 +1,5 @@
 import { Navigate, useParams } from 'react-router-dom';
+import { useContentSnapshot } from '../admin/contentStore';
 import Catalog from '../components/services/Grid';
 import DetailBody from '../components/services/Details';
 import DetailHero from '../components/services/Overview';
@@ -24,7 +25,17 @@ export function ServicesPage() {
  */
 export function ServiceDetailPage() {
   const { serviceId } = useParams();
-  const service = SERVICES.find((item) => item.id === serviceId);
+  const content = useContentSnapshot();
+  const list = Array.isArray(content.services) && content.services.length ? content.services : SERVICES;
+  const service = list.find(
+    (item) =>
+      item.id === serviceId ||
+      item.slug === serviceId ||
+      String(item.label || item.title || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '') === String(serviceId).toLowerCase()
+  );
 
   if (!service) {
     return <Navigate to="/services" replace />;

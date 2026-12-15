@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { MEDIA, SERVICES, SITE_INFO, WHY_KITWOSD } from '../../data/kitwosd';
+import { MEDIA, SERVICES, WHY_KITWOSD } from '../../data/kitwosd';
 import { useCardTilt, useMaskReveal, useServiceTransition } from '../../utils/pageTransitions';
 import { ServiceCard, WhyKitwosdCard } from './Cards';
 import { ServiceDetailSheet } from './WhyModal';
@@ -32,7 +32,7 @@ export default function ServicesCatalog() {
           image: WHY_MEDIA[idx % WHY_MEDIA.length],
           primaryHref: '/services/it-consultation',
           primaryLabel: 'Book an IT consultation',
-          secondaryHref: `mailto:${SITE_INFO.email}?subject=${encodeURIComponent(reason.title)}`,
+          secondaryHref: '/contact',
           secondaryLabel: 'Contact our team',
         },
       })),
