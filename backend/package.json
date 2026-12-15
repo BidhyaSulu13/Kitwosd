@@ -8,6 +8,7 @@
     "migrate:json": "node --env-file-if-exists=.env scripts/migrate-json-to-mysql.js"
   },
   "dependencies": {
+    "mongoose": "^9.13.5",
     "mysql2": "^3.26.6"
   },
   "engines": {

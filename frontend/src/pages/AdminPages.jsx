@@ -911,8 +911,15 @@ function CollectionEditor({ name, value, refresh }) {
           ...(draft.to !== undefined ? { to: `/services/${cleanSlug}` } : {}),
         };
       }
-      if (isArray) await saveArrayItem(name, index, payload);
-      else await saveObjectCollection(name, payload);
+      if (isArray) {
+        if (index !== null && !value?.[index]?.id) {
+          const nextList = [...(value || [])];
+          nextList[index] = payload;
+          await api.replaceCollection(name, nextList);
+        } else {
+          await saveArrayItem(name, index, payload);
+        }
+      } else await saveObjectCollection(name, payload);
       setDraft(null);
       setIndex(null);
       await refresh();
@@ -927,7 +934,13 @@ function CollectionEditor({ name, value, refresh }) {
     if (!deleteTarget) return;
     setBusy(true);
     try {
-      await removeArrayItem(name, deleteTarget.idx);
+      if (!value?.[deleteTarget.idx]?.id) {
+        const nextList = [...(value || [])];
+        nextList.splice(deleteTarget.idx, 1);
+        await api.replaceCollection(name, nextList);
+      } else {
+        await removeArrayItem(name, deleteTarget.idx);
+      }
       setDeleteTarget(null);
       await refresh();
     } catch (e) {
