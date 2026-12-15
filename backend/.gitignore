@@ -3,3 +3,4 @@ data/content.json.tmp
 data/content.json.backup-*
 .env
 node_modules/
+.env.example

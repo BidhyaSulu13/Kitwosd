@@ -15,7 +15,7 @@ const CREDENTIALS = { email: 'kitwosditcenter@gmail.com', password: 'kitwosd@123
 const sections = [
   { id: 'overview', label: 'Dashboard', badge: 'Overview' },
   { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media'] },
-  { id: 'services', label: 'Services Page', collections: ['services'] },
+  { id: 'services', label: 'Services', collections: ['services'] },
   { id: 'courses', label: 'Courses Page', collections: ['courses'] },
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
   { id: 'events', label: 'Events Page', collections: ['events'] },
@@ -27,7 +27,7 @@ const sections = [
 ];
 
 const collectionLabels = {
-  services: 'Services',
+  services: 'Service catalog',
   courses: 'Courses',
   courseDetails: 'Course details & syllabi',
   blog: 'Blog articles',
@@ -884,6 +884,7 @@ function CollectionEditor({ name, value, refresh }) {
         ? { id: '', title: '', description: '', platform: '', cover: '', videoUrl: '' }
         : { id: '', title: '', description: '', image: '' });
     const next = i === null ? emptyLike(sample) : structuredClone(value[i]);
+    if (name === 'homeRibbon' && next && typeof next === 'object') delete next.portrait;
     if (i === null && next.id !== undefined) next.id = `${name}-${Date.now()}`;
     setIndex(i);
     setDraft(next);
@@ -955,7 +956,6 @@ function CollectionEditor({ name, value, refresh }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{collectionLabels[name] || humanize(name)}</h2>
-          <p className="mt-0.5 text-xs opacity-70">Everything here appears live on your website.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {isArray && !['inbox', 'admissions'].includes(name) && (
@@ -1210,19 +1210,17 @@ function CollectionEditor({ name, value, refresh }) {
                 hiddenKeys={name === 'services' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt'] : []}
               />
             </div>
-            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/80 bg-slate-50/70 px-6 py-4">
+            <div className="flex shrink-0 items-center justify-end gap-4 border-t border-slate-200/80 bg-slate-50/70 px-6 py-4">
               {error ? (
                 <p role="alert" className="text-xs font-semibold text-rose-600">
                   {error}
                 </p>
-              ) : (
-                <span className="text-xs text-slate-500">Saves directly to your live website.</span>
-              )}
+              ) : null}
               <button
                 disabled={busy}
                 className="shrink-0 rounded-full bg-[#2449A3] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1b3d8e] disabled:opacity-60"
               >
-                {busy ? 'Saving...' : 'Save & Publish'}
+                {busy ? 'Saving...' : 'Save changes'}
               </button>
             </div>
           </form>
@@ -1236,10 +1234,9 @@ function CollectionEditor({ name, value, refresh }) {
 function ContentEditor({ section, content, onRefresh }) {
   return (
     <div>
-      <div className="mb-6">
-        <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Page Editor</p>
-        <h1 className="font-display mt-1 text-3xl font-bold tracking-tight">{section.label}</h1>
-        <p className="mt-1.5 text-sm opacity-75">Update the text, images, and details for this page below.</p>
+      <div className="mb-6 border-b border-[var(--kw-line)] pb-5">
+        <h1 className="font-display text-3xl font-bold tracking-tight">{section.label}</h1>
+        <p className="mt-1.5 text-sm opacity-75">Manage the content and records for this section.</p>
       </div>
       {section.collections.map((name) => (
         <CollectionEditor key={name} name={name} value={content[name]} refresh={onRefresh} />
@@ -1318,7 +1315,7 @@ export function AdminDashboard() {
         heading: 'Website Pages',
         items: [
           { id: 'home', label: 'Home Page' },
-          { id: 'services', label: 'Services Page' },
+          { id: 'services', label: 'Services' },
           { id: 'courses', label: 'Courses Page' },
           { id: 'blog', label: 'Blog Page' },
           { id: 'events', label: 'Events Page' },
@@ -1438,16 +1435,16 @@ export function AdminDashboard() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          className="hidden items-center gap-2.5 rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-2 text-xs font-semibold opacity-85 transition hover:bg-[var(--kw-raised)] hover:opacity-100 md:flex"
-        >
-          <IconSearch />
-          <span>Find a page...</span>
-        </button>
-
         <div className="relative flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Find a page"
+            className="flex items-center gap-2.5 rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] px-3 py-2 text-xs font-semibold opacity-85 transition hover:bg-[var(--kw-raised)] hover:opacity-100 md:px-4"
+          >
+            <IconSearch />
+            <span className="hidden md:inline">Find a page...</span>
+          </button>
           <button
             type="button"
             onClick={() => setNotifOpen((o) => !o)}
