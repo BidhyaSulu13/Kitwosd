@@ -16,9 +16,9 @@ const sections = [
   { id: 'overview', label: 'Dashboard', badge: 'Overview' },
   { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media'] },
   { id: 'services', label: 'Services Page', collections: ['services'] },
-  { id: 'courses', label: 'Courses Page', collections: ['courses', 'courseDetails'] },
+  { id: 'courses', label: 'Courses Page', collections: ['courses'] },
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
-  { id: 'events', label: 'Events Page', collections: ['events', 'eventPhotos', 'eventGalleries'] },
+  { id: 'events', label: 'Events Page', collections: ['events'] },
   { id: 'reels', label: 'Reel Page', collections: ['reels'] },
   { id: 'about', label: 'About Us Page', collections: ['about', 'clients', 'team', 'projects'] },
   { id: 'admissions', label: 'Admission Page', collections: ['admissions', 'admission'] },
@@ -61,7 +61,34 @@ function emptyLike(value) {
   return '';
 }
 
+const FIELD_LABELS = {
+  id: 'Reference ID',
+  title: 'Title',
+  name: 'Name',
+  label: 'Display Name',
+  description: 'Summary',
+  excerpt: 'Short Summary',
+  image: 'Cover Image URL',
+  cover: 'Cover Image URL',
+  videoUrl: 'Video URL',
+  icon: 'Icon',
+  slug: 'Page Link (Slug)',
+  category: 'Category',
+  badge: 'Badge Text',
+  price: 'Starting Price',
+  duration: 'Duration',
+  timeline: 'Estimated Timeline',
+  features: "What's Included",
+  deliverables: 'Key Deliverables',
+  highlights: 'Highlights',
+  fullName: 'Full Name',
+  email: 'Email Address',
+  phone: 'Phone Number',
+  createdAt: 'Submitted On',
+};
+
 function humanize(key) {
+  if (FIELD_LABELS[key]) return FIELD_LABELS[key];
   return String(key)
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[_-]+/g, ' ')
@@ -170,6 +197,13 @@ const glassStyles = `
   background: radial-gradient(ellipse at 5% -20%, #3a9381, transparent 68%), linear-gradient(145deg, #1e7461, #08443a);
   box-shadow: inset 0 1px 2px rgb(214 252 240 / 45%), 0 10px 24px rgb(19 78 64 / 22%);
 }
+.kw-glass-app *, .kw-no-scroll, .kw-no-scroll * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.kw-glass-app *::-webkit-scrollbar, .kw-no-scroll::-webkit-scrollbar, .kw-no-scroll *::-webkit-scrollbar {
+  display: none;
+}
 `;
 
 function IconSearch() {
@@ -196,14 +230,6 @@ function IconPanelToggle({ open }) {
       <rect x="3" y="3" width="18" height="18" rx="2" />
       <path d="M9 3v18" />
       {open ? <path d="m16 15-3-3 3-3" /> : <path d="m13 9 3 3-3 3" />}
-    </svg>
-  );
-}
-
-function IconChevronDown() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m6 9 6 6 6-6" />
     </svg>
   );
 }
@@ -420,9 +446,12 @@ function Overview({ content, onSelect }) {
     }));
 
   const totalItems = counts.reduce((sum, item) => sum + item.count, 0);
-  const admissionsCount = Array.isArray(content.admissions) ? content.admissions.length : 0;
-  const inboxCount = Array.isArray(content.inbox) ? content.inbox.length : 0;
+  const admissions = Array.isArray(content.admissions) ? content.admissions : [];
+  const inbox = Array.isArray(content.inbox) ? content.inbox : [];
   const coursesCount = Array.isArray(content.courses) ? content.courses.length : 0;
+  const servicesCount = Array.isArray(content.services) ? content.services.length : 0;
+  const recentAdmissions = admissions.slice(-4).reverse();
+  const recentInbox = inbox.slice(-4).reverse();
 
   return (
     <div className="space-y-6">
@@ -430,7 +459,7 @@ function Overview({ content, onSelect }) {
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Overview</p>
           <h1 className="font-display mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Good to see you</h1>
-          <p className="mt-1.5 text-sm opacity-75">Here is a quick look at your pages, student applications, and messages.</p>
+          <p className="mt-1.5 text-sm opacity-75">Here is what needs your attention across admissions, messages, and pages.</p>
         </div>
         <button
           type="button"
@@ -456,7 +485,7 @@ function Overview({ content, onSelect }) {
             <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px]">Live</span>
           </div>
           <p className="mt-3 text-3xl font-extrabold tracking-tight">{totalItems}</p>
-          <p className="mt-2 text-[11px] opacity-85">Across {counts.length} website sections</p>
+          <p className="mt-2 text-[11px] opacity-85">Across {counts.length} website pages</p>
         </div>
 
         <button
@@ -468,7 +497,7 @@ function Overview({ content, onSelect }) {
             <span>Admissions</span>
             <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-[var(--kw-teal)]">Forms</span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight">{admissionsCount}</p>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight">{admissions.length}</p>
           <p className="mt-2 text-[11px] opacity-70">Review student applications</p>
         </button>
 
@@ -478,11 +507,11 @@ function Overview({ content, onSelect }) {
           className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
         >
           <div className="flex items-center justify-between text-xs font-bold opacity-75">
-            <span>Messages</span>
+            <span>Inquiries</span>
             <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] text-[var(--kw-coral)]">Inbox</span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight">{inboxCount}</p>
-          <p className="mt-2 text-[11px] opacity-70">Read contact inquiries</p>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight">{inbox.length}</p>
+          <p className="mt-2 text-[11px] opacity-70">Contact & course questions</p>
         </button>
 
         <button
@@ -491,12 +520,84 @@ function Overview({ content, onSelect }) {
           className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
         >
           <div className="flex items-center justify-between text-xs font-bold opacity-75">
-            <span>Courses</span>
-            <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] text-[#2449A3]">Academy</span>
+            <span>Offerings</span>
+            <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] text-[#2449A3]">Live</span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight">{coursesCount}</p>
-          <p className="mt-2 text-[11px] opacity-70">Update courses & syllabi</p>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight">{coursesCount + servicesCount}</p>
+          <p className="mt-2 text-[11px] opacity-70">{coursesCount} courses · {servicesCount} services</p>
         </button>
+      </div>
+
+      {/* Recent Activity */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="kw-glass-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-bold">Recent Admissions</h2>
+            <button
+              type="button"
+              onClick={() => onSelect('admissions')}
+              className="text-xs font-bold text-[#2449A3] hover:underline"
+            >
+              View all →
+            </button>
+          </div>
+          <div className="space-y-2">
+            {recentAdmissions.map((item, idx) => (
+              <div
+                key={item.id || idx}
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-3.5 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold">{item.fullName || item.name || 'Applicant'}</p>
+                  <p className="truncate text-[11px] opacity-65">
+                    {item.course || 'Course not specified'}
+                    {item.shift ? ` · ${item.shift}` : ''}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[var(--kw-teal)]">
+                  {item.mode || 'Submitted'}
+                </span>
+              </div>
+            ))}
+            {!recentAdmissions.length && (
+              <p className="py-6 text-center text-xs opacity-60">No admission applications yet.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="kw-glass-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-bold">Recent Inquiries</h2>
+            <button
+              type="button"
+              onClick={() => onSelect('inbox')}
+              className="text-xs font-bold text-[#2449A3] hover:underline"
+            >
+              View all →
+            </button>
+          </div>
+          <div className="space-y-2">
+            {recentInbox.map((item, idx) => (
+              <div
+                key={item.id || idx}
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-3.5 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold">{item.name || item.email || 'Visitor'}</p>
+                  <p className="truncate text-[11px] opacity-65">
+                    {item.subject || item.course || item.message || 'Contact inquiry'}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[#2449A3]">
+                  Inbox
+                </span>
+              </div>
+            ))}
+            {!recentInbox.length && (
+              <p className="py-6 text-center text-xs opacity-60">No inquiries yet.</p>
+            )}
+          </div>
+        </div>
       </div>
 
       <div>
@@ -521,41 +622,74 @@ function Overview({ content, onSelect }) {
   );
 }
 
-function DraftFields({ value, onChange, path = [] }) {
+function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
   if (Array.isArray(value)) {
     return (
-      <div className="space-y-3">
-        {value.map((item, index) => (
-          <div key={index} className="rounded-xl border border-[var(--kw-line)] bg-[var(--kw-inner)] p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-semibold">{humanize(path.at(-1) || 'Item')} {index + 1}</span>
-              <button
-                type="button"
-                onClick={() => {
+      <div className="space-y-2.5">
+        {value.map((item, index) => {
+          const isPrimitive = item === null || typeof item !== 'object';
+          if (isPrimitive) {
+            return (
+              <div key={index} className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <DraftFields
+                    value={item}
+                    path={[...path, index]}
+                    onChange={(entry) => {
+                      const next = [...value];
+                      next[index] = entry;
+                      onChange(next, path);
+                    }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [...value];
+                    next.splice(index, 1);
+                    onChange(next, path);
+                  }}
+                  className="shrink-0 rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                >
+                  Remove
+                </button>
+              </div>
+            );
+          }
+          return (
+            <div key={index} className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {humanize(path.at(-1) || 'Item')} {index + 1}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [...value];
+                    next.splice(index, 1);
+                    onChange(next, path);
+                  }}
+                  className="text-xs font-bold text-rose-600 hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
+              <DraftFields
+                value={item}
+                path={[...path, index]}
+                onChange={(entry) => {
                   const next = [...value];
-                  next.splice(index, 1);
+                  next[index] = entry;
                   onChange(next, path);
                 }}
-                className="text-xs font-bold text-[var(--kw-coral)] hover:underline"
-              >
-                Remove
-              </button>
+              />
             </div>
-            <DraftFields
-              value={item}
-              path={[...path, index]}
-              onChange={(entry) => {
-                const next = [...value];
-                next[index] = entry;
-                onChange(next, path);
-              }}
-            />
-          </div>
-        ))}
+          );
+        })}
         <button
           type="button"
           onClick={() => onChange([...value, value.length ? emptyLike(value[0]) : ''], path)}
-          className="rounded-xl border border-dashed border-[var(--kw-line)] px-3 py-2 text-xs font-bold text-[#2449A3] hover:bg-[var(--kw-inner)]"
+          className="rounded-xl border border-dashed border-slate-300 bg-white/70 px-3.5 py-2 text-xs font-bold text-[#2449A3] transition hover:border-[#2449A3] hover:bg-blue-50/50"
         >
           + Add {humanize(path.at(-1) || 'item')}
         </button>
@@ -565,7 +699,9 @@ function DraftFields({ value, onChange, path = [] }) {
   if (value && typeof value === 'object') {
     return (
       <div className="grid gap-4 md:grid-cols-2">
-        {Object.entries(value).map(([key, entry]) => (
+        {Object.entries(value)
+          .filter(([key]) => !hiddenKeys.includes(key))
+          .map(([key, entry]) => (
           <label
             key={key}
             className={`block text-sm font-medium ${
@@ -574,30 +710,84 @@ function DraftFields({ value, onChange, path = [] }) {
                 : ''
             }`}
           >
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider opacity-70">{humanize(key)}</span>
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{humanize(key)}</span>
             {Array.isArray(entry) || (entry && typeof entry === 'object') ? (
-              <div className="rounded-xl border border-[var(--kw-line)] p-4">
+              <div className="rounded-2xl bg-slate-100/80 p-3.5">
                 <DraftFields
                   value={entry}
                   path={[...path, key]}
                   onChange={(next) => onChange(setAtPath(value, [key], next), path)}
                 />
               </div>
+            ) : /(image|img|cover|src|avatar|photo|banner|logo|thumbnail|bg)/i.test(key) ||
+              (typeof entry === 'string' && /^(data:image\/|https?:\/\/.*\.(png|jpe?g|webp|gif|svg))/i.test(entry)) ? (
+              <div className="flex items-center gap-2">
+                {entry && (
+                  <img
+                    src={entry}
+                    alt={key}
+                    className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
+                  />
+                )}
+                <input
+                  type="text"
+                  value={entry ?? ''}
+                  placeholder="https://... or upload an image"
+                  onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                  className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                />
+                <label className="shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50">
+                  Upload
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === 'string') {
+                          onChange(setAtPath(value, [key], reader.result), path);
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </label>
+              </div>
+            ) : key === 'status' ? (
+              <select
+                value={entry ?? 'upcoming'}
+                onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+              >
+                <option value="upcoming">Upcoming</option>
+                <option value="ongoing">Ongoing</option>
+                <option value="past">Past</option>
+              </select>
+            ) : key === 'startDate' || key === 'endDate' ? (
+              <input
+                type="date"
+                value={entry ?? ''}
+                onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+              />
             ) : typeof entry === 'boolean' ? (
               <select
                 value={String(entry)}
                 onChange={(event) => onChange(setAtPath(value, [key], event.target.value === 'true'), path)}
-                className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm"
+                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
               >
                 <option value="true">Yes</option>
                 <option value="false">No</option>
               </select>
-            ) : typeof entry === 'string' && entry.length > 100 ? (
+            ) : key === 'description' || key === 'excerpt' || (typeof entry === 'string' && entry.length > 90) ? (
               <textarea
-                rows={4}
+                rows={3}
                 value={entry ?? ''}
                 onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
-                className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm outline-none focus:border-[#2449A3]"
+                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
               />
             ) : (
               <input
@@ -609,7 +799,7 @@ function DraftFields({ value, onChange, path = [] }) {
                     path
                   )
                 }
-                className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm outline-none focus:border-[#2449A3]"
+                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
               />
             )}
           </label>
@@ -617,11 +807,56 @@ function DraftFields({ value, onChange, path = [] }) {
       </div>
     );
   }
+  const isImageField =
+    path.some((p) => /(gallery|images|photos)/i.test(String(p))) ||
+    /(image|img|cover|src|avatar|photo|banner|logo|thumbnail|bg)/i.test(String(path.at(-1) || '')) ||
+    (typeof value === 'string' && /^(data:image\/|https?:\/\/.*\.(png|jpe?g|webp|gif|svg))/i.test(value));
+
+  if (isImageField) {
+    return (
+      <div className="flex items-center gap-2">
+        {value && (
+          <img
+            src={value}
+            alt="Preview"
+            className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
+          />
+        )}
+        <input
+          type="text"
+          value={value ?? ''}
+          placeholder="https://... or upload an image"
+          onChange={(event) => onChange(event.target.value, path)}
+          className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+        />
+        <label className="shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50">
+          Upload
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                if (typeof reader.result === 'string') {
+                  onChange(reader.result, path);
+                }
+              };
+              reader.readAsDataURL(file);
+            }}
+          />
+        </label>
+      </div>
+    );
+  }
+
   return (
     <input
       value={value ?? ''}
       onChange={(event) => onChange(event.target.value, path)}
-      className="w-full rounded-xl border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3 py-2.5 text-sm outline-none focus:border-[#2449A3]"
+      className="w-full rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
     />
   );
 }
@@ -632,6 +867,7 @@ function CollectionEditor({ name, value, refresh }) {
   const [draft, setDraft] = useState(null);
   const [viewItem, setViewItem] = useState(null);
   const [pdfItem, setPdfItem] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const isSubmission = ['inbox', 'admissions'].includes(name);
@@ -659,8 +895,24 @@ function CollectionEditor({ name, value, refresh }) {
     setBusy(true);
     setError('');
     try {
-      if (isArray) await saveArrayItem(name, index, draft);
-      else await saveObjectCollection(name, draft);
+      let payload = draft;
+      if (isArray && name === 'services' && draft && typeof draft === 'object') {
+        const slugSource = draft.slug || draft.href || draft.id || draft.label || draft.title || `service-${Date.now()}`;
+        const cleanSlug = String(slugSource)
+          .replace(/^\/?services\//i, '')
+          .replace(/^\/+/, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '') || `service-${Date.now()}`;
+        payload = {
+          ...draft,
+          id: draft.id || cleanSlug,
+          ...(draft.href !== undefined ? { href: `/services/${cleanSlug}` } : {}),
+          ...(draft.to !== undefined ? { to: `/services/${cleanSlug}` } : {}),
+        };
+      }
+      if (isArray) await saveArrayItem(name, index, payload);
+      else await saveObjectCollection(name, payload);
       setDraft(null);
       setIndex(null);
       await refresh();
@@ -671,11 +923,12 @@ function CollectionEditor({ name, value, refresh }) {
     }
   };
 
-  const remove = async (i) => {
-    if (!window.confirm('Permanently delete this content item?')) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     setBusy(true);
     try {
-      await removeArrayItem(name, i);
+      await removeArrayItem(name, deleteTarget.idx);
+      setDeleteTarget(null);
       await refresh();
     } catch (e) {
       setError(e.message);
@@ -746,7 +999,7 @@ function CollectionEditor({ name, value, refresh }) {
                   Edit
                 </button>
                 <button
-                  onClick={() => remove(idx)}
+                  onClick={() => setDeleteTarget({ idx, label: getLabel(item) })}
                   disabled={busy}
                   className="rounded-full border border-rose-500/25 bg-rose-500/10 px-3.5 py-1.5 text-xs font-bold text-[var(--kw-coral)] transition hover:bg-rose-500/20"
                 >
@@ -769,8 +1022,43 @@ function CollectionEditor({ name, value, refresh }) {
         </form>
       )}
 
+      {deleteTarget && createPortal(
+        <div className="kw-no-scroll fixed inset-0 z-50 grid place-items-center bg-slate-900/35 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-6 text-center text-[#1e2430] shadow-2xl">
+            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-rose-100 text-rose-600">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+            </div>
+            <h3 className="font-display text-lg font-bold">Delete this item?</h3>
+            <p className="mt-1.5 text-sm text-slate-600">
+              <span className="font-semibold text-slate-900">{deleteTarget.label}</span> will be permanently removed from your website.
+            </p>
+            <div className="mt-6 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={busy}
+                className="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={busy}
+                className="rounded-full bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-60"
+              >
+                {busy ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
       {viewItem && createPortal(
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+        <div className="kw-no-scroll fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
           <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 text-[#1e2430] shadow-2xl backdrop-blur-xl">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200/80 px-6 py-4">
               <div>
@@ -811,7 +1099,7 @@ function CollectionEditor({ name, value, refresh }) {
       )}
 
       {pdfItem && createPortal(
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm">
+        <div className="kw-no-scroll fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white text-[#1e2430] shadow-2xl">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-6 py-4">
               <h3 className="text-base font-bold">
@@ -880,15 +1168,20 @@ function CollectionEditor({ name, value, refresh }) {
       )}
 
       {isArray && draft !== null && createPortal(
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+        <div className="kw-no-scroll fixed inset-0 z-50 grid place-items-center bg-slate-900/35 p-4 backdrop-blur-sm">
           <form
             onSubmit={save}
-            className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 text-[#1e2430] shadow-2xl backdrop-blur-xl"
+            className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-[#F8FAFC] text-[#1e2430] shadow-2xl"
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200/80 px-6 py-4">
-              <h3 className="text-lg font-bold">
-                {index === null ? 'Add' : 'Edit'} {collectionLabels[name] || humanize(name)}
-              </h3>
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/80 px-6 py-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#2449A3]">
+                  {index === null ? 'Create New' : 'Update'}
+                </p>
+                <h3 className="text-lg font-bold">
+                  {index === null ? 'Add' : 'Edit'} {collectionLabels[name] || humanize(name)}
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setDraft(null)}
@@ -897,22 +1190,26 @@ function CollectionEditor({ name, value, refresh }) {
                 Close
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-              <DraftFields value={draft} onChange={(next) => setDraft(next)} />
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <DraftFields
+                value={draft}
+                onChange={(next) => setDraft(next)}
+                hiddenKeys={name === 'services' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt'] : []}
+              />
             </div>
-            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/80 px-6 py-4">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/80 bg-slate-50/70 px-6 py-4">
               {error ? (
                 <p role="alert" className="text-xs font-semibold text-rose-600">
                   {error}
                 </p>
               ) : (
-                <span className="text-xs text-slate-500">Changes save directly to the live website.</span>
+                <span className="text-xs text-slate-500">Saves directly to your live website.</span>
               )}
               <button
                 disabled={busy}
-                className="shrink-0 rounded-full bg-[#1f2430] px-5 py-2.5 text-xs font-bold text-white disabled:opacity-60"
+                className="shrink-0 rounded-full bg-[#2449A3] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1b3d8e] disabled:opacity-60"
               >
-                {busy ? 'Saving...' : 'Save and publish'}
+                {busy ? 'Saving...' : 'Save & Publish'}
               </button>
             </div>
           </form>
@@ -945,13 +1242,26 @@ export function AdminDashboard() {
   const [apiError, setApiError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [workspaceOpen, setWorkspaceOpen] = useState(false);
-  const [workspace, setWorkspace] = useState('Kitwosd CMS');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifTab, setNotifTab] = useState('all');
-  const [readNotifs, setReadNotifs] = useState({});
+  const [readNotifs, setReadNotifs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('kitwosd_admin_read_notifs');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kitwosd_admin_read_notifs', JSON.stringify(readNotifs));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [readNotifs]);
   const navigate = useNavigate();
 
   const section = useMemo(() => sections.find((item) => item.id === active) || sections[0], [active]);
@@ -1017,6 +1327,32 @@ export function AdminDashboard() {
     );
   }, [searchQuery]);
 
+  const filteredRecords = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const results = [];
+    sections.forEach((sec) => {
+      if (!sec.collections) return;
+      sec.collections.forEach((col) => {
+        const val = content[col];
+        if (!Array.isArray(val)) return;
+        val.forEach((item, idx) => {
+          const text = JSON.stringify(item).toLowerCase();
+          if (text.includes(q)) {
+            results.push({
+              key: `${col}-${item.id || idx}`,
+              label: getLabel(item),
+              sectionId: sec.id,
+              sectionLabel: sec.label,
+              collectionLabel: collectionLabels[col] || humanize(col),
+            });
+          }
+        });
+      });
+    });
+    return results.slice(0, 15);
+  }, [searchQuery, content]);
+
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -1024,7 +1360,7 @@ export function AdminDashboard() {
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
-        setWorkspaceOpen(false);
+        setNotifOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -1083,7 +1419,7 @@ export function AdminDashboard() {
           </button>
           <img src="/logo.png" alt="Kitwosd" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/70" />
           <div className="hidden items-center gap-2 text-xs sm:flex">
-            <span className="font-display font-extrabold uppercase tracking-[.14em]">{workspace}</span>
+            <span className="font-display font-extrabold uppercase tracking-[.14em]">Kitwosd CMS</span>
             <span className="opacity-40">/</span>
             <span className="font-semibold opacity-80">{section.label}</span>
           </div>
@@ -1118,7 +1454,7 @@ export function AdminDashboard() {
           {notifOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-              <div className="kw-glass-stage absolute right-0 top-12 z-50 w-[340px] max-w-[90vw] overflow-hidden rounded-2xl bg-white/95 p-3 text-[#1e2430] shadow-2xl backdrop-blur-xl">
+              <div className="absolute right-0 top-12 z-50 w-[340px] max-w-[90vw] overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-3 text-[#1e2430] shadow-2xl">
                 <div className="flex items-center justify-between px-1 pb-2">
                   <h3 className="text-lg font-extrabold tracking-tight">Notifications</h3>
                   {unreadCount > 0 && (
@@ -1208,47 +1544,15 @@ export function AdminDashboard() {
           } ${sidebarOpen ? 'lg:w-[260px] lg:p-3 lg:opacity-100' : 'lg:w-0 lg:overflow-hidden lg:border-0 lg:p-0 lg:opacity-0'}`}
         >
           <div className="flex h-full w-[234px] flex-col">
-            {/* Workspace Switcher */}
-            <div className="relative mb-3">
-              <button
-                type="button"
-                onClick={() => setWorkspaceOpen((o) => !o)}
-                className="flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-left transition hover:bg-[var(--kw-inner)]"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--kw-primary)] text-xs font-extrabold text-[var(--kw-primary-ink)]">
-                    {workspace.charAt(0)}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-bold">{workspace}</p>
-                    <p className="text-[10px] opacity-65">Production</p>
-                  </div>
-                </div>
-                <IconChevronDown />
-              </button>
-
-              {workspaceOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setWorkspaceOpen(false)} />
-                  <div className="kw-glass-stage absolute left-0 top-12 z-50 w-full rounded-2xl p-1.5 shadow-xl">
-                    {['Kitwosd CMS', 'Admissions Desk', 'Editorial Hub'].map((ws) => (
-                      <button
-                        key={ws}
-                        type="button"
-                        onClick={() => {
-                          setWorkspace(ws);
-                          setWorkspaceOpen(false);
-                        }}
-                        className={`block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
-                          workspace === ws ? 'bg-[var(--kw-primary)] text-[var(--kw-primary-ink)]' : 'hover:bg-[var(--kw-inner)]'
-                        }`}
-                      >
-                        {ws}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
+            {/* Sidebar Brand */}
+            <div className="mb-3 flex items-center gap-2.5 px-2.5 py-2">
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--kw-primary)] text-xs font-extrabold text-[var(--kw-primary-ink)]">
+                K
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold">Kitwosd CMS</p>
+                <p className="text-[10px] opacity-65">Admin</p>
+              </div>
             </div>
 
             {/* Grouped Navigation */}
@@ -1369,7 +1673,7 @@ export function AdminDashboard() {
                 ESC
               </button>
             </div>
-            <div className="max-h-72 overflow-y-auto p-2">
+            <div className="max-h-80 overflow-y-auto p-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               {filteredSections.map((item) => (
                 <button
                   key={item.id}
@@ -1385,8 +1689,32 @@ export function AdminDashboard() {
                   <span className="text-[10px] opacity-60">{item.collections ? item.collections.join(', ') : 'Overview'}</span>
                 </button>
               ))}
-              {!filteredSections.length && (
-                <p className="py-6 text-center text-xs opacity-65">No matching sections.</p>
+              {filteredRecords.length > 0 && (
+                <>
+                  <p className="px-3 pb-1 pt-2 text-[10px] font-extrabold uppercase tracking-[.14em] opacity-50">
+                    Matching Items
+                  </p>
+                  {filteredRecords.map((rec) => (
+                    <button
+                      key={rec.key}
+                      type="button"
+                      onClick={() => {
+                        setActive(rec.sectionId);
+                        setSearchOpen(false);
+                        setSearchQuery('');
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition hover:bg-[var(--kw-inner)]"
+                    >
+                      <span className="truncate font-semibold">{rec.label}</span>
+                      <span className="ml-2 shrink-0 text-[10px] opacity-60">
+                        {rec.sectionLabel} · {rec.collectionLabel}
+                      </span>
+                    </button>
+                  ))}
+                </>
+              )}
+              {!filteredSections.length && !filteredRecords.length && (
+                <p className="py-6 text-center text-xs opacity-65">No matching pages or items.</p>
               )}
             </div>
           </div>

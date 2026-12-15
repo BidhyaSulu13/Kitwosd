@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { SITE_INFO } from '../../data/kitwosd';
 import {
   LINE_EASE,
   prefersReducedMotion,
@@ -51,9 +50,7 @@ export default function ServiceDetailHero({ service }) {
     };
   }, [service.id]);
 
-  const contactHref = `mailto:${SITE_INFO.email}?subject=${encodeURIComponent(
-    `Let's discuss ${service.label}`
-  )}`;
+  const contactHref = '/contact';
 
   return (
     <section className="border-b border-[#E2E8F0] bg-[#F3F0EA]/65 px-4 py-8 sm:px-6 sm:py-12 lg:px-10 lg:py-14">
