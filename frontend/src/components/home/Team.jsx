@@ -413,7 +413,7 @@ export default function Team() {
     eng.dragStartPos = eng.pos;
     eng.trail = [{ x: e.clientX, t: performance.now() }];
 
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+
   };
 
   const onPointerMove = (e) => {
@@ -566,15 +566,16 @@ export default function Team() {
           />
 
           {/* Layer 2: Continuous single-progress employee portrait cards */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
+          <div className="absolute inset-0 z-[2]">
             {TEAM_MEMBERS.map((member, idx) => (
               <div
                 key={member.id}
                 ref={(el) => {
                   cardRefs.current[idx] = el;
                 }}
+                onClick={() => jumpToSlide(idx)}
                 style={CARD_BASE_STYLE}
-                className="absolute overflow-hidden rounded-2xl border border-white/60 bg-white shadow-[0_32px_70px_-18px_rgba(15,23,42,0.42)]"
+                className="absolute cursor-pointer overflow-hidden rounded-2xl border border-white/60 bg-white shadow-[0_32px_70px_-18px_rgba(15,23,42,0.42)]"
               >
                 <div className="relative aspect-[4/4.35] w-full overflow-hidden bg-[#EFF6FF]">
                   <img

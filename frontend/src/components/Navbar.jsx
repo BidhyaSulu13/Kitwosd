@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
@@ -112,16 +113,6 @@ function SearchTrigger({ onClick, className = '' }) {
   );
 }
 
-function BurgerIcon() {
-  return (
-    <span className="grid gap-[5px]" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-    </span>
-  );
-}
-
 export default function Navbar({
   navItems = NAV_ITEMS,
   siteInfo = SITE_INFO,
@@ -140,12 +131,12 @@ export default function Navbar({
   const [panelDirection, setPanelDirection] = useState(1);
   const [activeSubId, setActiveSubId] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState(null);
+
 
   useEffect(() => {
     const resetFrame = window.requestAnimationFrame(() => {
       setMobileOpen(false);
-      setMobileExpanded(null);
+
       setOpenMenuId(null);
     });
 
@@ -698,27 +689,131 @@ const nextItem = displayNavItems[nextIdx];
     />
   )}
 
-  {/* Mobile Menu Button */}
+  {/* Mobile Contact Us Icon */}
   <button
     type="button"
-    onClick={() => setMobileOpen((prev) => !prev)}
-    aria-label={
-      mobileOpen
-        ? 'Close navigation menu'
-        : 'Open navigation menu'
-    }
-    aria-expanded={mobileOpen}
-    className={`kw-burger grid h-9 w-9 place-items-center rounded-[9px] border border-[#E2E8F0] bg-white/85 backdrop-blur-md transition-colors hover:border-[#22409A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] lg:hidden ${
-      mobileOpen ? 'is-open' : ''
+    onClick={() => {
+      setMobileOpen(false);
+      navigate('/contact');
+    }}
+    aria-label="Contact Us"
+    className={`grid h-9 w-9 place-items-center rounded-full border transition-all lg:hidden ${
+      location.pathname === '/contact'
+        ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+        : 'border-emerald-200 bg-emerald-50/90 text-emerald-700 hover:bg-emerald-100'
     }`}
   >
-    <BurgerIcon />
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  </button>
+
+  {/* Mobile Admission Icon */}
+  <button
+    type="button"
+    onClick={() => {
+      setMobileOpen(false);
+      navigate('/admission');
+    }}
+    aria-label="Admission Open"
+    className={`grid h-9 w-9 place-items-center rounded-full border transition-all lg:hidden ${
+      location.pathname === '/admission'
+        ? 'border-[#22409A] bg-[#22409A] text-white shadow-sm'
+        : 'border-blue-200 bg-blue-50/90 text-[#22409A] hover:bg-blue-100'
+    }`}
+  >
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+    </svg>
   </button>
 
 </div>
 
-
-          {/* Desktop dropdown */}
+{/* Facebook-style Bottom Navigation Bar */}
+{typeof document !== 'undefined' && createPortal(
+  <nav
+    aria-label="Mobile bottom navigation"
+    className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
+  >
+  {[
+    {
+      path: '/',
+      label: 'Home',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      ),
+    },
+    {
+      path: '/services',
+      label: 'Services',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        </svg>
+      ),
+    },
+    {
+      path: '/courses',
+      label: 'Courses',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        </svg>
+      ),
+    },
+    {
+      path: '/reel',
+      label: 'Reel',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="2.18" />
+          <path d="m10 8 6 4-6 4V8Z" />
+        </svg>
+      ),
+    },
+    {
+      path: '/events',
+      label: 'Events',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+      ),
+    },
+  ].map((tab) => {
+    const active =
+      tab.path === '/'
+        ? location.pathname === '/'
+        : location.pathname === tab.path || location.pathname.startsWith(`${tab.path}/`);
+    return (
+      <button
+        key={tab.path}
+        type="button"
+        onClick={() => {
+          setMobileOpen(false);
+          navigate(tab.path);
+        }}
+        aria-label={tab.label}
+        className={`relative flex flex-col items-center justify-center py-2.5 transition-colors ${
+          active ? 'text-[#22409A]' : 'text-slate-500 hover:text-slate-800'
+        }`}
+      >
+        {tab.icon}
+        {active && (
+          <span className="absolute bottom-0 left-2 right-2 h-[2.5px] rounded-full bg-[#22409A]" />
+        )}
+      </button>
+    );
+  })}
+  </nav>,
+  document.body
+)}
           <AnimatePresence>
             {openPanelItem && (
               <motion.div
@@ -952,235 +1047,6 @@ const nextItem = displayNavItems[nextIdx];
       </div>
 
       {/* Mobile backdrop and drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-[70] bg-[#0F172A]/40 backdrop-blur-[6px] lg:hidden"
-              aria-hidden="true"
-            />
-
-            <motion.aside
-              initial={{ x: '105%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '105%' }}
-              transition={{
-                duration: 0.45,
-                ease: EASE_OUT,
-              }}
-              aria-label="Mobile navigation"
-              className="fixed right-0 top-0 z-[80] flex h-[100svh] w-[min(92vw,380px)] flex-col overscroll-contain border-l border-[#E2E8F0] bg-white px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-5 shadow-[-20px_0_50px_rgba(15,23,42,0.16)] sm:px-6 lg:hidden"
-            >
-              {/* Mobile header */}
-              <div className="mb-5 flex items-center justify-between border-b border-[#E2E8F0] pb-4">
-                <span className="flex items-center gap-2.5">
-                  <img
-                    src={siteInfo.logo}
-                    alt={`${siteInfo.brand} logo`}
-                    width="40"
-                    height="40"
-                    decoding="async"
-                    className="h-10 w-10 rounded-full object-contain"
-                  />
-
-                  <span className="font-display text-base font-bold text-[#0F172A]">
-                    {siteInfo.brand}
-                  </span>
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="kw-burger is-open grid h-9 w-9 place-items-center rounded-[9px] border border-[#E2E8F0] bg-[#F8FAFC] transition-colors hover:border-[#22409A]"
-                >
-                  <BurgerIcon />
-                </button>
-              </div>
-
-              {/* Mobile links */}
-              <div
-                className="grid gap-2.5 overflow-y-auto"
-                style={{ touchAction: 'pan-y' }}
-              >
-                {displayNavItems.map((item, idx) => {
-                  const hasPanel = Boolean(item.panel);
-                  const isExpanded = mobileExpanded === item.id;
-
-                  const isActive =
-                    location.pathname === item.href ||
-                    (item.id === 'services' &&
-                      location.pathname.startsWith('/services/')) ||
-                    (item.id === 'courses' &&
-                      location.pathname.startsWith('/courses/')) ||
-                    (location.pathname === '/' &&
-                      activeId === item.id);
-
-                  return (
-                    <motion.div
-                      key={item.id}
-                      initial={{ opacity: 0, x: 16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        delay: 0.04 + idx * 0.035,
-                        duration: 0.35,
-                        ease: EASE_OUT,
-                      }}
-                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]"
-                    >
-                      <div className="flex items-center justify-between px-4 py-3.5">
-                        <a
-                          href={item.href || '#'}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setMobileOpen(false);
-                            navigateTo(item.href, item.id);
-                          }}
-                          className={`font-display text-[18px] font-bold tracking-[-0.02em] ${
-                            isActive
-                              ? 'text-[#22409A]'
-                              : 'text-[#0F172A]'
-                          }`}
-                        >
-                          {item.label}
-                        </a>
-
-                        {hasPanel && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setMobileExpanded(
-                                isExpanded ? null : item.id
-                              )
-                            }
-                            aria-expanded={isExpanded}
-                            className="rounded-md px-2 py-1 text-xs font-semibold text-[#64748B] hover:text-[#22409A]"
-                          >
-                            {isExpanded ? 'Less' : 'More'}
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Mobile submenu */}
-                      <AnimatePresence initial={false}>
-                        {hasPanel && isExpanded && (
-                          <motion.div
-                            initial={{
-                              height: 0,
-                              opacity: 0,
-                            }}
-                            animate={{
-                              height: 'auto',
-                              opacity: 1,
-                            }}
-                            exit={{
-                              height: 0,
-                              opacity: 0,
-                            }}
-                            transition={{
-                              duration: 0.24,
-                              ease: EASE_OUT,
-                            }}
-                            className="overflow-hidden"
-                          >
-                            <div className="grid gap-1.5 px-4 pb-3.5">
-                              {item.panel.items.map((sub) => (
-                                <a
-                                  key={sub.id}
-                                  href={sub.href || '#'}
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    const rowEl = e.currentTarget;
-                                    setMobileOpen(false);
-                                    if (
-                                      item.id === 'services' &&
-                                      openServiceWithTransition
-                                    ) {
-                                      openServiceWithTransition(sub, rowEl);
-                                    } else if (
-                                      item.id === 'courses' &&
-                                      openCourseWithTransition
-                                    ) {
-                                      openCourseWithTransition(sub, rowEl);
-                                    } else {
-                                      navigateTo(sub.href, sub.id);
-                                    }
-                                  }}
-                                  className="rounded-lg bg-white px-3 py-2.5 transition-colors hover:bg-[#F1F5F9]"
-                                >
-                                  <span className="block font-display text-sm font-bold text-[#0F172A]">
-                                    {sub.label}
-                                  </span>
-
-                                  <span className="mt-0.5 block text-xs text-[#64748B]">
-                                    {sub.desc}
-                                  </span>
-                                </a>
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  );
-                })}
-              </div>
-              {/* Admission buttons */}
-              <div className="flex flex-col gap-2.5">
-                {/* Admission Open Button */}
-                <motion.a
-                  href="/admission"
-                  aria-current={activeSection === 'admission' ? 'page' : undefined}
-                  whileHover={{
-                    y: -1,
-                    boxShadow: '0 8px 18px rgba(34,64,154,0.18)'
-                  }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setOpenMenuId(null);
-                    navigateTo('/admission');
-                  }}
-                  className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 font-display text-[13px] font-bold text-white transition-all duration-200 ${
-                    activeSection === 'admission'
-                      ? 'bg-[#1B347F] ring-2 ring-[#22409A] ring-offset-2 shadow-[0_6px_16px_rgba(34,64,154,0.28)]'
-                      : 'bg-[#22409A] shadow-[0_3px_10px_rgba(34,64,154,0.16)] hover:bg-[#1B347F]'
-                  }`}
-                >
-                  {activeSection === 'admission' && (
-                    <span className="h-2 w-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />
-                  )}
-                  Admission Open
-                </motion.a>
-
-              </div>
-              {/* Mobile contact information */}
-              <div className="mt-auto border-t border-[#E2E8F0] pt-5 text-xs leading-relaxed text-[#64748B]">
-                <p>{siteInfo.address}</p>
-
-                <a
-                  href={siteInfo.phoneHref}
-                  className="mt-1.5 block font-display text-base font-bold tabular-nums text-[#0F172A]"
-                >
-                  {siteInfo.phoneDisplay}
-                </a>
-
-                <a
-                  href={`mailto:${siteInfo.email}`}
-                  className="mt-0.5 block font-medium text-[#22409A]"
-                >
-                  {siteInfo.email}
-                </a>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
     </>
   );
 }

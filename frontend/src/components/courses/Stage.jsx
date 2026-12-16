@@ -652,7 +652,7 @@ export default function CourseShowcaseStage({ course, details }) {
 
         const { u, ox, oy, W, dunesTopFrame, funW, funH, blendsFs, headFs, isPort } = model;
         const px = (fx) => ox + fx * u;
-        const py = (fy) => oy + fy * u;
+        const py = (fy) => oy + (isPort ? 108 * u + fy * u * 0.86 : fy * u);
 
         if (bgFieldRef.current) bgFieldRef.current.style.opacity = f.bgField.toFixed(3);
         if (bgProdRef.current) bgProdRef.current.style.opacity = f.bgProd.toFixed(3);
@@ -670,7 +670,7 @@ export default function CourseShowcaseStage({ course, details }) {
         }
 
         if (markRef.current) {
-          const markFs = (isPort ? 34 : 54) * u;
+          const markFs = (isPort ? 26 : 54) * u;
           markRef.current.style.fontSize = `${markFs.toFixed(1)}px`;
           markRef.current.style.transform = `translate3d(${px(f.mark.x).toFixed(1)}px, ${py(f.mark.y).toFixed(1)}px, 0) translate(-50%, -50%)`;
           markRef.current.style.opacity = f.mark.o.toFixed(3);
