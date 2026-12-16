@@ -7,6 +7,7 @@ import { CourseDialogLayer } from '../components/courses/Modals';
 import Hero from '../components/courses/Hero';
 import Showcase from '../components/courses/Stage';
 import { PaperGrainOverlay } from '../components/services/Effects';
+import { useContentSnapshot } from '../admin/contentStore';
 import { COURSE_DETAILS } from '../data/courseDetails';
 import { COURSES } from '../data/kitwosd';
 
@@ -28,10 +29,18 @@ export function CoursesPage() {
  */
 export function CourseDetailPage() {
   const { courseId } = useParams();
-  const course = COURSES.find((item) => item.id === courseId);
-  const details = Object.hasOwn(COURSE_DETAILS, courseId)
-    ? COURSE_DETAILS[courseId]
-    : undefined;
+  const content = useContentSnapshot();
+  const liveCourses = Array.isArray(content.courses) && content.courses.length ? content.courses : COURSES;
+  const course = liveCourses.find((item) => item.id === courseId);
+  const rawDetails = content.courseDetails;
+  const fromLive = Array.isArray(rawDetails)
+    ? rawDetails.find((d) => d?.id === (course?.id || courseId))
+    : rawDetails && Object.hasOwn(rawDetails, course?.id || courseId)
+      ? rawDetails[course?.id || courseId]
+      : undefined;
+  const details =
+    fromLive ||
+    (Object.hasOwn(COURSE_DETAILS, courseId) ? COURSE_DETAILS[courseId] : undefined);
 
   if (!course || !details) {
     return <Navigate to="/courses" replace />;
