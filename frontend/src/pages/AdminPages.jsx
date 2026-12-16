@@ -601,19 +601,39 @@ function Overview({ content, onSelect }) {
       </div>
 
       <div>
-        <h2 className="mb-3 text-sm font-bold uppercase tracking-[.14em] opacity-70">Jump to a page</h2>
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#2449A3]">Workspace shortcuts</p>
+            <h2 className="text-base font-extrabold tracking-tight sm:text-lg">Jump to a page</h2>
+          </div>
+          <span className="hidden rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] px-3 py-1.5 text-[11px] font-semibold opacity-70 sm:inline-flex">
+            {counts.length} sections
+          </span>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {counts.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => onSelect(item.id)}
-              className="kw-glass-card flex items-center justify-between p-4 text-left transition hover:-translate-y-0.5"
+              className="group relative flex min-h-[104px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border border-[var(--kw-rim)] bg-[linear-gradient(145deg,var(--kw-card-light),transparent_64%),var(--kw-card)] p-4 text-left shadow-[inset_0_1px_1px_var(--kw-edge-light),inset_0_-1px_1px_var(--kw-edge-shade),0_8px_20px_rgb(var(--kw-shadow)/8%)] transition duration-200 hover:-translate-y-1 hover:border-blue-400/40 hover:shadow-[inset_0_1px_1px_var(--kw-edge-light),0_14px_28px_rgb(var(--kw-shadow)/14%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kw-surface)]"
             >
-              <div>
-                <p className="text-sm font-bold">{item.label}</p>
-                <p className="mt-0.5 text-xs opacity-65">{item.collections.join(', ')}</p>
+              <span className="pointer-events-none absolute -right-8 -top-9 h-24 w-24 rounded-full bg-blue-400/10 blur-2xl transition group-hover:bg-blue-400/20" />
+              <div className="relative flex min-w-0 items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/70 bg-white/55 text-[#2449A3] shadow-sm dark:border-white/10 dark:bg-slate-900/35 dark:text-blue-200">
+                  <NavIcon id={item.id} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold tracking-tight">{item.label}</span>
+                  <span className="mt-1 block truncate text-[11px] font-medium opacity-60">{item.collections.join(' · ')}</span>
+                </span>
               </div>
-              <span className="rounded-full bg-[var(--kw-inner)] px-3 py-1 text-sm font-extrabold">{item.count}</span>
+              <span className="relative flex shrink-0 flex-col items-center gap-1">
+                <span className="flex min-w-9 items-center justify-center rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] px-2.5 py-1 text-sm font-extrabold tabular-nums">{item.count}</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5 opacity-35 transition group-hover:translate-x-0.5 group-hover:opacity-80">
+                  <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </button>
           ))}
         </div>
