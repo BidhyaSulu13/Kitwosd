@@ -103,7 +103,7 @@ function paintCardCanvas(canvas, img, item) {
   const dw = iw * scale;
   const dh = ih * scale;
   const dx = (TEX_W - dw) * 0.5;
-  const dy = (TEX_H - dh) * (item.focusY ?? (item.portrait ? 0.18 : 0.5));
+  const dy = (TEX_H - dh) * (item.focusY ?? 0.5);
   ctx.drawImage(img, dx, dy, dw, dh);
 
   const grad = ctx.createLinearGradient(0, TEX_H * 0.42, 0, TEX_H);
