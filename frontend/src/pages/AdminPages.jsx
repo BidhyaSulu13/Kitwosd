@@ -861,7 +861,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
   );
 }
 
-function CollectionEditor({ name, value, refresh }) {
+function CollectionEditor({ name, value, content, refresh }) {
   const isArray = Array.isArray(value);
   const [index, setIndex] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -886,6 +886,15 @@ function CollectionEditor({ name, value, refresh }) {
     const next = i === null ? emptyLike(sample) : structuredClone(value[i]);
     if (name === 'homeRibbon' && next && typeof next === 'object') delete next.portrait;
     if (i === null && next.id !== undefined) next.id = `${name}-${Date.now()}`;
+    if (name === 'courses') {
+      const courseId = next.id;
+      const existingDetails = (courseId && content?.courseDetails?.[courseId]) || {
+        overview: '',
+        outcomes: [],
+        curriculum: [],
+      };
+      next.syllabus = structuredClone(existingDetails);
+    }
     setIndex(i);
     setDraft(next);
     setError('');
@@ -911,6 +920,14 @@ function CollectionEditor({ name, value, refresh }) {
           ...(draft.href !== undefined ? { href: `/services/${cleanSlug}` } : {}),
           ...(draft.to !== undefined ? { to: `/services/${cleanSlug}` } : {}),
         };
+      }
+      if (isArray && name === 'courses' && payload && typeof payload === 'object') {
+        const { syllabus, ...courseOnly } = payload;
+        payload = courseOnly;
+        if (syllabus !== undefined && courseOnly.id) {
+          const nextDetails = { ...(content?.courseDetails || {}), [courseOnly.id]: syllabus };
+          await saveObjectCollection('courseDetails', nextDetails);
+        }
       }
       if (isArray) {
         if (index !== null && !value?.[index]?.id) {
@@ -1239,7 +1256,7 @@ function ContentEditor({ section, content, onRefresh }) {
         <p className="mt-1.5 text-sm opacity-75">Manage the content and records for this section.</p>
       </div>
       {section.collections.map((name) => (
-        <CollectionEditor key={name} name={name} value={content[name]} refresh={onRefresh} />
+        <CollectionEditor key={name} name={name} value={content[name]} content={content} refresh={onRefresh} />
       ))}
     </div>
   );
