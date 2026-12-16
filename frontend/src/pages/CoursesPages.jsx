@@ -31,14 +31,16 @@ export function CourseDetailPage() {
   const { courseId } = useParams();
   const content = useContentSnapshot();
   const liveCourses = Array.isArray(content.courses) && content.courses.length ? content.courses : COURSES;
-  const liveDetails = content.courseDetails && Object.keys(content.courseDetails).length ? content.courseDetails : COURSE_DETAILS;
   const course = liveCourses.find((item) => item.id === courseId);
+  const rawDetails = content.courseDetails;
+  const fromLive = Array.isArray(rawDetails)
+    ? rawDetails.find((d) => d?.id === (course?.id || courseId))
+    : rawDetails && Object.hasOwn(rawDetails, course?.id || courseId)
+      ? rawDetails[course?.id || courseId]
+      : undefined;
   const details =
-    course && Object.hasOwn(liveDetails, course.id)
-      ? liveDetails[course.id]
-      : Object.hasOwn(COURSE_DETAILS, courseId)
-        ? COURSE_DETAILS[courseId]
-        : undefined;
+    fromLive ||
+    (Object.hasOwn(COURSE_DETAILS, courseId) ? COURSE_DETAILS[courseId] : undefined);
 
   if (!course || !details) {
     return <Navigate to="/courses" replace />;

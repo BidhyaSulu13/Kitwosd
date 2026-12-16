@@ -888,7 +888,11 @@ function CollectionEditor({ name, value, content, refresh }) {
     if (i === null && next.id !== undefined) next.id = `${name}-${Date.now()}`;
     if (name === 'courses') {
       const courseId = next.id;
-      const existingDetails = (courseId && content?.courseDetails?.[courseId]) || {
+      const rawDetails = content?.courseDetails;
+      const found = Array.isArray(rawDetails)
+        ? rawDetails.find((d) => d?.id === courseId)
+        : courseId && rawDetails?.[courseId];
+      const existingDetails = found || {
         phases: [
           {
             title: 'Phase 1',
@@ -929,8 +933,18 @@ function CollectionEditor({ name, value, content, refresh }) {
         const { syllabus, ...courseOnly } = payload;
         payload = courseOnly;
         if (syllabus !== undefined && courseOnly.id) {
-          const nextDetails = { ...(content?.courseDetails || {}), [courseOnly.id]: syllabus };
-          await saveObjectCollection('courseDetails', nextDetails);
+          const rawDetails = content?.courseDetails;
+          if (Array.isArray(rawDetails)) {
+            const idx = rawDetails.findIndex((d) => d?.id === courseOnly.id);
+            const entry = { id: courseOnly.id, ...syllabus };
+            const nextList = [...rawDetails];
+            if (idx >= 0) nextList[idx] = entry;
+            else nextList.push(entry);
+            await api.replaceCollection('courseDetails', nextList);
+          } else {
+            const nextDetails = { ...(rawDetails || {}), [courseOnly.id]: syllabus };
+            await saveObjectCollection('courseDetails', nextDetails);
+          }
         }
       }
       if (isArray) {
