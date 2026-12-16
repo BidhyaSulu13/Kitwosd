@@ -14,13 +14,13 @@ const CREDENTIALS = { email: 'kitwosditcenter@gmail.com', password: 'kitwosd@123
 
 const sections = [
   { id: 'overview', label: 'Dashboard', badge: 'Overview' },
-  { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media'] },
+  { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media', 'about', 'clients', 'team', 'projects'] },
   { id: 'services', label: 'Services', collections: ['services'] },
   { id: 'courses', label: 'Courses Page', collections: ['courses'] },
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
   { id: 'events', label: 'Events Page', collections: ['events'] },
   { id: 'reels', label: 'Reel Page', collections: ['reels'] },
-  { id: 'about', label: 'About Us Page', collections: ['about', 'clients', 'team', 'projects'] },
+  { id: 'about', label: 'About Us Page', collections: ['aboutPage'] },
   { id: 'admissions', label: 'Admission Page', collections: ['admissions', 'admission'] },
   { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
   { id: 'settings', label: 'Site Settings', collections: ['settings'] },
@@ -39,6 +39,7 @@ const collectionLabels = {
   clients: 'Clients',
   team: 'Team members',
   about: 'About us content',
+  aboutPage: 'About Us page content',
   homeRibbon: 'Homepage showcase',
   media: 'Media URLs',
   inbox: 'Contact inbox',
@@ -676,11 +677,43 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
               </div>
             );
           }
+          if (path.at(-1) === 'syllabus' && item && typeof item === 'object') {
+            const topics = Array.isArray(item.topics) ? item.topics : [];
+            const updateItem = (changes) => {
+              const next = [...value];
+              next[index] = { ...item, ...changes };
+              onChange(next, path);
+            };
+            return (
+              <div key={index} className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <span className="text-xs font-extrabold uppercase tracking-[.14em] text-[#2449A3]">Phase {index + 1}</span>
+                  <button type="button" onClick={() => { const next = [...value]; next.splice(index, 1); onChange(next, path); }} className="text-xs font-bold text-rose-600 hover:underline">Remove phase</button>
+                </div>
+                <label className="block text-sm font-medium">
+                  <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Phase title</span>
+                  <input value={item.title || ''} onChange={(event) => updateItem({ title: event.target.value })} className="w-full rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100" />
+                </label>
+                <div className="mt-4 rounded-2xl bg-slate-50 p-3.5">
+                  <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">Topics</p>
+                  <div className="space-y-2">
+                    {topics.map((topic, topicIndex) => (
+                      <div key={topicIndex} className="flex items-center gap-2">
+                        <input value={topic || ''} onChange={(event) => { const nextTopics = [...topics]; nextTopics[topicIndex] = event.target.value; updateItem({ topics: nextTopics }); }} className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100" />
+                        <button type="button" onClick={() => updateItem({ topics: topics.filter((_, i) => i !== topicIndex) })} className="shrink-0 px-2 py-2 text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => updateItem({ topics: [...topics, ''] })} className="mt-3 rounded-xl border border-dashed border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-[#2449A3] hover:border-[#2449A3]">+ Add topic</button>
+                </div>
+              </div>
+            );
+          }
           return (
             <div key={index} className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  {humanize(path.at(-1) || 'Item')} {index + 1}
+                  {path.at(-1) === 'syllabus' ? `Phase ${index + 1}` : `${humanize(path.at(-1) || 'Item')} ${index + 1}`}
                 </span>
                 <button
                   type="button"
@@ -708,10 +741,10 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
         })}
         <button
           type="button"
-          onClick={() => onChange([...value, value.length ? emptyLike(value[0]) : ''], path)}
+          onClick={() => onChange([...value, path.at(-1) === 'syllabus' ? { title: '', topics: [''] } : value.length ? emptyLike(value[0]) : ''], path)}
           className="rounded-xl border border-dashed border-slate-300 bg-white/70 px-3.5 py-2 text-xs font-bold text-[#2449A3] transition hover:border-[#2449A3] hover:bg-blue-50/50"
         >
-          + Add {humanize(path.at(-1) || 'item')}
+          + Add {path.at(-1) === 'syllabus' ? 'Phase' : humanize(path.at(-1) || 'item')}
         </button>
       </div>
     );
@@ -720,7 +753,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {Object.entries(value)
-          .filter(([key]) => !hiddenKeys.includes(key))
+          .filter(([key]) => !hiddenKeys.includes(key) && !(path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')))
           .map(([key, entry]) => (
           <label
             key={key}
@@ -913,13 +946,7 @@ function CollectionEditor({ name, value, content, refresh }) {
         ? rawDetails.find((d) => d?.id === courseId)
         : courseId && rawDetails?.[courseId];
       const existingDetails = found || {
-        phases: [
-          {
-            title: 'Phase 1',
-            weeks: 'Weeks 1-2',
-            modules: [{ week: 'Week 1', title: '', topics: [''] }],
-          },
-        ],
+        syllabus: [{ title: '', topics: [''] }],
       };
       next.syllabus = structuredClone(existingDetails);
     }
@@ -933,7 +960,7 @@ function CollectionEditor({ name, value, content, refresh }) {
     setBusy(true);
     setError('');
     try {
-      let payload = draft;
+      let payload = draft ?? value;
       if (isArray && name === 'services' && draft && typeof draft === 'object') {
         const slugSource = draft.slug || draft.href || draft.id || draft.label || draft.title || `service-${Date.now()}`;
         const cleanSlug = String(slugSource)
@@ -1080,7 +1107,7 @@ function CollectionEditor({ name, value, content, refresh }) {
         </div>
       ) : (
         <form onSubmit={save}>
-          <DraftFields value={draft || value || {}} onChange={(next) => setDraft(next)} />
+          <DraftFields value={draft || value || {}} path={[name]} onChange={(next) => setDraft(next)} />
           <button
             disabled={busy}
             className="mt-5 rounded-full bg-[var(--kw-primary)] px-5 py-2.5 text-xs font-bold text-[var(--kw-primary-ink)]"
@@ -1289,10 +1316,6 @@ function CollectionEditor({ name, value, content, refresh }) {
 function ContentEditor({ section, content, onRefresh }) {
   return (
     <div>
-      <div className="mb-6 border-b border-[var(--kw-line)] pb-5">
-        <h1 className="font-display text-3xl font-bold tracking-tight">{section.label}</h1>
-        <p className="mt-1.5 text-sm opacity-75">Manage the content and records for this section.</p>
-      </div>
       {section.collections.map((name) => (
         <CollectionEditor key={name} name={name} value={content[name]} content={content} refresh={onRefresh} />
       ))}

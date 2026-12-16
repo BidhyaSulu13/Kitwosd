@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import {
   ABOUT_SUMMARIES,
+  ABOUT_PAGE_CONTENT,
   ARTICLES,
   CLIENTS,
   COURSES,
@@ -34,6 +35,7 @@ const initial = {
   clients: CLIENTS,
   team: TEAM_MEMBERS,
   about: { summaries: ABOUT_SUMMARIES, reasons: WHY_KITWOSD, milestones: MILESTONES, storyCards: STORY_CARDS },
+  aboutPage: ABOUT_PAGE_CONTENT,
   media: MEDIA,
   homeRibbon: RIBBON_CARDS,
   admission: ADMISSION_CONTENT,
@@ -47,6 +49,13 @@ let loading = false;
 let loadError = '';
 const listeners = new Set();
 const clone = (value) => JSON.parse(JSON.stringify(value));
+const withoutEyebrows = (value) => {
+  if (Array.isArray(value)) return value.map(withoutEyebrows);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => !key.toLowerCase().includes('eyebrow'))
+    .map(([key, entry]) => [key, withoutEyebrows(entry)]));
+};
 
 function replaceArray(target, value) {
   if (Array.isArray(value)) target.splice(0, target.length, ...clone(value));
@@ -107,7 +116,7 @@ export async function loadPublicContent() {
   emit();
   try {
     const serverContent = await api.getContent();
-    snapshot = { ...initial, ...serverContent };
+    snapshot = { ...initial, ...serverContent, aboutPage: withoutEyebrows(serverContent.aboutPage || serverContent.about?.page || initial.aboutPage) };
     applyContent(snapshot);
   } catch (error) {
     loadError = error.message;
@@ -119,15 +128,16 @@ export async function loadPublicContent() {
 
 export async function loadAdminContent() {
   const [content, inbox, admissions] = await Promise.all([api.getContent(), api.getInbox(), api.getAdmissions()]);
-  snapshot = { ...initial, ...content, inbox, admissions };
+  snapshot = { ...initial, ...content, aboutPage: withoutEyebrows(content.aboutPage || content.about?.page || initial.aboutPage), inbox, admissions };
   applyContent(snapshot);
   emit();
   return snapshot;
 }
 
 export async function saveObjectCollection(name, value) {
-  await api.replaceCollection(name, value);
-  snapshot = { ...snapshot, [name]: clone(value) };
+  const nextValue = name === 'aboutPage' ? withoutEyebrows(value) : value;
+  await api.replaceCollection(name, nextValue);
+  snapshot = { ...snapshot, [name]: clone(nextValue) };
   applyContent(snapshot);
   emit();
 }

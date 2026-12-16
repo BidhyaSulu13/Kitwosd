@@ -16,6 +16,62 @@ export const ABOUT_SUMMARIES = {
     'Edu-kit: The Educational Hub offers hands-on IT courses alongside resume building, interview preparation, and job placement support to help students launch real careers in tech.',
 };
 
+export const ABOUT_PAGE_CONTENT = {
+  hero: {
+    title: 'Technology that empowers businesses. Education that builds futures.',
+    description: 'Kitwosd brings practical technology and practical learning together—helping organizations move forward while preparing people to grow in a digital world.',
+  },
+  story: {
+    title: 'One company. Two ways to move forward.',
+    firstParagraph: 'Kitwosd connects technology services with education. Our IT Support Center works alongside businesses to turn needs into useful digital solutions. Through Edu-kit, learners build practical IT skills and get guidance for the steps ahead.',
+    secondParagraph: 'We focus on solving real problems with thoughtful technology, clear collaboration, and learning that connects to practice. That shared purpose—helping people and organizations grow—is what brings our two divisions together.',
+    image: 'https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    imageAlt: 'A team working together around a table',
+    callout: 'Practical technology. Learning with purpose.',
+  },
+  purpose: {
+    title: 'Purpose, direction, and the values behind our work.',
+    description: "We bring the same intent to a client project, a learner's first portfolio, and the support that follows.",
+    missionLabel: 'Our mission',
+    missionTitle: 'Create meaningful opportunity.',
+    missionDescription: 'Deliver reliable technology solutions and practical education that create meaningful opportunities.',
+    visionLabel: 'Our vision',
+    visionTitle: 'Connect innovation with growth.',
+    visionDescription: 'Become a trusted organization connecting technological innovation with education and professional growth.',
+    valuesLabel: 'Our core values',
+    valuesTitle: 'How we work, together.',
+    valuesDescription: 'Innovation, integrity, collaboration, quality, and continuous learning guide how we build, teach, and work together.',
+    values: [
+      { title: 'Innovation', description: 'Explore thoughtful ideas and useful technology.' },
+      { title: 'Integrity', description: 'Build trust through honest, clear communication.' },
+      { title: 'Collaboration', description: 'Work closely with clients, learners, and teams.' },
+      { title: 'Quality', description: 'Care about the details from planning to delivery.' },
+      { title: 'Continuous learning', description: 'Keep growing skills as technology evolves.' },
+    ],
+  },
+  divisions: {
+    title: 'Technology and education, moving in the same direction.',
+    description: 'Each division has its own focus. Both are grounded in practical work, lasting support, and helping people make progress.',
+    companyTitle: 'Kitwosd IT Support Center',
+    companyImage: 'https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    companyImageAlt: 'A collaborative technology workspace',
+    companyTag: 'Digital solutions',
+    companyLink: 'Explore our services',
+    edukitTitle: 'Edu-kit',
+    edukitImage: 'https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    edukitImageAlt: 'Learners working together in a training session',
+    edukitTag: 'Learning by doing',
+    edukitLink: 'Explore courses',
+    edukitFocus: ['IT training', 'Practical skill development', 'Career preparation', 'Mentorship', 'Professional development', 'Job placement assistance'],
+  },
+  contact: {
+    title: 'Let’s build something meaningful together.',
+    description: 'Tell us what you’re working toward, whether it’s a digital project or a new skill.',
+    contactLink: 'Contact us',
+    servicesLink: 'Explore services',
+  },
+};
+
 export const WHY_KITWOSD = [
   {
     title: 'Start with what matters',

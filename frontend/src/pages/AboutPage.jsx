@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
+  ABOUT_PAGE_CONTENT,
   ABOUT_SUMMARIES,
   MEDIA,
   SERVICES,
 } from '../data/kitwosd';
+import { useContentSnapshot } from '../admin/contentStore';
 import { ArrowRight } from '../components/Primitives';
 import { mountLilacArbor } from '../utils/canopyArbor';
 import { EASE_OUT, prefersReducedMotion } from '../utils/embers';
@@ -133,14 +135,6 @@ const CANOPY_STYLES = `
 }
 `;
 
-const VALUES = [
-  ['Innovation', 'Explore thoughtful ideas and useful technology.'],
-  ['Integrity', 'Build trust through honest, clear communication.'],
-  ['Collaboration', 'Work closely with clients, learners, and teams.'],
-  ['Quality', 'Care about the details from planning to delivery.'],
-  ['Continuous learning', 'Keep growing skills as technology evolves.'],
-];
-
 const getBusinessServices = () => ['web-development', 'app-development', 'digital-marketing', 'it-consultation']
   .map((id) => SERVICES.find((service) => service.id === id))
   .filter(Boolean);
@@ -159,17 +153,14 @@ function Reveal({ children, className = '', delay = 0 }) {
   );
 }
 
-function SectionHeading({ eyebrow, title, description, light = false }) {
+function SectionHeading({ title, description }) {
   return (
     <div className="max-w-[760px]">
-      <p className={`font-display text-xs font-bold uppercase tracking-[0.18em] ${light ? 'text-[#BFD2FF]' : 'text-[#22409A]'}`}>
-        {eyebrow}
-      </p>
-      <h2 className={`font-display mt-3 text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-4xl lg:text-5xl ${light ? 'text-white' : 'text-[#111827]'}`}>
+      <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.045em] text-[#111827] sm:text-4xl lg:text-5xl">
         {title}
       </h2>
       {description && (
-        <p className={`mt-4 max-w-[650px] text-base leading-7 sm:text-lg sm:leading-8 ${light ? 'text-white/75' : 'text-[#526078]'}`}>
+        <p className="mt-4 max-w-[650px] text-base leading-7 text-[#526078] sm:text-lg sm:leading-8">
           {description}
         </p>
       )}
@@ -178,6 +169,10 @@ function SectionHeading({ eyebrow, title, description, light = false }) {
 }
 
 function AboutPage() {
+  const content = useContentSnapshot();
+  const page = content.aboutPage || content.about?.page || ABOUT_PAGE_CONTENT;
+  const { hero, story, purpose, divisions, contact } = page;
+  const summaries = content.about?.summaries || ABOUT_SUMMARIES;
   const businessServices = getBusinessServices();
   const sceneRef = useRef(null);
   const petalsRef = useRef(null);
@@ -228,18 +223,14 @@ function AboutPage() {
 
         <div className={`kw-about-copy${introShown ? ' is-visible' : ''}`}>
           <div className="mx-auto flex max-w-[1060px] flex-col items-center text-center">
-            <p className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-[#22409A] sm:text-xs">
-              Kitwosd IT Support Center <span className="px-1 text-[#94A3B8]">+</span> Edu-kit
-            </p>
             <h1
               id="about-hero-heading"
               className="font-display mt-4 text-[clamp(2.35rem,6.1vw,5.4rem)] font-semibold leading-[1.01] tracking-[-0.06em] text-[#111827]"
             >
-              Technology that empowers businesses. Education that builds futures.
+              {hero.title}
             </h1>
             <p className="mt-5 max-w-[700px] text-sm leading-6 text-[#475569] sm:text-base sm:leading-7 md:text-lg">
-              Kitwosd brings practical technology and practical learning together—helping
-              organizations move forward while preparing people to grow in a digital world.
+              {hero.description}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -272,34 +263,27 @@ function AboutPage() {
       <section id="about-story" className="scroll-mt-[var(--header-h)] px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
         <div className="mx-auto grid max-w-[1200px] items-center gap-10 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-6">
-            <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#22409A]">
-              Who we are
-            </p>
-            <h2 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-[-0.045em] text-[#111827] sm:text-5xl">
-              One company. Two ways to move forward.
+            <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.045em] text-[#111827] sm:text-5xl">
+              {story.title}
             </h2>
             <p className="mt-5 text-base leading-7 text-[#526078] sm:text-lg sm:leading-8">
-              Kitwosd connects technology services with education. Our IT Support Center works
-              alongside businesses to turn needs into useful digital solutions. Through Edu-kit,
-              learners build practical IT skills and get guidance for the steps ahead.
+              {story.firstParagraph}
             </p>
             <p className="mt-4 text-base leading-7 text-[#526078] sm:text-lg sm:leading-8">
-              We focus on solving real problems with thoughtful technology, clear collaboration,
-              and learning that connects to practice. That shared purpose—helping people and
-              organizations grow—is what brings our two divisions together.
+              {story.secondParagraph}
             </p>
           </Reveal>
           <Reveal className="relative lg:col-span-6" delay={0.1}>
             <div className="relative ml-auto max-w-[550px]">
               <img
-                src={MEDIA.tableCollab}
-                alt="A team working together around a table"
+                src={story.image || MEDIA.tableCollab}
+                alt={story.imageAlt}
                 loading="lazy"
                 className="aspect-[1.18] w-full object-cover"
               />
               <div className="absolute -bottom-5 left-0 max-w-[280px] border-l-2 border-[#22409A] bg-white px-5 py-4 shadow-[0_16px_40px_-24px_rgba(15,23,42,.35)] sm:-left-7 sm:max-w-[330px]">
                 <p className="font-display text-sm font-semibold leading-6 text-[#193879] sm:text-base">
-                  Practical technology. Learning with purpose.
+                  {story.callout}
                 </p>
               </div>
               <span className="absolute -right-2 -top-2 -z-10 h-full w-full border border-[#BFCFEA] sm:-right-4 sm:-top-4" aria-hidden="true" />
@@ -308,50 +292,52 @@ function AboutPage() {
         </div>
       </section>
 
-      <section className="border-y border-[#E2E8F0] bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
+      <section className="border-y border-[#E2E8F0] bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F9FD_100%)] px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
         <div className="mx-auto max-w-[1200px]">
           <Reveal>
             <SectionHeading
-              eyebrow="What guides us"
-              title="Purpose, direction, and the values behind our work."
-              description="We bring the same intent to a client project, a learner's first portfolio, and the support that follows."
+              title={purpose.title}
+              description={purpose.description}
             />
           </Reveal>
-          <div className="mt-10 grid gap-8 border-t border-[#DCE4F0] pt-8 md:grid-cols-3 md:gap-10">
-            <Reveal>
-              <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-[#22409A]">Our mission</p>
-              <h3 className="font-display mt-3 text-xl font-semibold text-[#111827]">Create meaningful opportunity.</h3>
-              <p className="mt-3 text-sm leading-7 text-[#526078] sm:text-base">
-                Deliver reliable technology solutions and practical education that create
-                meaningful opportunities.
-              </p>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-[#22409A]">Our vision</p>
-              <h3 className="font-display mt-3 text-xl font-semibold text-[#111827]">Connect innovation with growth.</h3>
-              <p className="mt-3 text-sm leading-7 text-[#526078] sm:text-base">
-                Become a trusted organization connecting technological innovation with education
-                and professional growth.
-              </p>
-            </Reveal>
-            <Reveal delay={0.16}>
-              <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-[#22409A]">Our core values</p>
-              <h3 className="font-display mt-3 text-xl font-semibold text-[#111827]">How we work, together.</h3>
-              <p className="mt-3 text-sm leading-7 text-[#526078]">
-                Innovation, integrity, collaboration, quality, and continuous learning guide
-                how we build, teach, and work together.
-              </p>
-            </Reveal>
-          </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {VALUES.map(([value, detail], index) => (
-              <Reveal key={value} delay={index * 0.04}>
-                <div className="h-full border-t-2 border-[#DCE4F0] py-4 transition-colors hover:border-[#22409A]">
-                  <h3 className="font-display text-sm font-bold text-[#111827]">{value}</h3>
-                  <p className="mt-2 text-xs leading-5 text-[#64748B]">{detail}</p>
-                </div>
+          <div className="mt-10 grid items-stretch gap-4 lg:grid-cols-3">
+            {[
+              { number: '01', label: purpose.missionLabel, title: purpose.missionTitle, description: purpose.missionDescription },
+              { number: '02', label: purpose.visionLabel, title: purpose.visionTitle, description: purpose.visionDescription },
+              { number: '03', label: purpose.valuesLabel, title: purpose.valuesTitle, description: purpose.valuesDescription },
+            ].map((item, index) => (
+              <Reveal key={item.number} delay={index * 0.07} className="h-full">
+                <article className="group relative flex h-full min-h-[220px] flex-col overflow-hidden rounded-[22px] border border-[#DCE4F0] bg-white p-6 shadow-[0_14px_38px_-30px_rgba(15,23,42,.35)] transition duration-300 hover:-translate-y-1 hover:border-[#B8C9EA] hover:shadow-[0_22px_46px_-30px_rgba(34,64,154,.28)] sm:p-7">
+                  <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#22409A] via-[#7897DC] to-transparent" aria-hidden="true" />
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-display text-[11px] font-extrabold uppercase tracking-[.17em] text-[#2449A3]">{item.label}</p>
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-[#EEF3FC] text-[10px] font-extrabold text-[#2449A3]">{item.number}</span>
+                  </div>
+                  <h3 className="font-display mt-5 text-xl font-semibold leading-snug tracking-[-0.025em] text-[#111827]">{item.title}</h3>
+                  <p className="mt-3 text-left text-sm leading-7 text-[#526078] sm:text-[15px]">{item.description}</p>
+                </article>
               </Reveal>
             ))}
+          </div>
+          <div className="mt-10">
+            <div className="mb-4 flex items-end justify-between gap-4 border-b border-[#DCE4F0] pb-3">
+              <div>
+                <p className="font-display text-[11px] font-extrabold uppercase tracking-[.17em] text-[#2449A3]">The principles we share</p>
+                <h3 className="font-display mt-1 text-xl font-semibold tracking-[-0.03em] text-[#111827] sm:text-2xl">Our values in practice</h3>
+              </div>
+              <span className="hidden rounded-full border border-[#DCE4F0] bg-white px-3 py-1.5 text-xs font-bold text-[#526078] sm:inline-flex">{purpose.values.length} values</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {purpose.values.map((value, index) => (
+              <Reveal key={value.title} delay={index * 0.035} className="h-full">
+                <article className="flex h-full min-h-[142px] flex-col rounded-2xl border border-[#DCE4F0] bg-white p-4 text-left shadow-[0_8px_24px_-22px_rgba(15,23,42,.45)] transition duration-200 hover:-translate-y-0.5 hover:border-[#B8C9EA] hover:shadow-[0_16px_28px_-22px_rgba(34,64,154,.3)]">
+                  <span className="mb-3 h-1 w-9 rounded-full bg-[#2449A3]" aria-hidden="true" />
+                  <h4 className="font-display text-sm font-bold leading-snug text-[#111827]">{value.title}</h4>
+                  <p className="mt-2 text-xs leading-5 text-[#64748B] sm:text-[13px]">{value.description}</p>
+                </article>
+              </Reveal>
+            ))}
+            </div>
           </div>
         </div>
       </section>
@@ -360,9 +346,8 @@ function AboutPage() {
         <div className="mx-auto max-w-[1200px]">
           <Reveal>
             <SectionHeading
-              eyebrow="Two complementary divisions"
-              title="Technology and education, moving in the same direction."
-              description="Each division has its own focus. Both are grounded in practical work, lasting support, and helping people make progress."
+              title={divisions.title}
+              description={divisions.description}
             />
           </Reveal>
           <div className="mt-10 space-y-8">
@@ -370,24 +355,21 @@ function AboutPage() {
               <article className="grid overflow-hidden border border-[#DCE4F0] bg-white md:grid-cols-2">
                 <div className="relative min-h-[260px] md:min-h-[380px]">
                   <img
-                    src={MEDIA.studioWide}
-                    alt="A collaborative technology workspace"
+                    src={divisions.companyImage || MEDIA.studioWide}
+                    alt={divisions.companyImageAlt}
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                   <span className="absolute bottom-4 left-4 bg-white/95 px-3 py-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-[#22409A]">
-                    Digital solutions
+                    {divisions.companyTag}
                   </span>
                 </div>
                 <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
-                  <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#22409A]">
-                    01 / IT Support Center
-                  </p>
-                  <h3 className="font-display mt-3 text-2xl font-semibold tracking-[-0.035em] text-[#111827] sm:text-3xl">
-                    Kitwosd IT Support Center
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.035em] text-[#111827] sm:text-3xl">
+                    {divisions.companyTitle}
                   </h3>
                   <p className="mt-4 text-sm leading-7 text-[#526078] sm:text-base">
-                    {ABOUT_SUMMARIES.company}
+                    {summaries.company}
                   </p>
                   <ul className="mt-6 grid gap-2 text-sm text-[#334155] sm:grid-cols-2">
                     {businessServices.map((service) => (
@@ -398,7 +380,7 @@ function AboutPage() {
                     ))}
                   </ul>
                   <Link to="/services" className="font-display mt-7 inline-flex w-fit items-center gap-2 text-sm font-bold text-[#22409A] transition hover:gap-3">
-                    Explore our services <ArrowRight className="h-4 w-4" />
+                    {divisions.companyLink} <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </article>
@@ -407,27 +389,24 @@ function AboutPage() {
               <article className="grid overflow-hidden border border-[#DCE4F0] bg-[#EEF3FB] md:grid-cols-2">
                 <div className="relative min-h-[260px] md:order-2 md:min-h-[380px]">
                   <img
-                    src={MEDIA.cohortLab}
-                    alt="Learners working together in a training session"
+                    src={divisions.edukitImage || MEDIA.cohortLab}
+                    alt={divisions.edukitImageAlt}
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                   <span className="absolute bottom-4 left-4 bg-white/95 px-3 py-2 font-display text-xs font-bold uppercase tracking-[0.12em] text-[#22409A]">
-                    Learning by doing
+                    {divisions.edukitTag}
                   </span>
                 </div>
                 <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
-                  <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#22409A]">
-                    02 / The Educational Hub
-                  </p>
-                  <h3 className="font-display mt-3 text-2xl font-semibold tracking-[-0.035em] text-[#111827] sm:text-3xl">
-                    Edu-kit
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.035em] text-[#111827] sm:text-3xl">
+                    {divisions.edukitTitle}
                   </h3>
                   <p className="mt-4 text-sm leading-7 text-[#526078] sm:text-base">
-                    {ABOUT_SUMMARIES.edukit}
+                    {summaries.edukit}
                   </p>
                   <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#334155]">
-                    {['IT training', 'Practical skill development', 'Career preparation', 'Mentorship', 'Professional development', 'Job placement assistance'].map((focus) => (
+                    {divisions.edukitFocus.map((focus) => (
                       <li key={focus} className="flex items-center gap-2">
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#22409A]" aria-hidden="true" />
                         {focus}
@@ -435,7 +414,7 @@ function AboutPage() {
                     ))}
                   </ul>
                   <Link to="/courses" className="font-display mt-7 inline-flex w-fit items-center gap-2 text-sm font-bold text-[#22409A] transition hover:gap-3">
-                    Explore courses <ArrowRight className="h-4 w-4" />
+                    {divisions.edukitLink} <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </article>
@@ -447,14 +426,11 @@ function AboutPage() {
       <section className="px-5 pb-16 sm:px-8 sm:pb-24 lg:px-10">
         <Reveal className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 bg-[#193879] px-7 py-9 text-white sm:px-10 sm:py-11 md:flex-row md:items-center">
           <div>
-            <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#BFD2FF]">
-              Based in Lalitpur, Nepal
-            </p>
             <h2 className="font-display mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-              Let’s build something meaningful together.
+              {contact.title}
             </h2>
             <p className="mt-2 max-w-[620px] text-sm leading-6 text-white/75">
-              Tell us what you’re working toward, whether it’s a digital project or a new skill.
+              {contact.description}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -462,13 +438,13 @@ function AboutPage() {
               to="/contact"
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#193879] transition hover:-translate-y-0.5 hover:bg-[#EAF0FC]"
             >
-              Contact us <ArrowRight className="h-4 w-4" />
+              {contact.contactLink} <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/services"
               className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/10"
             >
-              Explore services <ArrowRight className="h-4 w-4" />
+              {contact.servicesLink} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </Reveal>

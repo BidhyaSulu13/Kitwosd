@@ -1,5 +1,6 @@
 import {
   ABOUT_SUMMARIES,
+  ABOUT_PAGE_CONTENT,
   ARTICLES,
   CLIENTS,
   COURSES,
@@ -39,6 +40,7 @@ export const DEFAULT_CONTENT = {
     milestones: clone(MILESTONES),
     storyCards: clone(STORY_CARDS),
   },
+  aboutPage: clone(ABOUT_PAGE_CONTENT),
   media: clone(MEDIA),
   homeRibbon: clone(RIBBON_CARDS),
   admission: clone(ADMISSION_CONTENT),

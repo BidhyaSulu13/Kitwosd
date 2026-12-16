@@ -5,6 +5,13 @@ import { DEFAULT_CONTENT, CONTENT_COLLECTIONS } from '../data/defaults.js';
 const PRIVATE_COLLECTIONS = new Set(['inbox', 'admissions']);
 const SITE_CONTENT_COLLECTIONS = [...CONTENT_COLLECTIONS].filter((name) => !PRIVATE_COLLECTIONS.has(name));
 const clone = (value) => structuredClone(value);
+const withoutEyebrows = (value) => {
+  if (Array.isArray(value)) return value.map(withoutEyebrows);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => !key.toLowerCase().includes('eyebrow'))
+    .map(([key, entry]) => [key, withoutEyebrows(entry)]));
+};
 
 function parseJson(value, fallback) {
   if (value === null || value === undefined) return fallback;
@@ -138,6 +145,11 @@ export async function initializeContentStore() {
       'INSERT IGNORE INTO site_content (collection_key, content) VALUES (?, ?)',
       [collection, JSON.stringify(DEFAULT_CONTENT[collection])],
     );
+  }
+  const aboutPage = await readCollection('aboutPage');
+  const cleanAboutPage = withoutEyebrows(aboutPage);
+  if (JSON.stringify(aboutPage) !== JSON.stringify(cleanAboutPage)) {
+    await saveCollection('aboutPage', cleanAboutPage);
   }
   return { type: 'mysql', databaseName };
 }
