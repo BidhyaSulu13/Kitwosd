@@ -889,9 +889,13 @@ function CollectionEditor({ name, value, content, refresh }) {
     if (name === 'courses') {
       const courseId = next.id;
       const existingDetails = (courseId && content?.courseDetails?.[courseId]) || {
-        overview: '',
-        outcomes: [],
-        curriculum: [],
+        phases: [
+          {
+            title: 'Phase 1',
+            weeks: 'Weeks 1-2',
+            modules: [{ week: 'Week 1', title: '', topics: [''] }],
+          },
+        ],
       };
       next.syllabus = structuredClone(existingDetails);
     }
