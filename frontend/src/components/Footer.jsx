@@ -225,7 +225,7 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
               <h3 className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#22409A]">
                 Pages
               </h3>
-              <ul className="mt-4 space-y-2.5 text-[14px]">
+              <ul className="mt-4 grid grid-flow-col grid-rows-4 gap-x-6 gap-y-2.5 text-[14px]">
                 {navItems.map((item) => (
                   <li key={item.id}>
                     <a
