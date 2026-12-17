@@ -112,9 +112,8 @@ export default function Newsletter() {
             {feedback && (
               <p
                 role={status === 'error' ? 'alert' : 'status'}
-                className={`mt-2.5 text-xs font-medium ${
-                  status === 'error' ? 'text-amber-200' : 'text-emerald-200'
-                }`}
+                className={`mt-2.5 text-xs font-medium ${status === 'error' ? 'text-amber-200' : 'text-emerald-200'
+                  }`}
               >
                 {feedback}
               </p>
