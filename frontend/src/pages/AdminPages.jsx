@@ -644,6 +644,25 @@ function Overview({ content, onSelect }) {
   );
 }
 
+function getEventStatusFromDates(event) {
+  if (!event?.startDate) return event?.status || 'upcoming';
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const endDate = event.endDate || event.startDate;
+  if (todayKey < event.startDate) return 'upcoming';
+  if (todayKey > endDate) return 'past';
+  return 'ongoing';
+}
+
+function normalizeEventTime(value) {
+  const match = String(value || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return '';
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour < 1 || hour > 12 || minute > 59) return '';
+  return `${String(hour).padStart(2, '0')}:${match[2]} ${match[3].toUpperCase()}`;
+}
+
 function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
   if (Array.isArray(value)) {
     return (
@@ -751,6 +770,21 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
     );
   }
   if (value && typeof value === 'object') {
+    const isEvent = path[0] === 'events' || ('startDate' in value && 'endDate' in value && 'date' in value);
+    const getEventDays = () => {
+      if (!value.startDate || !value.endDate) return 1;
+      const start = Date.parse(`${value.startDate}T00:00:00Z`);
+      const end = Date.parse(`${value.endDate}T00:00:00Z`);
+      return Number.isFinite(start) && Number.isFinite(end) && end >= start
+        ? Math.floor((end - start) / 86400000) + 1
+        : 1;
+    };
+    const endDateFromDays = (startDate, days) => {
+      if (!startDate || !Number.isFinite(days) || days < 1) return '';
+      const date = new Date(`${startDate}T00:00:00Z`);
+      date.setUTCDate(date.getUTCDate() + Math.floor(days) - 1);
+      return date.toISOString().slice(0, 10);
+    };
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {Object.entries(value)
@@ -764,7 +798,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                 : ''
             }`}
           >
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{humanize(key)}</span>
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">{isEvent && key === 'date' ? 'Days' : humanize(key)}</span>
             {Array.isArray(entry) || (entry && typeof entry === 'object') ? (
               <div className="rounded-2xl bg-slate-100/80 p-3.5">
                 <DraftFields
@@ -812,19 +846,68 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
               </div>
             ) : key === 'status' ? (
               <select
-                value={entry ?? 'upcoming'}
+                value={isEvent ? getEventStatusFromDates(value) : entry ?? 'upcoming'}
                 onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                disabled={isEvent}
                 className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
               >
                 <option value="upcoming">Upcoming</option>
                 <option value="ongoing">Ongoing</option>
                 <option value="past">Past</option>
               </select>
+            ) : isEvent && key === 'time' ? (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="HH:MM"
+                  aria-label="Event time"
+                  value={String(entry ?? '').replace(/\s*(AM|PM)$/i, '').trim()}
+                  onChange={(event) => {
+                    const match = String(entry ?? '').match(/\b(AM|PM)\b/i);
+                    const period = match?.[1]?.toUpperCase() || 'AM';
+                    const time = event.target.value.trim();
+                    onChange(setAtPath(value, [key], time ? `${time} ${period}` : (match?.[1] || '')), path);
+                  }}
+                  className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                />
+                <select
+                  aria-label="AM or PM"
+                  value={String(entry ?? '').match(/\b(AM|PM)\b/i)?.[1]?.toUpperCase() || 'AM'}
+                  onChange={(event) => {
+                    const time = String(entry ?? '').replace(/\s*\b(AM|PM)\b/i, '').trim();
+                    onChange(setAtPath(value, [key], time ? `${time} ${event.target.value}` : event.target.value), path);
+                  }}
+                  className="rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </div>
             ) : key === 'startDate' || key === 'endDate' ? (
               <input
                 type="date"
                 value={entry ?? ''}
-                onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                onChange={(event) => {
+                  let next = setAtPath(value, [key], event.target.value);
+                  if (isEvent && key === 'startDate') {
+                    next = setAtPath(next, ['endDate'], endDateFromDays(event.target.value, getEventDays()));
+                  }
+                  if (isEvent) next = setAtPath(next, ['status'], getEventStatusFromDates(next));
+                  onChange(next, path);
+                }}
+                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+              />
+            ) : isEvent && key === 'date' ? (
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={getEventDays()}
+                onChange={(event) => {
+                  const days = Number(event.target.value);
+                  onChange(setAtPath(value, ['endDate'], endDateFromDays(value.startDate, days)), path);
+                }}
                 className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
               />
             ) : typeof entry === 'boolean' ? (
@@ -915,8 +998,72 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
   );
 }
 
+function EventMomentsButton({ eventItem, content, refresh }) {
+  const [open, setOpen] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('Learning moments');
+  const [image, setImage] = useState('');
+  const [imageAlt, setImageAlt] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const photos = content?.eventPhotos || [];
+  const galleries = content?.eventGalleries || {};
+  const eventPhotos = (galleries[eventItem.id] || []).map((photoId) => photos.find((photo) => photo.id === photoId)).filter(Boolean);
+
+  const saveMoment = async (formEvent) => {
+    formEvent.preventDefault();
+    if (!title.trim() || !image.trim()) return;
+    setBusy(true);
+    setError('');
+    try {
+      const id = `${eventItem.id}-${title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${Date.now()}`;
+      const nextPhotos = [...photos, { id, title: title.trim(), category, image: image.trim(), imageAlt: imageAlt.trim() || title.trim() }];
+      const nextGalleries = { ...galleries, [eventItem.id]: [...(galleries[eventItem.id] || []), id] };
+      await api.replaceCollection('eventPhotos', nextPhotos);
+      await api.replaceCollection('eventGalleries', nextGalleries);
+      setTitle(''); setImage(''); setImageAlt(''); setCategory('Learning moments'); setAdding(false);
+      await refresh();
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <button type="button" onClick={() => { setOpen(true); setError(''); }} className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20">Add moments</button>
+      {open && createPortal(
+        <div className="kw-no-scroll fixed inset-0 z-[60] grid place-items-center bg-slate-950/45 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-label={`Moments for ${eventItem.title}`} className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] text-[#1e2430] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#2449A3]">Completed event moments</p><h3 className="text-lg font-bold">{eventItem.title}</h3></div><button type="button" disabled={busy} onClick={() => setOpen(false)} className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold">Close</button></div>
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+              {error && <p role="alert" className="rounded-xl bg-rose-100 px-3 py-2 text-xs font-semibold text-rose-700">{error}</p>}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {eventPhotos.map((photo) => <div key={photo.id} className="relative aspect-[1.45] overflow-hidden rounded-2xl bg-slate-200"><img src={photo.image} alt={photo.imageAlt || photo.title} className="h-full w-full object-cover"/><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-3 text-white"><span className="block text-[9px] font-bold uppercase tracking-wider text-blue-100">{photo.category}</span><span className="font-semibold">{photo.title}</span></div></div>)}
+                {!eventPhotos.length && <p className="py-6 text-sm text-slate-500 sm:col-span-2">No moments added for this event yet.</p>}
+              </div>
+              {!adding ? <button type="button" onClick={() => setAdding(true)} className="w-full rounded-xl border border-dashed border-[#2449A3]/50 bg-white py-3 text-sm font-bold text-[#2449A3] hover:bg-blue-50">+ Add another moment</button> : (
+                <form onSubmit={saveMoment} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+                  <label className="text-xs font-semibold">Moment title<input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Learning together" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/></label>
+                  <label className="text-xs font-semibold">Moment category<select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"><option>Learning moments</option><option>Community moments</option><option>Workshop moments</option></select></label>
+                  <label className="text-xs font-semibold sm:col-span-2">Image URL or upload<div className="mt-1.5 flex gap-2"><input required value={image} onChange={(event) => setImage(event.target.value)} placeholder="https://..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/><label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-bold text-[#2449A3]">Upload<input type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setImage(reader.result); }; reader.readAsDataURL(file); }}/></label></div></label>
+                  <label className="text-xs font-semibold sm:col-span-2">Image description<input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="Learners sharing ideas" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/></label>
+                  <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={() => setAdding(false)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold">Cancel</button><button disabled={busy} className="rounded-full bg-[#2449A3] px-4 py-2 text-xs font-bold text-white disabled:opacity-60">{busy ? 'Saving...' : 'Save moment'}</button></div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>, document.body
+      )}
+    </>
+  );
+}
+
 function CollectionEditor({ name, value, content, refresh }) {
   const isArray = Array.isArray(value);
+  const [, refreshEventDateStatus] = useState(0);
   const [index, setIndex] = useState(null);
   const [draft, setDraft] = useState(null);
   const [viewItem, setViewItem] = useState(null);
@@ -925,6 +1072,12 @@ function CollectionEditor({ name, value, content, refresh }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const isSubmission = ['inbox', 'admissions'].includes(name);
+
+  useEffect(() => {
+    if (name !== 'events') return undefined;
+    const timer = window.setInterval(() => refreshEventDateStatus((tick) => tick + 1), 60_000);
+    return () => window.clearInterval(timer);
+  }, [name]);
 
   const items = useMemo(
     () => (isArray ? (value || []).map((item, idx) => ({ item, idx })) : []),
@@ -935,6 +1088,12 @@ function CollectionEditor({ name, value, content, refresh }) {
     const sample =
       value?.[0] || { id: '', title: '', description: '', image: '' };
     const next = i === null ? emptyLike(sample) : structuredClone(value[i]);
+    if (name === 'events' && next && typeof next === 'object') {
+      next.startDate ??= '';
+      next.endDate ??= next.startDate;
+      next.date ??= '';
+      next.time ??= '';
+    }
     if (name === 'homeRibbon' && next && typeof next === 'object') delete next.portrait;
     if (i === null && next.id !== undefined) next.id = `${name}-${Date.now()}`;
     if (name === 'courses') {
@@ -959,6 +1118,14 @@ function CollectionEditor({ name, value, content, refresh }) {
     setError('');
     try {
       let payload = draft ?? value;
+      if (isArray && name === 'events' && payload && typeof payload === 'object') {
+        payload = {
+          ...payload,
+          status: getEventStatusFromDates(payload),
+          time: normalizeEventTime(payload.time),
+          date: String(payload.date || '').replace(/\s*[·•]\s*\d{1,2}:\d{2}(?:\s*(?:AM|PM))?/i, '').trim(),
+        };
+      }
       if (isArray && name === 'services' && draft && typeof draft === 'object') {
         const slugSource = draft.slug || draft.href || draft.id || draft.label || draft.title || `service-${Date.now()}`;
         const cleanSlug = String(slugSource)
@@ -1084,6 +1251,9 @@ function CollectionEditor({ name, value, content, refresh }) {
                       View PDF
                     </button>
                   </>
+                )}
+                {name === 'events' && ['past', 'completed'].includes(getEventStatusFromDates(item)) && (
+                  <EventMomentsButton eventItem={item} content={content} refresh={refresh} />
                 )}
                 <button
                   onClick={() => edit(idx)}
@@ -1287,7 +1457,7 @@ function CollectionEditor({ name, value, content, refresh }) {
               <DraftFields
                 value={draft}
                 onChange={(next) => setDraft(next)}
-                hiddenKeys={name === 'services' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt'] : []}
+                hiddenKeys={name === 'services' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt', 'action'] : []}
               />
             </div>
             <div className="flex shrink-0 items-center justify-end gap-4 border-t border-slate-200/80 bg-slate-50/70 px-6 py-4">

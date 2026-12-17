@@ -20,6 +20,54 @@ function formatEventDate(date) {
   return EVENT_DATE_FORMATTER.format(new Date(`${date}T00:00:00Z`));
 }
 
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function isDateKey(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function getEventDateRange(event) {
+  let startDate = isDateKey(event.startDate) ? event.startDate : '';
+  let endDate = isDateKey(event.endDate) ? event.endDate : '';
+
+  if (!startDate && event.date) {
+    const dateRange = event.date.match(/(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s+([a-z]+)\s+(\d{4})/i);
+    if (dateRange) {
+      const [, firstDay, lastDay, monthName, year] = dateRange;
+      const month = new Date(`${monthName} 1, ${year}`).getMonth();
+      if (!Number.isNaN(month)) {
+        const monthKey = String(month + 1).padStart(2, '0');
+        startDate = `${year}-${monthKey}-${firstDay.padStart(2, '0')}`;
+        endDate = `${year}-${monthKey}-${(lastDay || firstDay).padStart(2, '0')}`;
+      }
+    }
+  }
+
+  if (!startDate) return null;
+  return { startDate, endDate: endDate || startDate };
+}
+
+function getEventStatus(event, today) {
+  const dateRange = getEventDateRange(event);
+  if (!dateRange) return event.status;
+  if (today < dateRange.startDate) return 'upcoming';
+  if (today > dateRange.endDate) return 'completed';
+  return 'ongoing';
+}
+
+function getEventActionLabel(status) {
+  if (status === 'completed' || status === 'past') return 'See photo highlights';
+  if (status === 'ongoing') return 'Explore courses';
+  return 'Register interest';
+}
+
 function getWorkshopDuration(startDate, endDate) {
   const millisecondsPerDay = 24 * 60 * 60 * 1000;
   const start = Date.parse(`${startDate}T00:00:00Z`);
@@ -67,8 +115,10 @@ function CalendarIcon() {
 function EventCard({ event, index, onShowHighlights }) {
   const isLive = event.status === 'ongoing';
   const isWorkshop = event.format === 'Workshop';
-  const durationDays = isWorkshop
-    ? getWorkshopDuration(event.startDate, event.endDate)
+  const eventDates = getEventDateRange(event);
+  const showSchedule = Boolean(eventDates);
+  const durationDays = eventDates
+    ? getWorkshopDuration(eventDates.startDate, eventDates.endDate)
     : 0;
 
   return (
@@ -89,7 +139,7 @@ function EventCard({ event, index, onShowHighlights }) {
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#101C39]/50 via-transparent to-[#101C39]/10" />
-        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/35 bg-[#0F172A]/55 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/35 bg-[#0F172A]/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
           {isLive && (
             <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#86EFAC] opacity-70 motion-reduce:animate-none" />
@@ -98,26 +148,23 @@ function EventCard({ event, index, onShowHighlights }) {
           )}
           {event.format}
         </span>
-        <span className="absolute right-4 top-4 rounded-full border border-white/35 bg-white/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.13em] text-[#22409A] backdrop-blur">
-          Sample
-        </span>
       </div>
       <div className="p-5 sm:p-6">
-        {!isWorkshop && (
+        {!showSchedule && (
           <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
             <CalendarIcon />
             <span>{event.date}</span>
           </div>
         )}
         <h3
-          className={`${isWorkshop ? 'mt-0' : 'mt-4'} font-display text-xl font-bold leading-tight tracking-[-0.035em] text-[#0F172A] sm:text-[22px]`}
+          className={`${showSchedule ? 'mt-0' : 'mt-4'} font-display text-xl font-bold leading-tight tracking-[-0.035em] text-[#0F172A] sm:text-[22px]`}
         >
           {event.title}
         </h3>
-        {isWorkshop && (
+        {showSchedule && (
           <div
             role="group"
-            aria-label="Workshop schedule details"
+            aria-label="Event schedule details"
             tabIndex={0}
             className="group/schedule relative mt-4 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5279D0] focus-visible:ring-offset-2"
           >
@@ -132,10 +179,10 @@ function EventCard({ event, index, onShowHighlights }) {
                   Start date
                 </span>
                 <time
-                  dateTime={event.startDate}
+                  dateTime={eventDates.startDate}
                   className="mt-1 block text-xs font-semibold text-[#172B5A] transition-colors duration-300 group-hover/schedule:text-white"
                 >
-                  {formatEventDate(event.startDate)}
+                  {formatEventDate(eventDates.startDate)}
                 </time>
               </div>
               <div>
@@ -143,19 +190,19 @@ function EventCard({ event, index, onShowHighlights }) {
                   End date
                 </span>
                 <time
-                  dateTime={event.endDate}
+                  dateTime={eventDates.endDate}
                   className="mt-1 block text-xs font-semibold text-[#172B5A] transition-colors duration-300 group-hover/schedule:text-white"
                 >
-                  {formatEventDate(event.endDate)}
+                  {formatEventDate(eventDates.endDate)}
                 </time>
               </div>
               <div className="col-span-2 flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2 transition-colors duration-300 group-hover/schedule:border-white/25">
                 <span className="text-[11px] font-bold text-[#22409A] transition-colors duration-300 group-hover/schedule:text-white">
-                  {durationDays} {durationDays === 1 ? 'day' : 'days'} total
+                  {`${durationDays} ${durationDays === 1 ? 'day' : 'days'} total`}
                 </span>
                 {(event.status === 'ongoing' || event.time) && (
                   <span className="text-[10px] font-semibold text-[#64748B] transition-colors duration-300 group-hover/schedule:text-white/75">
-                    {event.status === 'ongoing' ? 'In progress' : event.time}
+                    {isWorkshop && event.status === 'ongoing' ? 'In progress' : event.time}
                   </span>
                 )}
               </div>
@@ -170,14 +217,14 @@ function EventCard({ event, index, onShowHighlights }) {
           <Link
             to={event.href}
             onClick={(clickEvent) => {
-              if (event.status === 'completed' && isWorkshop && onShowHighlights) {
+              if (['completed', 'past'].includes(event.status) && (EVENT_GALLERIES[event.id] || []).length && onShowHighlights) {
                 clickEvent.preventDefault();
                 onShowHighlights(event);
               }
             }}
             className="group/register inline-flex items-center gap-2 rounded-full border border-transparent px-3 py-2 text-xs font-bold text-[#22409A] transition-all duration-300 hover:gap-3 hover:border-[#C9D8FA] hover:bg-[#EAF1FE] hover:text-[#172B5A] hover:shadow-[0_8px_20px_-14px_rgba(34,64,154,0.7)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
           >
-            {event.action}
+            {getEventActionLabel(event.status)}
             <ArrowIcon className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -187,6 +234,7 @@ function EventCard({ event, index, onShowHighlights }) {
 }
 
 export default function EventsPage() {
+  const [today, setToday] = useState(() => getLocalDateKey());
   const [activeStatus, setActiveStatus] = useState('upcoming');
   const [activeFormat, setActiveFormat] = useState('All formats');
   const [searchQuery, setSearchQuery] = useState('');
@@ -195,6 +243,11 @@ export default function EventsPage() {
   const [showNextEvent, setShowNextEvent] = useState(false);
   const [nextEventPinned, setNextEventPinned] = useState(false);
   const closePhotoRef = useRef(null);
+
+  useEffect(() => {
+    const dateRefresh = window.setInterval(() => setToday(getLocalDateKey()), 60_000);
+    return () => window.clearInterval(dateRefresh);
+  }, []);
 
   useEffect(() => {
     let closeTimer;
@@ -226,9 +279,21 @@ export default function EventsPage() {
     };
   }, [selectedPhoto]);
 
-  const formats = ['All formats', ...new Set(EVENTS.map((event) => event.format))];
+  const datedEvents = EVENTS.map((event) => ({ ...event, status: getEventStatus(event, today) }));
+  const completedMomentIds = new Set(
+    datedEvents
+      .filter((event) => event.status === 'completed')
+      .flatMap((event) => EVENT_GALLERIES[event.id] || [])
+  );
+  const communityPhotos = EVENT_PHOTOS.filter((photo) => completedMomentIds.has(photo.id));
+  const nextEvent = datedEvents
+    .filter((event) => event.status === 'upcoming')
+    .sort((first, second) => (
+      getEventDateRange(first)?.startDate || '9999-12-31'
+    ).localeCompare(getEventDateRange(second)?.startDate || '9999-12-31'))[0];
+  const formats = ['All formats', ...new Set(datedEvents.map((event) => event.format))];
   const normalizedSearch = searchQuery.trim().toLowerCase();
-  const visibleEvents = EVENTS.filter(
+  const visibleEvents = datedEvents.filter(
     (event) => {
       const matchesQuery =
         !normalizedSearch ||
@@ -286,6 +351,7 @@ export default function EventsPage() {
           .kw-event-gallery-track { animation: none; }
         }
       `}</style>
+      {nextEvent && (
       <div className="fixed bottom-20 right-4 z-[60] flex flex-col items-end gap-3 lg:bottom-6 lg:right-6">
         <AnimatePresence>
           {(showNextEvent || nextEventPinned) && (
@@ -296,9 +362,11 @@ export default function EventsPage() {
               <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#72A1FF] via-[#22409A] to-[#60D6A3]" />
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF1FE] text-[#22409A]"><CalendarIcon /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#22409A]">Latest upcoming event</span>
-                <span className="mt-1 block truncate font-display text-sm font-bold text-[#172B5A]">Build Your First Web Portfolio</span>
-                <span className="mt-0.5 block text-[10px] font-medium text-[#718096]">16 Jan 2027 - Lalitpur</span>
+                <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#22409A]">Next upcoming event</span>
+                <span className="mt-1 block truncate font-display text-sm font-bold text-[#172B5A]">{nextEvent.title}</span>
+                <span className="mt-0.5 block truncate text-[10px] font-medium text-[#718096]">
+                  {formatEventDate(getEventDateRange(nextEvent).startDate)} · {nextEvent.location}
+                </span>
               </span>
             </motion.div>
           )}
@@ -309,6 +377,7 @@ export default function EventsPage() {
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4M7 8h10M7 11h6" /></svg>
         </button>
       </div>
+      )}
       <section
         id="event-list"
         className="scroll-mt-24 px-4 pb-16 pt-3 sm:px-8 sm:pb-20 sm:pt-4 lg:px-10"
@@ -634,7 +703,7 @@ export default function EventsPage() {
                 aria-hidden={duplicate}
                 className="flex shrink-0 gap-3 pr-3"
               >
-                {EVENT_PHOTOS.map((photo, index) => (
+                {communityPhotos.map((photo, index) => (
                   <button
                     key={photo.id}
                     type="button"

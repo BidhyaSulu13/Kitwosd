@@ -8,10 +8,10 @@ export const EVENTS = [
     title: 'Build Your First Web Portfolio',
     description:
       'A practical workshop to shape your first project into a polished, shareable portfolio.',
-    date: '16 January 2027 · 10:00 AM',
+    date: '16 January 2027',
     startDate: '2027-01-16',
     endDate: '2027-01-16',
-    time: '10:00 AM',
+    time: '',
     location: 'Lalitpur · In person',
     image: MEDIA.dualLaptops,
     imageAlt: 'Learners working together around a laptop',
