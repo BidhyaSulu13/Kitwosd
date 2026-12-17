@@ -499,7 +499,7 @@ export default function Services() {
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-16 sm:py-22 lg:py-28"
+      className="kw-embers-section relative overflow-hidden border-b border-[#E2E8F0] bg-white py-10 sm:py-12 lg:py-14"
     >
       <div
         aria-hidden="true"

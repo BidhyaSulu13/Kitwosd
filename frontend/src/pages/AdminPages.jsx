@@ -20,7 +20,8 @@ const sections = [
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
   { id: 'events', label: 'Events Page', collections: ['events'] },
   { id: 'about', label: 'About Us Page', collections: ['aboutPage'] },
-  { id: 'admissions', label: 'Admission Page', collections: ['admissions', 'admission'] },
+  { id: 'admissionPage', label: 'Admission Page', collections: ['admission'] },
+  { id: 'admissions', label: 'Incoming Applicants', collections: ['admissions'] },
   { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
   { id: 'settings', label: 'Site Settings', collections: ['settings'] },
 ];
@@ -253,11 +254,20 @@ function NavIcon({ id }) {
           <rect x="3" y="16" width="7" height="5" rx="1" />
         </svg>
       );
-    case 'admissions':
+    case 'admissionPage':
       return (
         <svg {...props}>
           <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
           <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+      );
+    case 'admissions':
+      return (
+        <svg {...props}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
         </svg>
       );
     case 'inbox':
@@ -1384,10 +1394,11 @@ export function AdminDashboard() {
           { id: 'services', label: 'Services' },
           { id: 'courses', label: 'Courses Page' },
           { id: 'blog', label: 'Blog Page' },
-          { id: 'events', label: 'Events Page' },
-          { id: 'about', label: 'About Us Page' },
-          { id: 'admissions', label: 'Admission Page' },
           { id: 'inbox', label: 'Contact Page' },
+          { id: 'about', label: 'About Us Page' },
+          { id: 'events', label: 'Events Page' },
+          { id: 'admissionPage', label: 'Admission Page' },
+          { id: 'admissions', label: 'Incoming Applicants' },
         ],
       },
     ],
