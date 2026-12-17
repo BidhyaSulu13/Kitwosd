@@ -656,7 +656,7 @@ export const NAV_ITEMS = [
   { id: 'blog', label: 'Blog', href: '/blog' },
   { id: 'contact', label: 'Contact', href: '/contact' },
   { id: 'about', label: 'About us', href: '/about' },
-  { id: 'reel', label: 'Reel', href: '/reel' },
+
   { id: 'events', label: 'Events', href: '/events' },
 ];
 

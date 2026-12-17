@@ -1,6 +1,11 @@
 import { createServer } from 'node:http';
 import { handleAuthRoute } from './routes/authRoutes.js';
 import { handleContentRoute } from './routes/contentRoutes.js';
+import {
+  SECURITY_HEADERS,
+  enforceRateLimits,
+  verifyRequestOrigin,
+} from './middleware/security.js';
 import { initializeContentStore } from './services/contentStore.js';
 
 const PORT = Number(process.env.PORT || 4000);
@@ -10,9 +15,7 @@ const secureCookies = process.env.NODE_ENV === 'production';
 
 function send(response, result) {
   response.writeHead(result.status || 200, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff',
+    ...SECURITY_HEADERS,
     ...result.headers,
   });
   response.end(JSON.stringify(result.body ?? {}));
@@ -65,6 +68,18 @@ const server = createServer(async (request, response) => {
   }
 
   try {
+    const originCheck = verifyRequestOrigin(request, allowedOrigin);
+    if (originCheck) {
+      send(response, originCheck);
+      return;
+    }
+
+    const rateLimitResult = enforceRateLimits(request, url);
+    if (rateLimitResult) {
+      send(response, rateLimitResult);
+      return;
+    }
+
     const body = ['POST', 'PUT', 'PATCH'].includes(request.method) ? await readBody(request) : {};
     const result = await handleAuthRoute(request, url, body, secureCookies)
       || await handleContentRoute(request, url, body);

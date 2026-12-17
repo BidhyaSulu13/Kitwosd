@@ -39,7 +39,7 @@ const initial = {
   media: MEDIA,
   homeRibbon: RIBBON_CARDS,
   admission: ADMISSION_CONTENT,
-  reels: [],
+
   inbox: [],
   admissions: [],
 };

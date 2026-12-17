@@ -19,7 +19,6 @@ const sections = [
   { id: 'courses', label: 'Courses Page', collections: ['courses'] },
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
   { id: 'events', label: 'Events Page', collections: ['events'] },
-  { id: 'reels', label: 'Reel Page', collections: ['reels'] },
   { id: 'about', label: 'About Us Page', collections: ['aboutPage'] },
   { id: 'admissions', label: 'Admission Page', collections: ['admissions', 'admission'] },
   { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
@@ -34,7 +33,6 @@ const collectionLabels = {
   events: 'Events',
   eventPhotos: 'Event photos',
   eventGalleries: 'Event galleries',
-  reels: 'Reels',
   projects: 'Projects',
   clients: 'Clients',
   team: 'Team members',
@@ -294,13 +292,6 @@ function NavIcon({ id }) {
         <svg {...props}>
           <rect x="3" y="4" width="18" height="18" rx="2" />
           <path d="M16 2v4M8 2v4M3 10h18" />
-        </svg>
-      );
-    case 'reels':
-      return (
-        <svg {...props}>
-          <rect x="2" y="2" width="20" height="20" rx="2.18" />
-          <path d="m10 8 6 4-6 4V8Z" />
         </svg>
       );
     case 'projects':
@@ -932,10 +923,7 @@ function CollectionEditor({ name, value, content, refresh }) {
 
   const edit = (i = null) => {
     const sample =
-      value?.[0] ||
-      (name === 'reels'
-        ? { id: '', title: '', description: '', platform: '', cover: '', videoUrl: '' }
-        : { id: '', title: '', description: '', image: '' });
+      value?.[0] || { id: '', title: '', description: '', image: '' };
     const next = i === null ? emptyLike(sample) : structuredClone(value[i]);
     if (name === 'homeRibbon' && next && typeof next === 'object') delete next.portrait;
     if (i === null && next.id !== undefined) next.id = `${name}-${Date.now()}`;
@@ -1397,7 +1385,6 @@ export function AdminDashboard() {
           { id: 'courses', label: 'Courses Page' },
           { id: 'blog', label: 'Blog Page' },
           { id: 'events', label: 'Events Page' },
-          { id: 'reels', label: 'Reel Page' },
           { id: 'about', label: 'About Us Page' },
           { id: 'admissions', label: 'Admission Page' },
           { id: 'inbox', label: 'Contact Page' },

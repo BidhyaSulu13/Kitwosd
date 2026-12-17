@@ -45,7 +45,7 @@ export const DEFAULT_CONTENT = {
   homeRibbon: clone(RIBBON_CARDS),
   admission: clone(ADMISSION_CONTENT),
   admissions: [],
-  reels: [],
+
   inbox: [],
 };
 

@@ -156,30 +156,22 @@ export default function Navbar({
   const activeId = activeSection || 'home';
   const targetId = hoveredId || activeId;
 
-// Add Events after Reel
+// Filter out Events (and any legacy Reel item) and append Events at the end
 const configuredEventsItem = navItems.find(
   (item) => item.id === 'events'
 );
 
 const navItemsWithoutEvents = navItems.filter(
-  (item) => item.id !== 'events'
+  (item) => item.id !== 'events' && item.id !== 'reel'
 );
-
-const reelIndex = navItemsWithoutEvents.findIndex(
-  (item) => item.id === 'reel'
-);
-
-const eventsInsertIndex =
-  reelIndex >= 0 ? reelIndex + 1 : navItemsWithoutEvents.length;
 
 const displayNavItems = [
-  ...navItemsWithoutEvents.slice(0, eventsInsertIndex),
+  ...navItemsWithoutEvents,
   configuredEventsItem || {
     id: 'events',
     label: 'Events',
     href: '/events',
   },
-  ...navItemsWithoutEvents.slice(eventsInsertIndex),
 ];
 
 const openPanelItem = displayNavItems.find(
@@ -734,7 +726,7 @@ const nextItem = displayNavItems[nextIdx];
 {typeof document !== 'undefined' && createPortal(
   <nav
     aria-label="Mobile bottom navigation"
-    className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
+    className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
   >
   {[
     {
@@ -763,16 +755,6 @@ const nextItem = displayNavItems[nextIdx];
       icon: (
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-        </svg>
-      ),
-    },
-    {
-      path: '/reel',
-      label: 'Reel',
-      icon: (
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="2" width="20" height="20" rx="2.18" />
-          <path d="m10 8 6 4-6 4V8Z" />
         </svg>
       ),
     },

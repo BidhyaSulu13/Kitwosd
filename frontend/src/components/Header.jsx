@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import Navbar from './Navbar';
+import Navbar from './navbar';
 import { SITE_INFO } from '../data/kitwosd';
 import { EASE_OUT } from '../utils/embers';
 import { useCopyFeedback, usePointerSpotlight, useScrolled } from '../utils/hooks';
