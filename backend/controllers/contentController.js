@@ -1,16 +1,23 @@
 import { requireAdmin } from '../middleware/requireAdmin.js';
-import { readAllContent, readCollection, saveCollection } from '../services/contentStore.js';
+import { announceNewEvent, announcePendingUpcomingEvents } from '../services/newsletterService.js';
+import {
+  appendNewsletterSubscriber,
+  readAllContent,
+  readCollection,
+  saveCollection,
+  unsubscribeNewsletterSubscriber,
+} from '../services/contentStore.js';
 
 const slug = (value) => decodeURIComponent(value || '');
 
 export async function getPublicContent() {
   const content = await readAllContent();
-  const { inbox, admissions, ...publicContent } = content;
+  const { inbox, admissions, subscribers, ...publicContent } = content;
   return { status: 200, body: publicContent };
 }
 
 export async function getCollection(request, collection) {
-  if (['inbox', 'admissions'].includes(collection) && !requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
+  if (['inbox', 'admissions', 'subscribers'].includes(collection) && !requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
   const content = await readCollection(collection);
   return content === undefined
     ? { status: 404, body: { error: 'Content collection was not found.' } }
@@ -21,8 +28,8 @@ export async function replaceCollection(request, collection, body) {
   if (!requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
   if (await readCollection(collection) === undefined) return { status: 404, body: { error: 'Content collection was not found.' } };
   if (body === null || typeof body !== 'object') return { status: 400, body: { error: 'A JSON object or list is required.' } };
-  await saveCollection(collection, body);
-  return { status: 200, body };
+  const saved = await saveCollection(collection, body);
+  return { status: 200, body: saved };
 }
 
 export async function createItem(request, collection, body) {
@@ -32,8 +39,12 @@ export async function createItem(request, collection, body) {
   if (!body || typeof body !== 'object' || Array.isArray(body) || !body.id) return { status: 400, body: { error: 'Each item needs a unique id.' } };
   if (items.some((item) => String(item.id) === String(body.id))) return { status: 409, body: { error: 'An item with this id already exists.' } };
   const next = [...items, body];
-  await saveCollection(collection, next);
-  return { status: 201, body };
+  const savedItems = await saveCollection(collection, next);
+  const savedItem = savedItems.find((item) => String(item.id) === String(body.id));
+  if (collection === 'events') {
+    announceNewEvent(savedItem).catch((error) => console.error('Could not announce the new event:', error.message));
+  }
+  return { status: 201, body: savedItem };
 }
 
 export async function updateItem(request, collection, itemId, body) {
@@ -44,8 +55,11 @@ export async function updateItem(request, collection, itemId, body) {
   if (index < 0) return { status: 404, body: { error: 'Content item was not found.' } };
   if (!body || typeof body !== 'object' || Array.isArray(body) || !body.id) return { status: 400, body: { error: 'A JSON content item with an id is required.' } };
   const next = items.map((item, itemIndex) => itemIndex === index ? body : item);
-  await saveCollection(collection, next);
-  return { status: 200, body };
+  const savedItems = await saveCollection(collection, next);
+  if (collection === 'events') {
+    announceNewEvent(savedItems[index]).catch((error) => console.error('Could not announce the updated event:', error.message));
+  }
+  return { status: 200, body: savedItems[index] };
 }
 
 export async function deleteItem(request, collection, itemId) {
@@ -73,6 +87,32 @@ export async function createContactInquiry(body) {
   if (inquiry.message.length > 10000) return { status: 413, body: { error: 'Message is too long.' } };
   const saved = await appendInboxItem(inquiry);
   return { status: 201, body: { submitted: true, id: saved.id } };
+}
+
+export async function subscribeToNewsletter(body) {
+  const email = String(body?.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
+    return { status: 400, body: { error: 'Enter a valid email address.' } };
+  }
+  await appendNewsletterSubscriber(email);
+  try {
+    // Catch up this new subscriber on events that are already upcoming.
+    // Existing subscribers are skipped by the per-subscriber delivery log.
+    await announcePendingUpcomingEvents();
+  } catch (error) {
+    console.error('Could not send upcoming event emails after newsletter signup:', error.message);
+  }
+  return { status: 201, body: { subscribed: true } };
+}
+
+export async function unsubscribeFromNewsletter(token) {
+  const unsubscribed = await unsubscribeNewsletterSubscriber(token);
+  const message = unsubscribed ? 'You have been unsubscribed from Kitwosd event updates.' : 'This unsubscribe link is invalid or has already been used.';
+  return {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Newsletter preferences</title><body style="font:16px Arial,sans-serif;background:#f8fafc;color:#172554;padding:48px 20px"><main style="max-width:560px;margin:auto;background:white;border:1px solid #dbeafe;border-radius:20px;padding:32px"><h1 style="font-size:24px">Kitwosd newsletter</h1><p>${message}</p></main></body></html>`,
+  };
 }
 
 export async function createAdmissionApplication(body) {

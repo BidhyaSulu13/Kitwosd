@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import pool from '../config/database.js';
 import { DEFAULT_CONTENT, CONTENT_COLLECTIONS } from '../data/defaults.js';
+import { persistUploadedImages } from './imageStorage.js';
 
-const PRIVATE_COLLECTIONS = new Set(['inbox', 'admissions']);
+const PRIVATE_COLLECTIONS = new Set(['inbox', 'admissions', 'subscribers']);
 const SITE_CONTENT_COLLECTIONS = [...CONTENT_COLLECTIONS].filter((name) => !PRIVATE_COLLECTIONS.has(name));
 const clone = (value) => structuredClone(value);
 const withoutEyebrows = (value) => {
@@ -78,6 +79,16 @@ function mapAdmissionRow(row) {
   };
 }
 
+function mapSubscriberRow(row) {
+  return {
+    id: row.id,
+    email: row.email,
+    subscribedAt: apiDate(row.subscribed_at),
+    active: Boolean(row.active),
+    source: row.source || 'website',
+  };
+}
+
 async function readInbox(executor = pool) {
   const [rows] = await executor.query('SELECT id, name, email, phone, service, message, attachment_name, created_at, status FROM inbox ORDER BY created_at DESC, id DESC');
   return rows.map(mapInboxRow);
@@ -86,6 +97,13 @@ async function readInbox(executor = pool) {
 async function readAdmissions(executor = pool) {
   const [rows] = await executor.query('SELECT id, name, phone, email, courses, shift, mode, receipt_format, receipt_file_name, receipt_file_size, submitted_at, status FROM admissions ORDER BY submitted_at DESC, id DESC');
   return rows.map(mapAdmissionRow);
+}
+
+async function readSubscribers(executor = pool, activeOnly = false) {
+  const [rows] = await executor.query(
+    `SELECT id, email, subscribed_at, active, source FROM newsletter_subscribers ${activeOnly ? 'WHERE active = 1' : ''} ORDER BY subscribed_at DESC, id DESC`,
+  );
+  return rows.map(mapSubscriberRow);
 }
 
 async function insertInbox(executor, item) {
@@ -106,6 +124,17 @@ async function insertAdmission(executor, item) {
   );
 }
 
+async function insertSubscriber(executor, item) {
+  const email = String(item.email || '').trim().toLowerCase();
+  if (!email) throw new TypeError('Subscriber email is required.');
+  await executor.execute(
+    `INSERT INTO newsletter_subscribers (id, email, subscribed_at, active, source, unsubscribe_token)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE email=VALUES(email), subscribed_at=VALUES(subscribed_at), active=VALUES(active), source=VALUES(source)`,
+    [String(item.id || makeId('subscriber')), email, sqlDate(item.subscribedAt), item.active === false ? 0 : 1, item.source || 'website', item.unsubscribeToken || randomBytes(32).toString('hex')],
+  );
+}
+
 async function replacePrivateCollection(collection, items) {
   if (!Array.isArray(items)) throw new TypeError(`${collection} must be a list.`);
   const connection = await pool.getConnection();
@@ -113,12 +142,14 @@ async function replacePrivateCollection(collection, items) {
     await connection.beginTransaction();
     if (collection === 'inbox') {
       for (const item of items) await insertInbox(connection, item);
+    } else if (collection === 'subscribers') {
+      for (const item of items) await insertSubscriber(connection, item);
     } else {
       for (const item of items) await insertAdmission(connection, item);
     }
 
     const ids = items.map((item) => String(item.id));
-    const table = collection;
+    const table = collection === 'subscribers' ? 'newsletter_subscribers' : collection;
     if (ids.length) {
       await connection.execute(`DELETE FROM ${table} WHERE id NOT IN (${ids.map(() => '?').join(', ')})`, ids);
     } else {
@@ -138,6 +169,23 @@ export async function initializeContentStore() {
   const [rows] = await pool.query('SELECT DATABASE() AS databaseName');
   const databaseName = rows[0]?.databaseName;
   if (!databaseName) throw new Error('MySQL connection did not select a database. Check DB_NAME.');
+
+  await pool.query(`CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+    id VARCHAR(96) NOT NULL PRIMARY KEY,
+    email VARCHAR(320) NOT NULL UNIQUE,
+    subscribed_at DATETIME NOT NULL,
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    source VARCHAR(64) NOT NULL DEFAULT 'website',
+    unsubscribe_token CHAR(64) NOT NULL UNIQUE,
+    INDEX idx_newsletter_active_subscribed (active, subscribed_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS newsletter_notification_log (
+    subscriber_id VARCHAR(96) NOT NULL,
+    event_id VARCHAR(128) NOT NULL,
+    notification_type VARCHAR(32) NOT NULL,
+    sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (subscriber_id, event_id, notification_type)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 
   // Seed only missing public content keys. Existing admin edits are never overwritten.
   for (const collection of SITE_CONTENT_COLLECTIONS) {
@@ -171,6 +219,7 @@ export async function readCollection(collection) {
   if (!CONTENT_COLLECTIONS.has(collection)) return undefined;
   if (collection === 'inbox') return readInbox();
   if (collection === 'admissions') return readAdmissions();
+  if (collection === 'subscribers') return readSubscribers();
   const [rows] = await pool.execute('SELECT content FROM site_content WHERE collection_key = ? LIMIT 1', [collection]);
   return rows.length ? parseJson(rows[0].content, clone(DEFAULT_CONTENT[collection])) : clone(DEFAULT_CONTENT[collection]);
 }
@@ -193,11 +242,13 @@ export async function writeContent(content) {
         if (!Array.isArray(rows)) throw new TypeError(`${collection} must be a list.`);
         for (const item of rows) {
           if (collection === 'inbox') await insertInbox(connection, item);
-          else await insertAdmission(connection, item);
+          else if (collection === 'admissions') await insertAdmission(connection, item);
+          else await insertSubscriber(connection, item);
         }
         const ids = rows.map((item) => String(item.id));
-        if (ids.length) await connection.execute(`DELETE FROM ${collection} WHERE id NOT IN (${ids.map(() => '?').join(', ')})`, ids);
-        else await connection.execute(`DELETE FROM ${collection}`);
+        const table = collection === 'subscribers' ? 'newsletter_subscribers' : collection;
+        if (ids.length) await connection.execute(`DELETE FROM ${table} WHERE id NOT IN (${ids.map(() => '?').join(', ')})`, ids);
+        else await connection.execute(`DELETE FROM ${table}`);
       }
     }
     await connection.commit();
@@ -213,12 +264,17 @@ export async function writeContent(content) {
 export async function saveCollection(collection, value) {
   if (!CONTENT_COLLECTIONS.has(collection)) return undefined;
   if (PRIVATE_COLLECTIONS.has(collection)) return replacePrivateCollection(collection, value);
+  const normalizedValue = await persistUploadedImages(value);
+  const serializedValue = JSON.stringify(normalizedValue);
+  if (Buffer.byteLength(serializedValue, 'utf8') > 3 * 1024 * 1024) {
+    throw Object.assign(new Error('This content is too large to save. Please reduce its text or image size.'), { status: 413 });
+  }
   await pool.execute(
     `INSERT INTO site_content (collection_key, content) VALUES (?, ?)
      ON DUPLICATE KEY UPDATE content=VALUES(content), updated_at=CURRENT_TIMESTAMP`,
-    [collection, JSON.stringify(value)],
+    [collection, serializedValue],
   );
-  return value;
+  return normalizedValue;
 }
 
 export async function appendInboxItem(inquiry) {
@@ -241,4 +297,52 @@ export async function appendAdmission(application) {
   };
   await insertAdmission(pool, item);
   return item;
+}
+
+export async function appendNewsletterSubscriber(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const subscriber = {
+    id: makeId('subscriber'),
+    email: normalizedEmail,
+    subscribedAt: new Date().toISOString(),
+    active: true,
+    source: 'website',
+    unsubscribeToken: randomBytes(32).toString('hex'),
+  };
+  await insertSubscriber(pool, subscriber);
+  const [rows] = await pool.execute(
+    'SELECT id, email, subscribed_at, active, source FROM newsletter_subscribers WHERE email = ? LIMIT 1',
+    [normalizedEmail],
+  );
+  return rows.length ? mapSubscriberRow(rows[0]) : null;
+}
+
+export async function readActiveNewsletterSubscribers() {
+  const [rows] = await pool.query(
+    'SELECT id, email, subscribed_at, active, source, unsubscribe_token FROM newsletter_subscribers WHERE active = 1 ORDER BY subscribed_at DESC, id DESC',
+  );
+  return rows.map((row) => ({ ...mapSubscriberRow(row), unsubscribeToken: row.unsubscribe_token }));
+}
+
+export async function hasNewsletterNotification(subscriberId, eventId, notificationType) {
+  const [rows] = await pool.execute(
+    'SELECT 1 FROM newsletter_notification_log WHERE subscriber_id = ? AND event_id = ? AND notification_type = ? LIMIT 1',
+    [subscriberId, eventId, notificationType],
+  );
+  return rows.length > 0;
+}
+
+export async function recordNewsletterNotification(subscriberId, eventId, notificationType) {
+  await pool.execute(
+    'INSERT IGNORE INTO newsletter_notification_log (subscriber_id, event_id, notification_type) VALUES (?, ?, ?)',
+    [subscriberId, eventId, notificationType],
+  );
+}
+
+export async function unsubscribeNewsletterSubscriber(token) {
+  const [result] = await pool.execute(
+    'UPDATE newsletter_subscribers SET active = 0 WHERE unsubscribe_token = ?',
+    [String(token || '')],
+  );
+  return result.affectedRows > 0;
 }

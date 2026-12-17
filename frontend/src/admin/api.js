@@ -19,6 +19,7 @@ export const api = {
   getContent: () => request('/content'),
   getInbox: () => request('/content/inbox'),
   getAdmissions: () => request('/content/admissions'),
+  getSubscribers: () => request('/content/subscribers'),
   login: (credentials) => request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   session: () => request('/auth/me'),

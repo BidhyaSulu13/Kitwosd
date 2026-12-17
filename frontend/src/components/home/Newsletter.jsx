@@ -21,15 +21,10 @@ export default function Newsletter() {
     setFeedback('');
 
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch('/api/newsletter/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: 'Newsletter Subscriber',
-          email: trimmed,
-          subject: 'Newsletter Subscription',
-          message: `Newsletter signup from homepage: ${trimmed}`,
-        }),
+        body: JSON.stringify({ email: trimmed }),
       });
 
       if (!response.ok) {

@@ -7,6 +7,8 @@ import {
   verifyRequestOrigin,
 } from './middleware/security.js';
 import { initializeContentStore } from './services/contentStore.js';
+import { startEventReminderScheduler } from './services/newsletterService.js';
+import { readUploadedImage, uploadedImageType } from './services/imageStorage.js';
 
 const PORT = Number(process.env.PORT || 4000);
 const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
@@ -18,23 +20,25 @@ function send(response, result) {
     ...SECURITY_HEADERS,
     ...result.headers,
   });
-  response.end(JSON.stringify(result.body ?? {}));
+  response.end(typeof result.body === 'string' ? result.body : JSON.stringify(result.body ?? {}));
 }
 
 function readBody(request) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
+    let tooLarge = false;
     request.on('data', (chunk) => {
       size += chunk.length;
       if (size > MAX_BODY_BYTES) {
-        reject(Object.assign(new Error('Request body is too large.'), { status: 413 }));
-        request.destroy();
+        tooLarge = true;
+        chunks.length = 0;
         return;
       }
-      chunks.push(chunk);
+      if (!tooLarge) chunks.push(chunk);
     });
     request.on('end', () => {
+      if (tooLarge) return reject(Object.assign(new Error('Request body is too large. Image uploads must be 8 MB or smaller.'), { status: 413 }));
       if (!chunks.length) return resolve({});
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
@@ -62,6 +66,27 @@ const server = createServer(async (request, response) => {
   }
 
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
+  const uploadedImagePath = url.pathname.match(/^\/api\/uploads\/([^/]+)$/);
+  if (request.method === 'GET' && uploadedImagePath) {
+    try {
+      const image = await readUploadedImage(uploadedImagePath[1]);
+      if (!image) {
+        send(response, { status: 404, body: { error: 'Image not found.' } });
+        return;
+      }
+      response.writeHead(200, {
+        ...SECURITY_HEADERS,
+        'Content-Type': uploadedImageType(uploadedImagePath[1]),
+        'Content-Length': String(image.length),
+        'Cache-Control': 'public, max-age=31536000, immutable',
+      });
+      response.end(image);
+    } catch (error) {
+      send(response, { status: 500, body: { error: 'Could not read the uploaded image.' } });
+      console.error(error);
+    }
+    return;
+  }
   if (url.pathname === '/api/health') {
     send(response, { status: 200, body: { ok: true, service: 'kitwosd-backend' } });
     return;
@@ -91,6 +116,7 @@ const server = createServer(async (request, response) => {
 });
 
 const contentStore = await initializeContentStore();
+startEventReminderScheduler();
 server.listen(PORT, () => {
   console.log(`Kitwosd API listening on http://localhost:${PORT}`);
   console.log(`Content store: MySQL (${contentStore.databaseName})`);

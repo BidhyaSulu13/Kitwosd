@@ -23,6 +23,7 @@ const sections = [
   { id: 'admissionPage', label: 'Admission Page', collections: ['admission'] },
   { id: 'admissions', label: 'Incoming Applicants', collections: ['admissions'] },
   { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
+  { id: 'subscribers', label: 'Subscribed Users', collections: ['subscribers'] },
   { id: 'settings', label: 'Site Settings', collections: ['settings'] },
 ];
 
@@ -43,6 +44,7 @@ const collectionLabels = {
   media: 'Media URLs',
   inbox: 'Contact inbox',
   admissions: 'Admission applications',
+  subscribers: 'Newsletter subscribers',
   admission: 'Admission form settings',
   settings: 'Site settings',
 };
@@ -275,6 +277,13 @@ function NavIcon({ id }) {
         <svg {...props}>
           <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
           <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+        </svg>
+      );
+    case 'subscribers':
+      return (
+        <svg {...props}>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m4 7 8 6 8-6" />
         </svg>
       );
     case 'services':
@@ -828,7 +837,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                   Upload
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
                     className="hidden"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
@@ -970,7 +979,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
           Upload
           <input
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -1048,7 +1057,7 @@ function EventMomentsButton({ eventItem, content, refresh }) {
                 <form onSubmit={saveMoment} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
                   <label className="text-xs font-semibold">Moment title<input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Learning together" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/></label>
                   <label className="text-xs font-semibold">Moment category<select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"><option>Learning moments</option><option>Community moments</option><option>Workshop moments</option></select></label>
-                  <label className="text-xs font-semibold sm:col-span-2">Image URL or upload<div className="mt-1.5 flex gap-2"><input required value={image} onChange={(event) => setImage(event.target.value)} placeholder="https://..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/><label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-bold text-[#2449A3]">Upload<input type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setImage(reader.result); }; reader.readAsDataURL(file); }}/></label></div></label>
+                  <label className="text-xs font-semibold sm:col-span-2">Image URL or upload<div className="mt-1.5 flex gap-2"><input required value={image} onChange={(event) => setImage(event.target.value)} placeholder="https://..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/><label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-bold text-[#2449A3]">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setImage(reader.result); }; reader.readAsDataURL(file); }}/></label></div></label>
                   <label className="text-xs font-semibold sm:col-span-2">Image description<input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="Learners sharing ideas" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/></label>
                   <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={() => setAdding(false)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold">Cancel</button><button disabled={busy} className="rounded-full bg-[#2449A3] px-4 py-2 text-xs font-bold text-white disabled:opacity-60">{busy ? 'Saving...' : 'Save moment'}</button></div>
                 </form>
@@ -1205,7 +1214,7 @@ function CollectionEditor({ name, value, content, refresh }) {
           <h2 className="text-lg font-bold">{collectionLabels[name] || humanize(name)}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isArray && !['inbox', 'admissions'].includes(name) && (
+          {isArray && !['inbox', 'admissions', 'subscribers'].includes(name) && (
             <button
               onClick={() => edit()}
               className="rounded-full bg-[var(--kw-primary)] px-4 py-2 text-xs font-bold text-[var(--kw-primary-ink)] transition hover:opacity-90"
@@ -1230,8 +1239,8 @@ function CollectionEditor({ name, value, content, refresh }) {
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold">{getLabel(item)}</p>
-                <p className="truncate text-xs opacity-65">{item.id || item.email || item.course || `Record ${idx + 1}`}</p>
+                <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : getLabel(item)}</p>
+                <p className="truncate text-xs opacity-65">{name === 'subscribers' ? `Subscribed ${item.subscribedAt ? new Date(item.subscribedAt).toLocaleDateString() : ''} · ${item.active ? 'Active' : 'Unsubscribed'}` : item.id || item.email || item.course || `Record ${idx + 1}`}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {isSubmission && (
@@ -1457,7 +1466,7 @@ function CollectionEditor({ name, value, content, refresh }) {
               <DraftFields
                 value={draft}
                 onChange={(next) => setDraft(next)}
-                hiddenKeys={name === 'services' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt', 'action'] : []}
+                hiddenKeys={name === 'services' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt', 'action'] : name === 'subscribers' ? ['id'] : []}
               />
             </div>
             <div className="flex shrink-0 items-center justify-end gap-4 border-t border-slate-200/80 bg-slate-50/70 px-6 py-4">
@@ -1569,6 +1578,7 @@ export function AdminDashboard() {
           { id: 'admissionPage', label: 'Admission Page' },
           { id: 'admissions', label: 'Incoming Applicants' },
           { id: 'inbox', label: 'Contact Page' },
+          { id: 'subscribers', label: 'Subscribed Users' },
         ],
       },
     ],

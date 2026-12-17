@@ -58,7 +58,7 @@ export function enforceRateLimits(request, url) {
 
   if (
     request.method === 'POST' &&
-    (url.pathname === '/api/contact' || url.pathname === '/api/admissions')
+    (url.pathname === '/api/contact' || url.pathname === '/api/admissions' || url.pathname === '/api/newsletter/subscribe')
   ) {
     return checkRateLimit(request, {
       keyPrefix: 'public-form',
