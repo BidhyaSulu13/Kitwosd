@@ -453,7 +453,10 @@ function SqueezeCarousel({
                   'opacity var(--sq-ms) var(--sq-ease), transform var(--sq-ms) var(--sq-ease), visibility var(--sq-ms)',
               }}
             >
-              <p className="max-w-[46rem] text-[15px] leading-[1.6] text-balance sm:text-[17px]">
+              <p
+                className="max-w-[46rem] text-[15px] leading-[1.6] text-balance sm:text-[17px]"
+                style={{ textAlign: 'left' }}
+              >
                 <span className="font-display font-bold text-[#0F172A]">{slide.title}</span>{' '}
                 {slide.description && <span className="text-[#475569]">{slide.description}</span>}
               </p>
