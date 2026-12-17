@@ -15,6 +15,39 @@ const CROW_LETTER_PATHS = [
   { x: [250, 95, -14, 0], y: [-135, 28, -9, 0], r: [32, -14, 4, 0], s: [0.6, 1.08, 0.97, 1], delay: 0.44 },
 ];
 
+const SOCIAL_LINKS = [
+  { label: 'Kitwosd on Facebook', href: 'https://www.facebook.com/kitwosds', icon: 'facebook' },
+  { label: 'Edukit Training on Facebook', href: 'https://www.facebook.com/edukittraining', icon: 'facebook-circle' },
+  { label: 'Edukit Educational Hub on Instagram', href: 'https://www.instagram.com/edukit.educationalhub/', icon: 'instagram' },
+];
+
+function SocialIcon({ name }) {
+  if (name === 'facebook') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+        <path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2v-2c0-.9.3-1.5 1.6-1.5h1.7V3.2c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.2V13h2.8v8h3.4Z" />
+      </svg>
+    );
+  }
+
+  if (name === 'facebook-circle') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="currentColor" />
+        <path d="M13.3 20v-7h2.4l.35-2.7H13.3V8.6c0-.78.22-1.3 1.35-1.3h1.5V4.9c-.26-.04-1.15-.11-2.2-.11-2.18 0-3.67 1.33-3.67 3.78v1.73H7.8V13h2.48v7h3.02Z" fill="white" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" />
+      <circle cx="12" cy="12" r="4.1" />
+      <circle cx="17.7" cy="6.6" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /**
  * Clean architectural Footer with crow-flight KITWOSD letter choreography behind the columns.
  */
@@ -250,6 +283,21 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                   </a>
                 </li>
               </ul>
+              <nav aria-label="Social media" className="mt-4 flex items-center gap-2.5">
+                {SOCIAL_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={link.label}
+                    title={link.label}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#CBD5E1] bg-white text-[#22409A] transition-colors hover:border-[#22409A] hover:bg-[#22409A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A] focus-visible:ring-offset-2"
+                  >
+                    <SocialIcon name={link.icon} />
+                  </a>
+                ))}
+              </nav>
             </motion.div>
           </div>
         </div>
