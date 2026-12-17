@@ -161,7 +161,30 @@ function CoverflowCarousel({
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
-    if (!drag.moved) return;
+    if (!drag.moved) {
+      let bestIndex = -1;
+      let bestZ = -Infinity;
+      cardRefs.current.forEach((node, idx) => {
+        if (!node) return;
+        const rect = node.getBoundingClientRect();
+        if (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        ) {
+          const z = Number(node.style.zIndex) || 0;
+          if (z > bestZ) {
+            bestZ = z;
+            bestIndex = idx;
+          }
+        }
+      });
+      if (bestIndex !== -1 && bestIndex !== selected) {
+        goTo(bestIndex);
+      }
+      return;
+    }
     const carried = Math.max(-2, Math.min(2, drag.v * 0.18));
     settle(clampPos(Math.round(posRef.current + carried)));
   };

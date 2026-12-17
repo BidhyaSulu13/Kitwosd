@@ -1493,7 +1493,7 @@ export function AdminDashboard() {
       <style>{glassStyles}</style>
 
       {/* Floating Pill Top Bar */}
-      <header className="sticky top-0 z-30 mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-b-2xl border-x border-b border-slate-200/90 bg-white px-4 py-2.5 shadow-sm">
+      <header className="kw-glass-pill sticky top-0 z-30 mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-full bg-[var(--kw-surface)] px-4 py-2">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
