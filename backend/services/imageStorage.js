@@ -1,0 +1,64 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const BACKEND_DIR = path.dirname(fileURLToPath(import.meta.url));
+export const UPLOADS_DIR = path.resolve(BACKEND_DIR, '../uploads');
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const IMAGE_TYPES = new Map([
+  ['image/png', 'png'],
+  ['image/jpeg', 'jpg'],
+  ['image/webp', 'webp'],
+  ['image/gif', 'gif'],
+  ['image/avif', 'avif'],
+]);
+
+async function saveDataImage(value) {
+  const match = value.match(/^data:(image\/[a-z0-9.+-]+);base64,([a-z0-9+/=\r\n]+)$/i);
+  if (!match) throw Object.assign(new Error('The uploaded image format is invalid.'), { status: 415 });
+  const [, mimeType, encoded] = match;
+  const extension = IMAGE_TYPES.get(mimeType.toLowerCase());
+  if (!extension) throw Object.assign(new Error('Use a PNG, JPG, WebP, GIF, or AVIF image.'), { status: 415 });
+
+  const image = Buffer.from(encoded, 'base64');
+  if (!image.length || image.length > MAX_IMAGE_BYTES) {
+    throw Object.assign(new Error('Each uploaded image must be 8 MB or smaller.'), { status: 413 });
+  }
+
+  await mkdir(UPLOADS_DIR, { recursive: true });
+  const filename = `${Date.now()}-${randomBytes(12).toString('hex')}.${extension}`;
+  await writeFile(path.join(UPLOADS_DIR, filename), image, { flag: 'wx', mode: 0o600 });
+  return `/api/uploads/${filename}`;
+}
+
+export async function persistUploadedImages(value) {
+  if (typeof value === 'string') {
+    if (!value.startsWith('data:image/')) return value;
+    return saveDataImage(value);
+  }
+  if (Array.isArray(value)) {
+    const entries = await Promise.all(value.map((entry) => persistUploadedImages(entry)));
+    return entries;
+  }
+  if (value && typeof value === 'object') {
+    const entries = await Promise.all(Object.entries(value).map(async ([key, entry]) => [key, await persistUploadedImages(entry)]));
+    return Object.fromEntries(entries);
+  }
+  return value;
+}
+
+export async function readUploadedImage(filename) {
+  if (!/^\d+-[a-f0-9]{24}\.(png|jpg|webp|gif|avif)$/.test(filename)) return null;
+  try {
+    return await readFile(path.join(UPLOADS_DIR, filename));
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+export function uploadedImageType(filename) {
+  const extension = path.extname(filename).slice(1);
+  return ({ png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' })[extension] || 'application/octet-stream';
+}

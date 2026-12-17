@@ -42,6 +42,7 @@ const initial = {
 
   inbox: [],
   admissions: [],
+  subscribers: [],
 };
 
 let snapshot = initial;
@@ -127,8 +128,8 @@ export async function loadPublicContent() {
 }
 
 export async function loadAdminContent() {
-  const [content, inbox, admissions] = await Promise.all([api.getContent(), api.getInbox(), api.getAdmissions()]);
-  snapshot = { ...initial, ...content, aboutPage: withoutEyebrows(content.aboutPage || content.about?.page || initial.aboutPage), inbox, admissions };
+  const [content, inbox, admissions, subscribers] = await Promise.all([api.getContent(), api.getInbox(), api.getAdmissions(), api.getSubscribers()]);
+  snapshot = { ...initial, ...content, aboutPage: withoutEyebrows(content.aboutPage || content.about?.page || initial.aboutPage), inbox, admissions, subscribers };
   applyContent(snapshot);
   emit();
   return snapshot;
