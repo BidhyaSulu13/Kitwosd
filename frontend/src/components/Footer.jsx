@@ -101,7 +101,7 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
 
       <SkyFlockLayer containerRef={footerRef} variant="footer" delayMs={1350} />
 
-      <div className="relative z-10 mx-auto max-w-[1340px] px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1340px] px-4 pb-24 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-10">
         {/* Framed 3-Column Band with Centered Background Watermark */}
         <div className="relative py-8 sm:py-10">
           {/* Giant Architectural Watermark — each letter swoops in like a flock of crows */}
@@ -226,7 +226,9 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
                 Pages
               </h3>
               <ul className="mt-4 grid grid-flow-col grid-rows-4 gap-x-6 gap-y-2.5 text-[14px]">
-                {navItems.map((item) => (
+                {navItems
+                  .filter((item) => item.id !== 'reel')
+                  .map((item) => (
                   <li key={item.id}>
                     <a
                       href={item.href}
