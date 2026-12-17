@@ -114,7 +114,7 @@ function Action({ slide, shown }) {
   );
 
   const dress =
-    'group/sq-action font-display inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[var(--sq-fill)] px-4 py-2.5 text-sm font-semibold text-[var(--sq-on-fill)] transition-opacity hover:opacity-85 outline-none focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+    'group/sq-action font-display inline-flex w-fit self-start shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-[var(--sq-fill)] px-4 py-2.5 text-sm font-semibold text-[var(--sq-on-fill)] transition-opacity hover:opacity-85 outline-none focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
   if (slide.href) {
     if (slide.href.startsWith('/')) {

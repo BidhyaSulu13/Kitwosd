@@ -32,15 +32,32 @@ export default function Articles() {
       className="kw-embers-section relative overflow-hidden bg-white py-10 sm:py-12 lg:py-14"
     >
       <div className="mx-auto max-w-[1340px] px-4 sm:px-6 lg:px-10">
-        <SectionHeader
-          eyebrow="Our recent news"
-          headingId="articles-heading"
-          title="Latest news &"
-          accent="articles."
-          description="Practical articles from Kitwosd on digital transformation, custom software, and choosing the right IT partner in Nepal."
-        />
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <SectionHeader
+              compact
+              eyebrow="Our recent news"
+              headingId="articles-heading"
+              title="Latest news &"
+              accent="articles."
+              description="Practical articles from Kitwosd on digital transformation, custom software, and choosing the right IT partner in Nepal."
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const target = ARTICLES[activeIndex] || ARTICLES[0];
+              if (target?.id) navigate(`/blog/${target.id}`);
+              else navigate('/blog');
+            }}
+            className="inline-flex w-fit self-start shrink-0 items-center gap-2 rounded-xl bg-[#2449A3] px-5 py-2.5 font-display text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(36,73,163,0.45)] transition hover:bg-[#1b3d8e] sm:self-auto"
+          >
+            <span>Read article</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
 
-        <div className="mt-10 overflow-hidden rounded-3xl border border-[#CBD5E1]/80 bg-[#F4F7FC] shadow-[0_24px_56px_-26px_rgba(15,23,42,0.12)]">
+        <div className="mt-8 overflow-hidden rounded-3xl border border-[#CBD5E1]/80 bg-[#F4F7FC] shadow-[0_24px_56px_-26px_rgba(15,23,42,0.12)]">
           <PolaroidLineCarousel
             slides={slides}
             height="560px"
@@ -51,20 +68,6 @@ export default function Articles() {
             onChange={setActiveIndex}
             ariaLabel="Latest news and articles"
           />
-          <div className="flex items-center justify-end border-t border-slate-200/80 bg-white/80 px-6 py-4 backdrop-blur-sm">
-            <button
-              type="button"
-              onClick={() => {
-                const target = ARTICLES[activeIndex] || ARTICLES[0];
-                if (target?.id) navigate(`/blog/${target.id}`);
-                else navigate('/blog');
-              }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#2449A3] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#1b3d8e]"
-            >
-              <span>Read article</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
         </div>
       </div>
     </section>

@@ -93,6 +93,55 @@ export default function Clients() {
     hovered: false,
   });
 
+  const dragRef = useRef(null);
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('a')) return;
+    dragRef.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      startTarget: stateRef.current.targetP,
+      moved: false,
+    };
+    stateRef.current.hovered = true;
+  };
+
+  const handlePointerMove = (e) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        dragRef.current = null;
+        stateRef.current.hovered = false;
+        return;
+      }
+      drag.moved = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    stateRef.current.targetP = drag.startTarget - dx / 180;
+    stateRef.current.holdElapsed = 0;
+  };
+
+  const handlePointerEnd = (e) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    dragRef.current = null;
+    stateRef.current.hovered = false;
+    if (!drag.moved) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 36) {
+      stateRef.current.targetP = Math.round(drag.startTarget + (dx < 0 ? 1 : -1));
+    } else {
+      stateRef.current.targetP = Math.round(stateRef.current.targetP);
+    }
+    stateRef.current.holdElapsed = 0;
+  };
+
   useEffect(() => {
     const section = sectionRef.current;
     const stage = stageRef.current;
@@ -209,7 +258,7 @@ export default function Clients() {
 
       const st = stateRef.current;
       const reduced = prefersReducedMotion();
-      const HOLD_SEC = reduced ? 3.0 : 2.4;
+      const HOLD_SEC = reduced ? 2.2 : 1.4;
 
       if (inView && !document.hidden && !st.hovered) {
         st.holdElapsed += dt;
@@ -227,7 +276,7 @@ export default function Clients() {
       if (reduced) {
         st.p = st.targetP;
       } else {
-        st.p += (st.targetP - st.p) * (1 - Math.exp(-5.6 * dt));
+        st.p += (st.targetP - st.p) * (1 - Math.exp(-18 * dt));
         if (Math.abs(st.targetP - st.p) < 0.0002) st.p = st.targetP;
       }
 
@@ -334,18 +383,23 @@ export default function Clients() {
       onMouseLeave={() => {
         stateRef.current.hovered = false;
       }}
-      className="relative w-full select-none overflow-hidden border-b border-black/10 transition-[background-color] duration-700 ease-out"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      className="relative w-full cursor-grab select-none overflow-hidden border-b border-black/10 transition-[background-color] duration-300 ease-out active:cursor-grabbing"
       style={{
         backgroundColor: CLIENT_THEMES[0].bg,
         '--bg': CLIENT_THEMES[0].bg,
         '--ink': CLIENT_THEMES[0].ink,
+        touchAction: 'pan-y',
       }}
     >
       {/* Studio Ambient Luminous Halo (CSS-composited color transition) */}
       <div
         ref={glowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[min(86vw,640px)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl transition-[background-color] duration-700 ease-out"
+        className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[min(86vw,640px)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl transition-[background-color] duration-300 ease-out"
         style={{ backgroundColor: CLIENT_THEMES[0].glow }}
       />
 

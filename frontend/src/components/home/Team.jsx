@@ -454,6 +454,31 @@ export default function Team() {
     setIsDragging(false);
 
     if (!wasActive) {
+      if (!cancelled) {
+        let bestIdx = -1;
+        let bestZ = -Infinity;
+        cardRefs.current.forEach((el, idx) => {
+          if (!el) return;
+          const rect = el.getBoundingClientRect();
+          if (
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom
+          ) {
+            const z = Number(el.style.zIndex) || 0;
+            if (z > bestZ) {
+              bestZ = z;
+              bestIdx = idx;
+            }
+          }
+        });
+        const currentIdx = mod(Math.round(eng.pos), getTotal());
+        if (bestIdx !== -1 && bestIdx !== currentIdx) {
+          jumpToSlide(bestIdx);
+          return;
+        }
+      }
       if (eng.interruptedTo !== null && Math.abs(eng.interruptedTo - eng.pos) > 0.01) {
         const target = eng.interruptedTo;
         const remaining = clamp(Math.abs(target - eng.pos), 0, 1);

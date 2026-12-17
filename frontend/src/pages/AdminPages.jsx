@@ -622,7 +622,7 @@ function Overview({ content, onSelect }) {
             >
               <span className="pointer-events-none absolute -right-8 -top-9 h-24 w-24 rounded-full bg-blue-400/10 blur-2xl transition group-hover:bg-blue-400/20" />
               <div className="relative flex min-w-0 items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/70 bg-white/55 text-[#2449A3] shadow-sm dark:border-white/10 dark:bg-slate-900/35 dark:text-blue-200">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/70 bg-white/55 text-[#2449A3] shadow-sm">
                   <NavIcon id={item.id} />
                 </span>
                 <span className="min-w-0">
@@ -1564,11 +1564,11 @@ export function AdminDashboard() {
           { id: 'services', label: 'Services' },
           { id: 'courses', label: 'Courses Page' },
           { id: 'blog', label: 'Blog Page' },
-          { id: 'inbox', label: 'Contact Page' },
-          { id: 'about', label: 'About Us Page' },
           { id: 'events', label: 'Events Page' },
+          { id: 'about', label: 'About Us Page' },
           { id: 'admissionPage', label: 'Admission Page' },
           { id: 'admissions', label: 'Incoming Applicants' },
+          { id: 'inbox', label: 'Contact Page' },
         ],
       },
     ],
@@ -1663,7 +1663,7 @@ export function AdminDashboard() {
       <style>{glassStyles}</style>
 
       {/* Floating Pill Top Bar */}
-      <header className="kw-glass-pill sticky top-4 z-30 mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-full px-4 py-2">
+      <header className="kw-glass-pill sticky top-0 z-30 mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-full bg-[var(--kw-surface)] px-4 py-2">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -1675,7 +1675,7 @@ export function AdminDashboard() {
           </button>
           <img src="/logo.png" alt="Kitwosd" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/70" />
           <div className="hidden items-center gap-2 text-xs sm:flex">
-            <span className="font-display font-extrabold uppercase tracking-[.14em]">Kitwosd CMS</span>
+            <span className="font-display font-extrabold uppercase tracking-[.14em]">Kitwosd</span>
             <span className="opacity-40">/</span>
             <span className="font-semibold opacity-80">{section.label}</span>
           </div>
@@ -1800,17 +1800,6 @@ export function AdminDashboard() {
           } ${sidebarOpen ? 'lg:w-[260px] lg:p-3 lg:opacity-100' : 'lg:w-0 lg:overflow-hidden lg:border-0 lg:p-0 lg:opacity-0'}`}
         >
           <div className="flex h-full w-[234px] flex-col">
-            {/* Sidebar Brand */}
-            <div className="mb-3 flex items-center gap-2.5 px-2.5 py-2">
-              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--kw-primary)] text-xs font-extrabold text-[var(--kw-primary-ink)]">
-                K
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold">Kitwosd CMS</p>
-                <p className="text-[10px] opacity-65">Admin</p>
-              </div>
-            </div>
-
             {/* Grouped Navigation */}
             <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               {navGroups.map((group, gIdx) => (

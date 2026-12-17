@@ -101,7 +101,7 @@ const MAP_LANDMARKS = [
   { x: 1296.6, y: 606.9, label: 'Rata Makai Chowk', tone: '#FBBF24' },
   { x: 1621.0, y: 751.9, label: 'Krishna Mandir', tone: '#FBBF24' },
   { x: 1321.8, y: 1158.8, label: 'Imadol Swimming Pool', tone: '#38BDF8' },
-  { x: 2058.9, y: 1147.9, label: 'Nabil Bank · Bocha', tone: '#38BDF8' },
+  { x: 2058.9, y: 1147.9, label: 'NMB Bank', tone: '#38BDF8' },
   { x: 2468.0, y: 1436.9, label: 'Imadol Tempo Park', tone: '#34D399' },
 ];
 

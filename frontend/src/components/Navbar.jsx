@@ -640,30 +640,30 @@ export default function Navbar({
           </div>
 
 
-{/* Right-side actions */}
-<div className="relative z-10 flex items-center gap-2.5 justify-self-end lg:justify-self-start">
-    {/* Admission Open Button */}
-    <motion.a
-      href="/admission"
-      aria-current={activeSection === 'admission' ? 'page' : undefined}
-      whileHover={{
-        y: -2,
-        boxShadow: '0 8px 18px rgba(34,64,154,0.18)',
-      }}
-      whileTap={{ scale: 0.97 }}
-      onClick={(e) => {
-        e.preventDefault();
-        setOpenMenuId(null);
-        navigateTo('/admission');
-      }}
-      className={`hidden items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 font-display text-[13px] font-bold text-white transition-all duration-200 md:inline-flex ${
+          {/* Right-side actions */}
+          <div className="relative z-10 flex items-center gap-2.5 justify-self-end lg:justify-self-start">
+            {/* Admission Open Button */}
+            <motion.a
+              href="/admission"
+              aria-current={activeSection === 'admission' ? 'page' : undefined}
+              whileHover={{
+                y: -2,
+                boxShadow: '0 8px 18px rgba(34,64,154,0.18)',
+              }}
+              whileTap={{ scale: 0.97 }}
+              onClick={(e) => {
+                e.preventDefault();
+                setOpenMenuId(null);
+                navigateTo('/admission');
+              }}
+              className={`hidden items-center justify-center whitespace-nowrap rounded-lg px-4 py-2.5 font-display text-[13px] font-bold text-white shadow-[0_3px_10px_rgba(34,64,154,0.16)] transition-all duration-200 md:inline-flex ${
         activeSection === 'admission'
-          ? 'bg-[#1B347F] shadow-[0_6px_16px_rgba(34,64,154,0.28)]'
-          : 'bg-[#22409A] shadow-[0_3px_10px_rgba(34,64,154,0.16)] hover:bg-[#1B347F]'
+          ? 'bg-[#B45309] hover:bg-[#92400E]'
+          : 'bg-[#22409A] hover:bg-[#1B347F]'
       }`}
-    >
-      Admission Open
-    </motion.a>
+            >
+              Admission Open
+            </motion.a>
 
             {/* Mobile Search */}
             {onOpenSearch && (
