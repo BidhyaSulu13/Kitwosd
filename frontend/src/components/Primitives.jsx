@@ -1,4 +1,3 @@
-/** Clean horizontal right arrow for interactive links and buttons. */
 export function ArrowRight({ className = 'h-4 w-4' }) {
   return (
     <svg
@@ -16,7 +15,7 @@ export function ArrowRight({ className = 'h-4 w-4' }) {
   );
 }
 
-/** Architectural V-notch SVG divider echoing the Hero envelope split. */
+// V-notch SVG divider matching the hero section
 export function VNotchDivider({ fill = '#FFFFFF' }) {
   return (
     <svg
@@ -37,10 +36,7 @@ export function VNotchDivider({ fill = '#FFFFFF' }) {
   );
 }
 
-/**
- * Clean Embers-choreographed section header with masked Plus Jakarta Sans
- * heading, optional description or action slot, and animated hairline divider.
- */
+// Reusable section header with eyebrow, title, optional description/action, and divider
 export function SectionHeader({
   eyebrow,
   headingId,

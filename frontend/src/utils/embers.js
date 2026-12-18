@@ -4,22 +4,21 @@ export const QOUT = 'cubic-bezier(.25,1,.5,1)';
 export const COUT = 'cubic-bezier(.33,1,.68,1)';
 export const CIN = 'cubic-bezier(.32,0,.67,0)';
 
-/** Shared Motion easing & spring presets for consistent interaction cadence. */
+/** Shared Motion easing and spring presets. */
 export const EASE_OUT = [0.16, 1, 0.3, 1];
 export const EASE_SMOOTH = [0.33, 1, 0.68, 1];
 export const SPRING_SNAPPY = { type: 'spring', stiffness: 440, damping: 32, mass: 0.68 };
 
 const settleCache = new Map();
 
-/** Check user's reduced-motion OS preference safely. */
+/** Returns true if the user has enabled reduced motion in OS settings. */
 export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**
- * GPU-composited 55-keyframe smooth-scroll exponential-settle curve (Embers Foundry):
- * steady glide for t < 0.47s followed by a 0.232s exponential settle to 0.
- * Cached by rounded distance + options to avoid redundant keyframe allocations.
+ * Builds a 55-keyframe exponential-settle curve for scroll reveals.
+ * Cached by rounded distance and options to avoid regenerating keyframes.
  */
 function buildSettleKeyframes(distancePx, reverse = false, fade = false) {
   const roundedDist = Math.round(distancePx);
@@ -60,9 +59,8 @@ function buildSettleKeyframes(distancePx, reverse = false, fade = false) {
 }
 
 /**
- * Trigger Embers-choreographed WAAPI entrances once a section scrolls into view
- * (title drop-mask, body rise-mask, caption slip, hairline draw, and 55-keyframe
- * settle cards). Cancels animations on finish so compositor layers are released.
+ * Runs WAAPI entrance animations once a section scrolls into view.
+ * Cancels animations on finish to release compositor layers.
  */
 export function useEmbersReveal({ threshold = 0.04 } = {}) {
   const containerRef = useRef(null);

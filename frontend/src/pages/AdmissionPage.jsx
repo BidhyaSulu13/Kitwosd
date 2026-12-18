@@ -135,11 +135,11 @@ async function buildAdmissionPdfBlob(record, receiptPreviewUrl) {
     ops.push('ET');
   };
 
-  // Top slanted geometric ribbon (official Kitwosd letterhead)
+  // Top letterhead ribbon
   poly([[0, 524 + dy], [130, 524 + dy], [116, pageH], [0, pageH]], 0.055, 0.647, 0.914);
   poly([[116, 524 + dy], [595, 524 + dy], [595, pageH], [130, pageH]], 0.133, 0.251, 0.604);
 
-  // Left logo PNG (or fallback mark)
+  // Left logo (or fallback text mark)
   if (logoImg) {
     ops.push('q');
     ops.push(`56 0 0 56 44 ${439 + dy} cm`);
@@ -199,7 +199,7 @@ async function buildAdmissionPdfBlob(record, receiptPreviewUrl) {
     text(rows[i][1], 195, y + 11, 10, false, 0.06, 0.09, 0.16);
   }
 
-  // Real uploaded receipt image embedded directly in the PDF
+  // Uploaded receipt image embedded in the PDF
   if (receiptImg) {
     const labelY = y - 22;
     text('Payment Receipt:', 44, labelY, 10, true, 0.11, 0.19, 0.42);
@@ -212,7 +212,7 @@ async function buildAdmissionPdfBlob(record, receiptPreviewUrl) {
     ops.push('Q');
   }
 
-  // Bottom-right slanted geometric ribbon
+  // Bottom-right letterhead ribbon
   poly([[320, 0], [595, 0], [595, 22], [336, 22]], 0.133, 0.251, 0.604);
   poly([[390, 0], [595, 0], [595, 22], [406, 22]], 0.055, 0.647, 0.914);
 
@@ -581,7 +581,7 @@ export default function AdmissionPage() {
 
       <section className="px-4 py-10 sm:px-6 md:px-10 md:py-14">
         <div className="mx-auto grid max-w-[1200px] gap-8 lg:grid-cols-[1.35fr_0.9fr] lg:items-start">
-          {/* Left Column: Terms + Admission Form */}
+          {/* Left column: Terms and admission form */}
           <div className="space-y-6">
             {/* Terms and Conditions Card */}
             <motion.div
@@ -1228,7 +1228,7 @@ export default function AdmissionPage() {
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-center"
             >
-              {/* 3D Luxury Edu-Kit Admission Envelope & Seal Choreography */}
+              {/* Envelope and seal confirmation animation */}
               <div
                 className="relative h-[210px] w-[320px] sm:h-[225px] sm:w-[350px]"
                 style={{ perspective: '1200px' }}
@@ -1282,7 +1282,7 @@ export default function AdmissionPage() {
                   </svg>
                 </div>
 
-                {/* 3D Folding Top Flap */}
+                {/* Envelope flap */}
                 <motion.div
                   initial={{ rotateX: -175 }}
                   animate={{ rotateX: 0 }}
@@ -1306,7 +1306,7 @@ export default function AdmissionPage() {
                   </svg>
                 </motion.div>
 
-                {/* Kitwosd Wax Seal / Official Stamp Impact */}
+                {/* Wax seal stamp */}
                 <motion.div
                   initial={{ scale: 1.75, opacity: 0, rotate: -10 }}
                   animate={{ scale: 1, opacity: 1, rotate: 0 }}

@@ -195,10 +195,7 @@ export default function Navbar({
     }
   };
 
-  // --------------------------------------------------
-  // ROUTING: Handle pages, sections and external links
-  // --------------------------------------------------
-
+  // Handle internal routes, homepage sections, and external links
   const navigateTo = useCallback(
     (href, fallbackId) => {
       if (!href || href === '#') {
@@ -274,10 +271,7 @@ export default function Navbar({
     scheduleClose();
   };
 
-  // --------------------------------------------------
-  // Scroll progress indicator
-  // --------------------------------------------------
-
+  // Sync top scroll progress bar
   useEffect(() => {
     let rafId = null;
 
@@ -320,10 +314,6 @@ export default function Navbar({
     };
   }, [clearTimer]);
 
-  // --------------------------------------------------
-  // Dropdown handling
-  // --------------------------------------------------
-
   const openMenuFor = (item, index) => {
     clearTimer();
 
@@ -346,10 +336,7 @@ export default function Navbar({
     }
   };
 
-  // --------------------------------------------------
-  // Keyboard navigation
-  // --------------------------------------------------
-
+  // Keyboard navigation for top-level triggers
   const handleTriggerKeyDown = (e, item, idx) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -404,7 +391,7 @@ export default function Navbar({
     }
   };
 
-  // Escape key
+  // Close open menus on Escape
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -453,10 +440,6 @@ export default function Navbar({
     return () =>
       document.removeEventListener('pointerdown', onPointerDown);
   }, [shellRef]);
-
-  // --------------------------------------------------
-  // Render
-  // --------------------------------------------------
 
   return (
     <>
@@ -642,7 +625,6 @@ export default function Navbar({
 
           {/* Right-side actions */}
           <div className="relative z-10 flex items-center gap-2.5 justify-self-end lg:justify-self-start">
-            {/* Admission Open Button */}
             <motion.a
               href="/admission"
               aria-current={activeSection === 'admission' ? 'page' : undefined}
@@ -665,7 +647,6 @@ export default function Navbar({
               Admission Open
             </motion.a>
 
-            {/* Mobile Search */}
             {onOpenSearch && (
               <SearchTrigger
                 onClick={() => {
@@ -676,7 +657,6 @@ export default function Navbar({
               />
             )}
 
-            {/* Mobile Contact Us Icon */}
             <button
               type="button"
               onClick={() => {
@@ -694,7 +674,6 @@ export default function Navbar({
               </svg>
             </button>
 
-            {/* Mobile Admission Icon */}
             <button
               type="button"
               onClick={() => {
@@ -715,7 +694,7 @@ export default function Navbar({
 
           </div>
 
-          {/* Facebook-style Bottom Navigation Bar */}
+          {/* Mobile bottom navigation bar */}
           {typeof document !== 'undefined' && createPortal(
             <nav
               aria-label="Mobile bottom navigation"
@@ -1019,7 +998,6 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile backdrop and drawer */}
     </>
   );
 }

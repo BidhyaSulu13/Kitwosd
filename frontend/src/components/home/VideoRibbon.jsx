@@ -89,7 +89,7 @@ function buildRail() {
   return { length, pathP, pathT };
 }
 
-/** Paint a crisp cover-cropped Kitwosd member or client card onto a 2D canvas. */
+// Draw a cover-cropped card image with badge and label onto a 2D canvas texture.
 function paintCardCanvas(canvas, img, item) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -132,13 +132,7 @@ function paintCardCanvas(canvas, img, item) {
   ctx.fillText(item.name, 34, TEX_H - 32);
 }
 
-/**
- * Scroll-driven Three.js 3D Video Ribbon (Vante-faithful):
- * - Driven strictly by scroll progress `p` (0..1), smoothed via `p += (target - p) * 0.09`
- * - No endless automatic loop: 8 Kitwosd cards enter along the bottom, sweep the near arc,
- *   wrap left, exit top-right, and the first 6 fly one-by-one into a calm 3x2 grid.
- * - Scrolling back reverses the entire flight cleanly.
- */
+// Three.js 3D card ribbon that sweeps cards along a curved path and settles them into a grid based on targetRef (0..1) and exitRef (0..1).
 export default function VideoRibbon({ targetRef, exitRef, active = true }) {
   const { homeRibbon, settings } = useContentSnapshot();
   const rawLimit = Number(settings?.heroRibbonLimit);
@@ -373,7 +367,7 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
           at(s, op, ot);
           up.copy(worldY).addScaledVector(ot, -worldY.dot(ot)).normalize();
           side.crossVectors(ot, up).normalize();
-          // Graceful banking roll as the ribbon sweeps through the 3D arc
+          // Slight banking roll along the curve
           const bank = Math.sin(s * 0.24) * 0.22;
           vp.copy(op)
             .addScaledVector(up, lv * CARD_H * Math.cos(bank))
@@ -396,20 +390,19 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
       const cs = Math.cos(tilt);
       const sn = Math.sin(tilt);
 
-      // Smooth entry fade-in + silky left-to-right exit sweep while "Welcome to KITWOSD" enters
+      // Fade cards in when settling into the grid, then sweep them out left-to-right
       const entryT = clamp(q / 0.28);
       const entryAlpha = entryT * entryT * (3 - 2 * entryT);
       // Order strictly left-to-right by column (c: 0 -> 2, with small row tie-breaker)
       const lrNorm = (g.c * 0.85 + g.r * 0.12) / 1.94;
       const exitStart = lrNorm * 0.36;
       const exitT = span(exitP, exitStart, exitStart + 0.64);
-      // Smooth sine-in-out / cubic glide rightward
       const sweepEase = exitT * exitT * (3 - 2 * exitT);
       const fadeT = span(exitT, 0.22, 0.96);
       const fadeEase = fadeT * fadeT * (3 - 2 * fadeT);
       const cardAlpha = entryAlpha * (1 - fadeEase);
 
-      // Magnetic 3D hover pop & pointer tilt once settled (no continuous idle loop)
+      // Apply 3D tilt on hover once cards are settled in the grid
       let targetHover = 0;
       let targetTiltX = 0;
       let targetTiltY = 0;
@@ -432,7 +425,6 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
       if (Math.abs(c.tiltX) < 0.0005 && targetTiltX === 0) c.tiltX = 0;
       if (Math.abs(c.tiltY) < 0.0005 && targetTiltY === 0) c.tiltY = 0;
 
-      // Glide smoothly from left to right with gentle 3D banking
       const posX = g.x + sweepEase * g.vw * 0.52;
       const posY = g.y + Math.sin(sweepEase * Math.PI) * g.h * 0.06;
       const exitBankY = -sweepEase * 0.42;
@@ -502,7 +494,7 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
           c.mat.uniforms.alpha.value = 1;
           if (c.mesh.visible) poseRibbon(c, head);
         } else if (c.i < GRID_COUNT) {
-          // Sequential left-to-right fill across the dynamic grid after the ribbon sweeps (0.50 -> 1.00)
+          // Stagger cards into their grid slots during the second half of the progress (0.50 -> 1.00)
           const staggerStep = GRID_COUNT > 1 ? 0.34 / (GRID_COUNT - 1) : 0;
           const st = RIB_B + (FILL_ORDER[c.i] ?? c.i) * staggerStep;
           const q = out(span(pp, st, st + 0.16));

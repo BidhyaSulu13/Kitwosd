@@ -7,7 +7,7 @@ export const SHEET_EASE = 'cubic-bezier(0.76, 0, 0.18, 1)';
 export const LINE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 export const EMBER_EASE_OUT = 'cubic-bezier(0, 0, 0.58, 1)';
 
-// Exact 7-circle ink-blot coordinates & stagger delays (ms) in 474x900 poster space
+// Ink-blot circle positions [x, y, delayMs] in 474x900 portrait space
 export const INK_CIRCLES = [
   [150, 330, 0],
   [340, 600, 120],
@@ -18,7 +18,7 @@ export const INK_CIRCLES = [
   [230, 470, 180],
 ];
 
-// Scaled 7-circle ink-blot coordinates & delays (ms) in 700x500 (aspect-[1.4]) landscape space
+// Ink-blot circle positions [x, y, delayMs] in 700x500 landscape space
 export const INK_CIRCLES_LANDSCAPE = [
   [221, 183, 0],
   [502, 333, 120],
@@ -55,7 +55,7 @@ export function computeClipInset(rect) {
 }
 
 /**
- * Trigger zero-opacity mask slides, clip reveals, and rule draws once a section enters view.
+ * Runs mask slides, clip reveals, and rule draws once a section enters view.
  */
 export function useMaskReveal(sectionRef, { immediate = false, triggerKey = '' } = {}) {
   useEffect(() => {

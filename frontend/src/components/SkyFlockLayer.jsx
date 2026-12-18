@@ -254,7 +254,7 @@ export default function SkyFlockLayer({
       popDelay: delayMs / 1000 + idx * 0.12,
     }));
 
-    // Random sky event state: waits until initial flock pops in, then triggers natural aerial beats
+    // Tracks occasional random events (flying V-pair or wind gust) after initial fade-in
     const eventState = {
       nextAt: performance.now() + delayMs + rand(2800, 5200),
       active: false,
@@ -285,7 +285,7 @@ export default function SkyFlockLayer({
       lastNow = now;
       const cur = cursorRef.current;
 
-      // Occasional randomized aerial events (swooping V-pair or cross-breeze gust)
+      // Trigger occasional swooping birds or wind gusts
       if (enableRandomEvents && !document.hidden) {
         if (!eventState.active && now >= eventState.nextAt) {
           if (Math.random() < 0.68) {
@@ -399,7 +399,7 @@ export default function SkyFlockLayer({
           : Math.max(-34, Math.min(34, (vy / Math.max(45, Math.abs(vx))) * 32 * s.dir));
         b.bank += (speedTilt - b.bank) * (1 - Math.exp(-10 * dt));
 
-        // Slow staggered pop-in curve after container animations complete
+        // Staggered fade-in after container animations finish
         const popRaw = Math.max(0, Math.min(1, (elapsedSec - b.popDelay) / 1.45));
         const popEase = 1 - (1 - popRaw) ** 3;
         const popScale = s.scale * (0.42 + 0.58 * popEase);

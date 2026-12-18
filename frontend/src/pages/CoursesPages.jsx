@@ -11,9 +11,7 @@ import { useContentSnapshot } from '../admin/contentStore';
 import { COURSE_DETAILS } from '../data/courseDetails';
 import { COURSES } from '../data/kitwosd';
 
-/**
- * Edu-kit Courses catalog page composing the editorial hero and interactive 3-col course grid.
- */
+/** Courses catalog page with hero and course grid. */
 export function CoursesPage() {
   return (
     <main className="relative bg-white pt-[var(--header-h)] text-[#0F172A]">
@@ -24,9 +22,7 @@ export function CoursesPage() {
   );
 }
 
-/**
- * Course detail page composing the editorial hero, 6-state showcase stage, curriculum body, and dialogs.
- */
+/** Course detail page with overview, showcase stage, curriculum, and syllabus/inquiry modals. */
 export function CourseDetailPage() {
   const { courseId } = useParams();
   const content = useContentSnapshot();

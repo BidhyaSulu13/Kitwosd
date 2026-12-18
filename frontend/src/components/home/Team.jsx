@@ -7,7 +7,7 @@ import { SectionHeader } from '../Primitives';
 const getTotal = () => TEAM_MEMBERS.length;
 const SLIDE_DURATION = 1400;
 const AUTOPLAY_WAIT = 2000;
-const SIDE_SCALE = 740 / 1240; // ~0.596774
+const SIDE_SCALE = 740 / 1240;
 const SIDE_BLUR_PX = 4.5;
 
 const MEMBER_THEMES = [
@@ -47,7 +47,7 @@ function bezierAxis(t, p1, p2) {
   return 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t;
 }
 
-/** Bisect cubic-bezier(0.51, 0, 0, 0.98) along `in1/in2` and return `out1/out2`. */
+// Solve a cubic-bezier curve by binary search.
 function solveBezier(value, in1, in2, out1, out2) {
   const v = clamp(value, 0, 1);
   let lo = 0;
@@ -116,15 +116,7 @@ const CARD_BASE_STYLE = {
 const DRAG_SURFACE_STYLE = { touchAction: 'pan-y' };
 const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 
-/**
- * Official Kitwosd Team section (03) featuring a single-progress continuous
- * portrait carousel inspired by the HalvenMotos hero:
- * - Huge background word behind the sharp centre card
- * - Blurred, scaled & elevated side cards peeking from the left/right edges
- * - Smooth 1400ms cubic-bezier(0.51, 0, 0, 0.98) transitions, 2000ms autoplay,
- *   queued arrow clicks, and 1:1 pointer drag with seamless velocity release
- * - Live interpolated room gradient & dot grid synced to `pos`
- */
+// Team section with a continuous draggable portrait carousel and auto-advance.
 export default function Team() {
   const sectionRef = useEmbersReveal();
   const stageRef = useRef(null);
@@ -159,7 +151,7 @@ export default function Team() {
     cardW: 340,
   });
 
-  /** Measure stage geometry once on mount/resize so animation frames stay layout-free. */
+  // Cache stage and card dimensions on mount/resize to avoid layout reads during animation.
   const measureStage = useCallback(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -175,7 +167,7 @@ export default function Team() {
     }
   }, []);
 
-  /** Render background gradient + every visible card from the single `pos` value (compositor-only). */
+  // Update stage gradient and card transforms directly from the current carousel position.
   const renderFrame = useCallback(() => {
     const eng = engineRef.current;
     const stage = stageRef.current;
@@ -203,7 +195,7 @@ export default function Team() {
       setActiveIndex(currentIdx);
     }
 
-    // Map each of the 6 unique DOM cards to its closest wrapped slot around `pos`
+    // Position each card at its closest wrapped slot around the current index
     for (let slideIdx = 0; slideIdx < getTotal(); slideIdx++) {
       const el = cardRefs.current[slideIdx];
       if (!el) continue;
@@ -359,7 +351,7 @@ export default function Team() {
     [startMove]
   );
 
-  // Lifecycle: ResizeObserver, initial render, autoplay, visibility & reduced-motion listeners
+  // Set up resize, tab visibility, and reduced-motion listeners
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -396,7 +388,7 @@ export default function Team() {
     };
   }, [clearAutoplay, measureStage, renderFrame, scheduleAutoplay, stopRaf]);
 
-  // Drag & swipe handlers (1:1 follow + 90ms velocity trail + inverse-ease continuation)
+  // Pointer drag and swipe handlers with velocity-based snapping
   const onPointerDown = (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     const eng = engineRef.current;
@@ -567,7 +559,7 @@ export default function Team() {
           description={ABOUT_SUMMARIES.company}
         />
 
-        {/* Single-Progress Immersive Carousel Stage */}
+        {/* Team carousel stage */}
         <div
           ref={stageRef}
           role="region"
@@ -578,14 +570,12 @@ export default function Team() {
           className="relative isolate mt-10 h-[560px] w-full overflow-hidden rounded-3xl border border-[#CBD5E1]/90 shadow-[0_34px_80px_-28px_rgba(15,23,42,0.22)] sm:h-[620px] lg:h-[660px]"
           style={INITIAL_STAGE_STYLE}
         >
-          {/* Layer 0: Radial white dot grid fading toward the floor */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[56%]"
             style={DOT_GRID_STYLE}
           />
 
-          {/* Layer 1: Ground contact shadow beneath the active centre card */}
           <div
             ref={floorShadowRef}
             aria-hidden="true"
@@ -593,7 +583,7 @@ export default function Team() {
             style={FLOOR_SHADOW_STYLE}
           />
 
-          {/* Layer 2: Continuous single-progress employee portrait cards */}
+          {/* Team member cards */}
           <div className="absolute inset-0 z-[2]">
             {TEAM_MEMBERS.map((member, idx) => (
               <div
@@ -635,7 +625,7 @@ export default function Team() {
             ))}
           </div>
 
-          {/* Layer 3: Interactive drag & swipe surface */}
+          {/* Drag/swipe overlay */}
           <div
             aria-hidden="true"
             onPointerDown={onPointerDown}
@@ -649,7 +639,7 @@ export default function Team() {
             style={DRAG_SURFACE_STYLE}
           />
 
-          {/* Layer 4: Stationary translucent bottom spec bar */}
+          {/* Active member info bar */}
           <section
             aria-label="Active team member details"
             className="absolute bottom-3 left-1/2 z-[4] w-[calc(100%-24px)] max-w-[1120px] -translate-x-1/2 rounded-2xl border border-[#E2E8F0]/90 bg-white/92 px-4 py-3 text-[#1D222B] shadow-[0_16px_40px_-16px_rgba(15,23,42,0.18)] backdrop-blur-md sm:bottom-5 sm:w-[calc(100%-48px)] sm:px-6 sm:py-3.5"

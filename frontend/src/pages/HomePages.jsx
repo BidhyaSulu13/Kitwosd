@@ -6,9 +6,7 @@ import Newsletter from '../components/home/Newsletter';
 import Services from '../components/home/Services';
 import Team from '../components/home/Team';
 
-/**
- * Full Kitwosd home landing page ordered in a bright daylight Royal Cobalt cadence.
- */
+/** Main landing page. */
 export default function HomePages({ onSelectSection }) {
   return (
     <main className="bg-[#F8FAFC] pt-[var(--header-h)]">

@@ -7,7 +7,7 @@ export const SHEET_EASE = 'cubic-bezier(0.65, 0, 0.2, 1)';
 export const LINE_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 export const STAGE_EASE_OUT = 'cubic-bezier(0, 0, 0.58, 1)';
 
-// Exact 7-circle ink-blot coordinates & stagger delays (ms) in 474x900 poster space
+// Ink-blot circle positions [x, y, delayMs] in 474x900 portrait space
 export const INK_CIRCLES = [
   [150, 330, 0],
   [340, 600, 120],
@@ -18,7 +18,7 @@ export const INK_CIRCLES = [
   [230, 470, 180],
 ];
 
-// Scaled 7-circle ink-blot coordinates & delays (ms) in 700x500 (aspect-[1.4]) landscape space
+// Ink-blot circle positions [x, y, delayMs] in 700x500 landscape space
 export const INK_CIRCLES_LANDSCAPE = [
   [221, 183, 0],
   [502, 333, 120],
@@ -55,7 +55,7 @@ export function computeClipInset(rect) {
 }
 
 /**
- * Trigger zero-opacity mask slides, clip reveals, and rule draws once a section enters view.
+ * Runs mask slides, clip reveals, and rule draws once a section enters view.
  */
 export function useMaskReveal(sectionRef, { immediate = false, triggerKey = '' } = {}) {
   useEffect(() => {
@@ -156,7 +156,7 @@ export function useServiceTransition() {
 }
 
 /**
- * Shared 7-circle ragged ink-blot reveal animation for landscape posters and galleries.
+ * Animates the 7-circle ink-blot mask reveal for landscape images.
  */
 export function useInkCircles(
   inkCirclesRef,
@@ -196,8 +196,8 @@ export function useInkCircles(
 }
 
 /**
- * Shared 3D card tilt, lift, ink-circle bloom, and optional OPEN ring cursor loop.
- * Sleeps automatically once all springs settle for zero idle CPU/GPU overhead.
+ * Handles 3D card tilt, lift, ink-circle hover bloom, and optional custom cursor.
+ * Stops the animation loop automatically once values settle.
  */
 export function useCardTilt({
   cursorRef = null,

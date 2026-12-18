@@ -7,9 +7,7 @@ import Hero from '../components/services/Hero';
 import { PaperGrainOverlay } from '../components/services/Effects';
 import { SERVICES } from '../data/kitwosd';
 
-/**
- * Services directory page composing the editorial hero, 3-col service grid, and Why Kitwosd section.
- */
+/** Services directory page with hero and service grid. */
 export function ServicesPage() {
   return (
     <main className="relative bg-[#F8FAFC] pt-[var(--header-h)] text-[#0F172A]">
@@ -20,9 +18,7 @@ export function ServicesPage() {
   );
 }
 
-/**
- * Service detail page composing the hero gallery carousel, offerings, FAQ, and sidebar.
- */
+/** Service detail page with gallery overview, offerings, and FAQ. */
 export function ServiceDetailPage() {
   const { serviceId } = useParams();
   const content = useContentSnapshot();

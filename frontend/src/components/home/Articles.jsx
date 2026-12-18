@@ -423,9 +423,7 @@ function PolaroidLineCarousel({
 }
 
 
-/**
- * Official Kitwosd News & Articles band (05) displaying live posts from kitwosd.com/blog.
- */
+// News & articles section with a draggable polaroid-style carousel.
 export default function Articles() {
   const navigate = useNavigate();
   const sectionRef = useEmbersReveal();

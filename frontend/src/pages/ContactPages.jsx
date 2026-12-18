@@ -107,10 +107,9 @@ function clampLayout(width, height) {
 }
 
 /**
- * Contact page presented as a realistic 3D Kitwosd Hardcover Leather Book:
- * - Unclasps the stitched strap, lifts & swings the two-sided cobalt leather cover 180°,
- *   then physically turns Page 01 (Google Map & Location) over around the center spine
- *   from the right stack onto the left cover while revealing Page 02 (Contact Form) underneath.
+ * Contact page presented as an interactive 3D hardcover book on desktop.
+ * Opening unlatches the clasp, swings the cover 180 deg, and flips Page 01 (map)
+ * onto the left side to reveal Page 02 (contact form) on the right.
  */
 export function ContactPage() {
   const reducedMotion = useReducedMotion();
@@ -187,24 +186,24 @@ export function ContactPage() {
     shell.style.setProperty('--kw-ly', `${(38 + s.ty * 34).toFixed(1)}%`);
     shell.style.setProperty('--kw-fl', P.glare.toFixed(3));
 
-    // Heavy two-sided leather cover
+    // Front hardcover
     cover.style.transform = `rotateY(${(-P.angle).toFixed(2)}deg)`;
     cover.style.zIndex = P.frontVisible ? '18' : '3';
 
-    // Magnetic stitched clasp strap
+    // Clasp strap
     if (claspRef.current) {
       claspRef.current.style.opacity = P.claspOpacity.toFixed(3);
       claspRef.current.style.transform = `translate3d(${P.claspSlideX.toFixed(2)}px, 0, 0)`;
     }
 
-    // Trailing parchment flyleaf directly behind the hardcover
+    // Trailing flyleaf behind the cover
     if (trailLeafRef.current) {
       trailLeafRef.current.style.opacity = P.trailVisible ? '0.96' : '0';
       trailLeafRef.current.style.transform = `rotateY(${(-P.trailAngle).toFixed(2)}deg)`;
     }
 
-    // REAL TURNING MAP PAGE (Page 01 flips 0° -> -180° around the center spine)
-    // Snaps to flat left:-pageW at settled 180° so Google Maps stays 100% subpixel crisp.
+    // Turning map page (flips 0 -> -180 deg around the spine).
+    // Snaps flat at settled 180 deg so the embedded Google Map stays crisp.
     const turnEl = turningPageRef.current;
     const backFaceEl = turningMapFaceRef.current;
     if (turnEl && backFaceEl) {
@@ -225,7 +224,7 @@ export function ContactPage() {
       }
     }
 
-    // Curved cylindrical light/shadow overlay across the turning paper sheet
+    // Page curl shading during turn
     if (curlFrontRef.current) {
       curlFrontRef.current.style.opacity = (P.pageCurlLight * 0.72).toFixed(3);
     }
@@ -233,7 +232,7 @@ export function ContactPage() {
       curlBackRef.current.style.opacity = (P.pageCurlLight * 0.65).toFixed(3);
     }
 
-    // Sweeping page shadow falling onto Page 02 underneath while cover & map page lift away
+    // Shadow cast onto Page 02 while cover and map page lift away
     if (pageShadowRef.current) {
       pageShadowRef.current.style.opacity = Math.max(P.coverCastShadow, P.pageCastShadow).toFixed(3);
     }
@@ -404,7 +403,7 @@ export function ContactPage() {
     <main className="h-[100svh] overflow-hidden bg-[#ECEFF4] pt-[var(--header-h)] text-[#0F172A]">
       <style>{BOOK_CSS}</style>
 
-      {/* Mobile / Tablet (< lg): Clean single-screen stacked card */}
+      {/* Mobile / Tablet: stacked card layout */}
       <section className="mx-auto flex h-full max-w-[660px] items-center px-4 py-4 sm:px-6 sm:py-6 lg:hidden">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.99 }}
@@ -424,7 +423,7 @@ export function ContactPage() {
         </motion.div>
       </section>
 
-      {/* Desktop (lg+): Realistic 3D Turning-Page Kitwosd Hardcover Leather Book */}
+      {/* Desktop: 3D turning-page book layout */}
       <section
         ref={stageRef}
         onPointerMove={handlePointerMove}
@@ -432,7 +431,6 @@ export function ContactPage() {
         className="relative mx-auto hidden h-full max-w-[1320px] overflow-hidden px-8 py-6 lg:block"
         style={{ perspective: '2200px' }}
       >
-        {/* Warm studio surface light */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_52%_at_50%_46%,rgba(255,255,255,0.78),rgba(34,64,154,0.05)_62%,transparent_88%)]"
@@ -459,7 +457,7 @@ export function ContactPage() {
             }}
             className={`absolute left-0 top-0 will-change-transform ${!open ? 'cursor-pointer' : ''}`}
           >
-            {/* RIGHT HARDCOVER BACK BOARD (symmetrical 7px leather rim around top/bottom/right) */}
+            {/* Right hardcover back board */}
             <div
               aria-hidden="true"
               className="kw-leather-back pointer-events-none absolute -bottom-[7px] -right-[7px] -top-[7px] left-0 z-[1] rounded-[3px_14px_14px_3px]"
@@ -474,7 +472,7 @@ export function ContactPage() {
               />
             </div>
 
-            {/* Right & Bottom Stacked Book-Block Page Edges */}
+            {/* Stacked page edges */}
             <div
               aria-hidden="true"
               className="kw-page-block-right pointer-events-none absolute -right-[4px] bottom-0 top-0 z-[2] w-[5px] rounded-r-[4px] border-l border-[#CBD5E1]"
@@ -484,7 +482,7 @@ export function ContactPage() {
               className="kw-page-block-bottom pointer-events-none absolute -bottom-[4px] left-0 right-0 z-[2] h-[5px] rounded-b-[4px] border-t border-[#CBD5E1]"
             />
 
-            {/* RIGHT PAGE: Page 02 — Direct Inquiry & 3D WebGL2 Plane */}
+            {/* Right page: contact form */}
             <div
               ref={rightPageRef}
               style={{
@@ -500,7 +498,7 @@ export function ContactPage() {
                 onStatusChange={setFormStatus}
                 bridgePulse={bridgePulse}
               />
-              {/* Soft page shadow cast onto Contact Us as cover & Map Page lift off */}
+              {/* Shadow cast onto contact form while cover/map page lift */}
               <div
                 ref={pageShadowRef}
                 aria-hidden="true"
@@ -508,7 +506,7 @@ export function ContactPage() {
               />
             </div>
 
-            {/* REAL 3D TURNING PAGE: Front Flyleaf -> flips 180° around spine -> Page 01 (Google Map) */}
+            {/* Turning page: flyleaf on front, map panel on back */}
             <div
               ref={turningPageRef}
               style={{
@@ -521,7 +519,7 @@ export function ContactPage() {
               }}
               className="absolute will-change-transform"
             >
-              {/* FRONT FACE OF TURNING PAGE (0° -> 90°: Crisp Ruled Flyleaf) */}
+              {/* Front face (0 -> 90 deg): flyleaf */}
               <div
                 style={{ backfaceVisibility: 'hidden' }}
                 className="absolute inset-0 overflow-hidden rounded-[2px_10px_10px_2px] border border-l-0 border-[#CBD5E1] bg-[#FAFBFD]"
@@ -563,7 +561,6 @@ export function ContactPage() {
                   </p>
                 </div>
 
-                {/* Moving cylindrical curl shading on front face during 0° -> 90° turn */}
                 <div
                   ref={curlFrontRef}
                   aria-hidden="true"
@@ -571,7 +568,7 @@ export function ContactPage() {
                 />
               </div>
 
-              {/* REVERSE FACE OF TURNING PAGE (90° -> 180°: Actual Page 01 Visit Kitwosd + Google Map!) */}
+              {/* Back face (90 -> 180 deg): map and location panel */}
               <div
                 ref={turningMapFaceRef}
                 style={{
@@ -588,7 +585,6 @@ export function ContactPage() {
                   isFormEngaged={isEngaged}
                   onStartMessage={triggerFormFocus}
                 />
-                {/* Moving cylindrical curl shading easing cleanly away as the Map Page settles onto the left board */}
                 <div
                   ref={curlBackRef}
                   aria-hidden="true"
@@ -597,7 +593,7 @@ export function ContactPage() {
               </div>
             </div>
 
-            {/* INTERMEDIATE PARCHMENT TURN LEAF (leads just ahead of Page 01 behind the hardcover) */}
+            {/* Intermediate turning leaf behind the hardcover */}
             <div
               ref={trailLeafRef}
               aria-hidden="true"
@@ -612,7 +608,7 @@ export function ContactPage() {
               className="kw-turn-leaf pointer-events-none absolute z-[15] rounded-[2px_10px_10px_2px] will-change-transform"
             />
 
-            {/* TWO-SIDED 3D COBALT HARDCOVER (width: pageW + 7 so rotated left rim is symmetric to the pixel) */}
+            {/* Two-sided 3D hardcover (width: pageW + 7 to match the back board rim) */}
             <div
               ref={coverRef}
               style={{
@@ -625,7 +621,7 @@ export function ContactPage() {
               }}
               className="pointer-events-none absolute will-change-transform"
             >
-              {/* FRONT OUTER HARDCOVER (0° -> 90°) */}
+              {/* Front outer cover (0 -> 90 deg) */}
               <div
                 style={{ backfaceVisibility: 'hidden' }}
                 className="kw-leather-front absolute inset-0 rounded-[3px_14px_14px_3px]"
@@ -783,7 +779,7 @@ export function ContactPage() {
                 </div>
               </div>
 
-              {/* REVERSE INNER COVER (90° -> 180°, cradles Page 01 symmetrically on the left side) */}
+              {/* Inner cover (90 -> 180 deg) */}
               <div
                 style={{
                   backfaceVisibility: 'hidden',
@@ -801,13 +797,12 @@ export function ContactPage() {
                   className="kw-brass-corner absolute bottom-0 right-0 h-5 w-5 rounded-br-[13px]"
                   style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }}
                 />
-                {/* Cream paper flyleaf lining + bottom stacked edge peek on left */}
                 <div className="kw-page-block-bottom absolute bottom-[3px] left-0 right-[6px] h-[5px] rounded-bl-[4px]" />
                 <div className="absolute inset-y-[7px] left-0 right-[7px] rounded-r-[9px] bg-[#F8FAFC] shadow-inner" />
               </div>
             </div>
 
-            {/* STITCHED COBALT LEATHER CLASP STRAP + SNAP FASTENER */}
+            {/* Clasp strap */}
             <div
               ref={claspRef}
               aria-hidden="true"
@@ -817,7 +812,7 @@ export function ContactPage() {
               <span className="relative h-3.5 w-3.5 rounded-full border border-[#E2E8F0] bg-gradient-to-br from-white via-[#94A3B8] to-[#334155] shadow-sm" />
             </div>
 
-            {/* CENTER BOOK SPINE VALLEY + ENGAGED CONTINUITY RIBBON */}
+            {/* Center book spine */}
             <div
               ref={spineRef}
               aria-hidden="true"

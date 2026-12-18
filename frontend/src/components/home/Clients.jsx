@@ -38,12 +38,7 @@ function buildClientThemes(list) {
   });
 }
 
-/**
- * High-End Marble Lazy-Susan Client Carousel:
- * - Continuous damped spring rotation (no stepped jitter, GPU-composited transforms only)
- * - Syne sculptural backdrop title + Space Grotesk editorial client typography
- * - Smooth CSS-composited pastel & ambient glow transitions
- */
+// Circular rotating client logo carousel with drag support and auto-advance.
 export default function Clients() {
   const content = useContentSnapshot();
   const CLIENT_THEMES = useMemo(() => buildClientThemes(content.clients), [content.clients]);
@@ -252,7 +247,7 @@ export default function Clients() {
         progressBarRef.current.style.transform = `scaleX(${Math.min(1, st.holdElapsed / HOLD_SEC).toFixed(3)})`;
       }
 
-      // Silky damped spring so both auto-turns and manual clicks glide smoothly
+      // Smoothly ease current rotation toward the target index
       if (reduced) {
         st.p = st.targetP;
       } else {
@@ -262,7 +257,7 @@ export default function Clients() {
 
       const m = st.metrics;
       if (m) {
-        // Keep p & targetP bounded cleanly
+        // Wrap position periodically so values don't grow indefinitely
         if (st.p > N * 10) {
           st.p -= N * 10;
           st.targetP -= N * 10;
@@ -290,18 +285,17 @@ export default function Clients() {
           }
         }
 
-        // Smoothly crossfade copy opacity near midpoint of turn
+        // Fade text slightly while rotating between clients
         const distFromSnap = Math.abs(st.p - Math.round(st.p));
         const copyOpacity = reduced ? 1 : Math.max(0.15, 1 - distFromSnap * 1.9);
         if (flavourRef.current) flavourRef.current.style.opacity = copyOpacity.toFixed(3);
         if (domainRef.current) domainRef.current.style.opacity = (copyOpacity * 0.78).toFixed(3);
 
-        // Rotate marble ring strictly via GPU transform
         if (ringRef.current) {
           ringRef.current.style.transform = `translate3d(${(m.cx - m.D / 2) * m.u}px, ${(m.cy - m.D / 2) * m.u}px, 0) rotate(${(st.p * STEP).toFixed(3)}deg)`;
         }
 
-        // Position 6 luxury ceramic/glass medallions around the lazy-susan
+        // Position each client medallion around the circular track
         for (let i = 0; i < N; i++) {
           let diff = (((i - st.p) % N) + N) % N;
           if (diff >= N / 2) diff -= N;
@@ -375,7 +369,6 @@ export default function Clients() {
         touchAction: 'pan-y',
       }}
     >
-      {/* Studio Ambient Luminous Halo (CSS-composited color transition) */}
       <div
         ref={glowRef}
         aria-hidden="true"
@@ -383,7 +376,6 @@ export default function Clients() {
         style={{ backgroundColor: CLIENT_THEMES[0].glow }}
       />
 
-      {/* Wavy SVG Texture */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-45"
@@ -394,7 +386,6 @@ export default function Clients() {
         }}
       />
 
-      {/* Centered Stage */}
       <div
         ref={stageRef}
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -405,7 +396,7 @@ export default function Clients() {
           className="pointer-events-none absolute left-0 top-0 rounded-full"
         />
 
-        {/* Precision-Milled Marble & Glass Lazy-Susan Ring */}
+        {/* Rotating background ring */}
         <div
           ref={ringRef}
           aria-hidden="true"
@@ -437,7 +428,6 @@ export default function Clients() {
           </svg>
         </div>
 
-        {/* Top-Left Compact Section Title */}
         <h2
           ref={titleRef}
           className="font-display pointer-events-none absolute z-[6] whitespace-nowrap font-bold leading-none tracking-[-0.025em] transition-colors duration-500"
@@ -446,7 +436,7 @@ export default function Clients() {
           Our Clients
         </h2>
 
-        {/* 6 Luxury Ceramic/Glass Client Medallions */}
+        {/* Client logo medallions */}
         {CLIENT_THEMES.map((client, i) => (
           <div key={client.id} className="contents">
             <div
@@ -508,7 +498,7 @@ export default function Clients() {
           </div>
         ))}
 
-        {/* Left-Side Editorial Copy (Plus Jakarta Sans / Inter) */}
+        {/* Active client details */}
         <div
           ref={eyebrowRef}
           className="font-display pointer-events-none absolute z-[6] flex items-center font-semibold uppercase tracking-[0.34em] transition-colors duration-500"
@@ -566,7 +556,6 @@ export default function Clients() {
         </a>
       </div>
 
-      {/* Soft Studio Vignette */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10"

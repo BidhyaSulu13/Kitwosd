@@ -12,7 +12,7 @@ import {
 import { ArrowRight } from '../Primitives';
 import { PaperGrainOverlay } from './Effects';
 
-/** Full-screen paper-grow editorial dialog for Why Kitwosd principles. */
+// Full-screen modal for Why Kitwosd principles
 export function ServiceDetailSheet({ activeSheet, sourceCardElRef, onClose }) {
   const sheetRef = useRef(null);
   const closeBtnRef = useRef(null);

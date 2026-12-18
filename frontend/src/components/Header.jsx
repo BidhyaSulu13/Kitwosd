@@ -162,7 +162,6 @@ export default function Header({
         scrolled ? 'is-scrolled' : ''
       }`}
     >
-      {/* Architectural Royal Cobalt top viewport accent rule */}
       <div
         aria-hidden="true"
         className={`h-[2px] w-full bg-gradient-to-r from-[#22409A] via-[#2563EB] to-[#0EA5E9] transition-opacity duration-300 ${
@@ -170,7 +169,7 @@ export default function Header({
         }`}
       />
 
-      {/* Top Utility Bar — collapses cleanly on scroll */}
+      {/* Top utility bar (collapses on scroll) */}
       <AnimatePresence initial={false}>
         {!scrolled && (
           <motion.div
@@ -189,7 +188,7 @@ export default function Header({
               <div className="kw-topbar-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
 
               <div className="relative z-10 flex items-center justify-between gap-2.5 border-b border-[#E2E8F0]/85 py-2 text-[11.5px] text-[#64748B] lg:gap-4 lg:text-[12.5px]">
-                {/* Left: Lalitpur Office Location with zero-truncation grid slide */}
+                {/* Office location */}
                 <a
                   href={siteInfo.mapUrl || SITE_INFO.mapUrl}
                   target="_blank"
@@ -217,7 +216,7 @@ export default function Header({
                   <span className="kw-trace" aria-hidden="true" />
                 </a>
 
-                {/* Right: Copyable Email & Copyable Support Number */}
+                {/* Copyable email and phone */}
                 <div className="flex shrink-0 items-center gap-2.5 lg:gap-4">
                   <button
                     type="button"
@@ -310,7 +309,6 @@ export default function Header({
         )}
       </AnimatePresence>
 
-      {/* Main Animated Navigation Bar */}
       <Navbar
         scrolled={scrolled}
         navItems={navItems}

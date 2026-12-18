@@ -116,7 +116,7 @@
     transition: opacity 0.35s ease;
   }
 
-  /* Pointer-tracked specular sheen across navbar shell */
+  /* Cursor-following highlight on navbar */
   .kw-spotlight {
     background: radial-gradient(
       320px circle at var(--mx) var(--my),
@@ -163,7 +163,7 @@
     opacity: 1;
   }
 
-  /* Single-color Royal Cobalt beam indicator driven by Motion layoutId */
+  /* Active nav item indicator (animated via Motion layoutId) */
   .kw-nav-beam {
     position: absolute;
     inset: 0;
@@ -280,7 +280,7 @@
     transform: translateX(115%);
   }
 
-  /* Two-state Embers-choreographed Kitwosd Hero stage */
+  /* Two-state hero stage */
   .kw-stage {
     --u: min(100vw / 1440, calc((100svh - var(--header-h)) / 720));
     --s: calc(100vw / 1440);
@@ -381,7 +381,7 @@
     transform: scale(1.05);
   }
 
-  /* Architectural daylight hairline grid & pointer-tracked card sheen */
+  /* Background grid and cursor-following card highlight */
   .kw-arch-grid {
     background-image:
       linear-gradient(to right, rgba(34, 64, 154, 0.055) 1px, transparent 1px),
@@ -489,7 +489,7 @@
     z-index: 1;
   }
 
-  /* Embers scroll-reveal initial states for whole-page choreography */
+  /* Initial hidden states before scroll-reveal */
   .kw-embers-section:not(.is-revealed) [data-embers="title"] {
     transform: translateY(-102%);
   }
@@ -617,7 +617,7 @@ p {
   text-wrap: pretty;
 }
 
-/* Leon Vasari–inspired editorial paper, mask-slide, 3D tilt, floor shadow, and ink-blot sheet transitions for /services */
+/* Services page styles and sheet transitions */
 
 .vasari-services-scope {
   --v-paper: #ECE8E0;
@@ -631,7 +631,7 @@ p {
   --v-sheet-ease: cubic-bezier(0.76, 0, 0.18, 1);
 }
 
-/* Subtle paper grain overlay (SVG fractalNoise multiply layer) */
+/* Paper grain overlay */
 .vasari-paper-grain {
   position: fixed;
   inset: 0;
@@ -649,7 +649,6 @@ p {
   opacity: 0.55;
 }
 
-/* Editorial labels & boxed badges */
 .vasari-lbl {
   font-family: var(--font-service);
   font-weight: 600;
@@ -668,7 +667,6 @@ p {
   border: 1px solid var(--v-rule);
 }
 
-/* Zero-opacity mask containers */
 .vasari-mask {
   overflow: hidden;
 }
@@ -682,7 +680,7 @@ p {
   display: flex;
 }
 
-/* Initial hidden state before scroll reveal (no opacity fades: pure transform) */
+/* Initial hidden state before scroll reveal (transform only, no opacity fade) */
 .vasari-reveal-pending [data-vasari-slide] {
   transform: translate3d(0, 108%, 0);
 }
@@ -696,7 +694,7 @@ p {
   clip-path: inset(100% 0 0 0 round 16px);
 }
 
-/* Card stage & 3D perspective wrapper */
+/* 3D card tilt wrapper */
 .vasari-card-wrap {
   position: relative;
   perspective: 1200px;
@@ -744,7 +742,6 @@ p {
   }
 }
 
-/* Corner play/open ring on cards */
 .vasari-play-ring {
   position: absolute;
   left: 14px;
@@ -774,7 +771,7 @@ p {
   color: #ffffff;
 }
 
-/* Custom floating pointer ring cursor for fine pointers over cards */
+/* Custom floating cursor over cards on desktop */
 .vasari-cursor {
   position: fixed;
   top: 0;
@@ -869,7 +866,7 @@ p {
   }
 }
 
-/* Full-screen paper-grow detail sheet */
+/* Full-screen detail sheet */
 .vasari-detail {
   position: fixed;
   inset: 0;
@@ -881,7 +878,7 @@ p {
   will-change: clip-path;
 }
 
-/* Route-level paper-grow transition overlay (sits just below fixed header z-50) */
+/* Route transition overlay (sits below fixed header z-50) */
 .vasari-route-sheet {
   position: fixed;
   inset: 0;

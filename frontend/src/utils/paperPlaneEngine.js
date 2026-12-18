@@ -1,4 +1,4 @@
-// 3D WebGL2 origami blueprint-hull folding and contrail flight engine for Kitwosd.
+// WebGL2 paper-plane folding and flight animation for the contact form.
 
 function rotAbout(p, a, u, th) {
   const vx = p[0] - a[0];
@@ -264,21 +264,21 @@ function buildPlane(W, H) {
     { ls: 0, a: [0, hh], d: R1, probe: [hw, hh], th: Math.PI, lift: 1.4, up: true },
   ]);
 
-  // Stage 2: outer edges fold inward along delta chord
+  // Stage 2: fold outer edges inward
   const b = Math.tan(Math.PI / 8);
   addStage([
     { ls: 1, a: [0, hh], d: norm(-b, -1), probe: [-hw, -hh * 0.2], th: Math.PI, lift: 3.2, up: true },
     { ls: 1, a: [0, hh], d: norm(b, -1), probe: [hw, -hh * 0.2], th: Math.PI, lift: 3.2, up: true },
   ]);
 
-  // Stage 3: fold hull in half along central keel
+  // Stage 3: fold in half along center crease
   const keel = (80 * Math.PI) / 180;
   addStage([
     { ls: 2, a: [0, 0], d: [0, 1], probe: [-hw, 0], th: keel, lift: 0, up: true },
     { ls: 2, a: [0, 0], d: [0, -1], probe: [hw, 0], th: keel, lift: 0, up: true },
   ]);
 
-  // Stage 4: deploy wings horizontally
+  // Stage 4: fold wings out horizontally
   const dk = Math.max(14, W * 0.1);
   const s3 = stages[2];
   const hingeL = rotAbout([-dk, 0, 0], s3.rots[0].axisA, s3.rots[0].axisU, s3.rots[0].th);
@@ -379,7 +379,7 @@ function drawRoundedRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-/** Render a clean front texture matching the actual Kitwosd Contact Form UI theme. */
+/** Renders the front texture of the paper plane to match the contact form UI. */
 export function drawBlueprintTexture(cv, W, H, dpr, data, to = 'Kitwosd', accent = '#22409A') {
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
@@ -388,7 +388,7 @@ export function drawBlueprintTexture(cv, W, H, dpr, data, to = 'Kitwosd', accent
 
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Clean white card background matching ContactForm
+  // White card background
   c.fillStyle = '#FFFFFF';
   c.fillRect(0, 0, W, H);
   c.strokeStyle = '#E2E8F0';
@@ -398,7 +398,7 @@ export function drawBlueprintTexture(cv, W, H, dpr, data, to = 'Kitwosd', accent
   const pad = Math.max(18, W * 0.065);
   const innerW = W - pad * 2;
 
-  // Brand pill + heading matching ContactForm header
+  // Header badge and title
   c.fillStyle = accent;
   c.beginPath();
   c.arc(pad + 10, pad + 10, 10, 0, Math.PI * 2);
@@ -423,7 +423,7 @@ export function drawBlueprintTexture(cv, W, H, dpr, data, to = 'Kitwosd', accent
   c.font = `400 ${Math.max(11, W * 0.026)}px Inter, ui-sans-serif, sans-serif`;
   c.fillText(`Message for ${to} · ${data.service || 'General'}`, pad, pad + 64);
 
-  // Two compact Contact Form-style field rows
+  // Input field rows
   const gap = 10;
   const colW = (innerW - gap) / 2;
   const boxH = 38;
@@ -453,7 +453,7 @@ export function drawBlueprintTexture(cv, W, H, dpr, data, to = 'Kitwosd', accent
   drawFieldBox(pad, yRow2 + 18, colW, boxH, 'CONTACT NUMBER', data.phone);
   drawFieldBox(pad + colW + gap, yRow2 + 18, colW, boxH, 'SELECT SERVICE', data.service);
 
-  // Clean Message card matching ContactForm textarea
+  // Message box
   const yMsg = yRow2 + boxH + 38;
   const msgH = Math.max(66, H - yMsg - pad - 60);
   c.fillStyle = '#334155';
@@ -473,7 +473,7 @@ export function drawBlueprintTexture(cv, W, H, dpr, data, to = 'Kitwosd', accent
     c.fillText(line, pad + 11, yMsg + 21 + idx * 18);
   });
 
-  // Royal blue bottom CTA matching "Send message" button
+  // Submit button
   const btnY = H - pad - 38;
   c.fillStyle = accent;
   drawRoundedRect(c, pad, btnY, innerW, 38, 10);
@@ -485,7 +485,7 @@ export function drawBlueprintTexture(cv, W, H, dpr, data, to = 'Kitwosd', accent
   c.fillText('Send message', W / 2, btnY + 23);
 }
 
-/** Draw clean light-blue Kitwosd tint for the back faces revealed during folding. */
+/** Renders the light-blue back texture revealed while folding. */
 export function drawBackFoilTexture(cv, W, H, dpr) {
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
@@ -524,7 +524,7 @@ void main(){
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
 
-/** Launch the WebGL2 3D blueprint-glider fold & telemetry contrail flight over the viewport. */
+/** Runs the WebGL2 paper-plane fold and flight animation over the viewport. */
 export function flyPaperPlane(rect, frontTex, backTex, onDone) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -706,7 +706,7 @@ export function flyPaperPlane(rect, frontTex, backTex, onDone) {
 
       tc.clearRect(0, 0, trail.width, trail.height);
 
-      // Soft ambient shadow beneath the lifting hull
+      // Shadow beneath the plane
       const c = xf(mul(pr, mv), [0, H * 0.05, 0]);
       const px = (c[0] * 0.5 + 0.5) * trail.width;
       const py = (0.5 - c[1] * 0.5) * trail.height;
@@ -725,7 +725,7 @@ export function flyPaperPlane(rect, frontTex, backTex, onDone) {
         tc.fill();
       }
 
-      // Dual-layer luminous sky-cyan + royal-cobalt telemetry contrail
+      // Dashed flight trail
       if (pts.length > 1) {
         const fadeTrail = 1 - clamp01((s - T.launch[1] + 0.05) / 0.45);
         tc.lineCap = 'round';

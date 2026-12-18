@@ -490,9 +490,7 @@ const getServiceSlides = () => SERVICES.map((service) => ({
   ),
 }));
 
-/**
- * Kitwosd Services band: interactive SqueezeCarousel showcasing all 5 core services.
- */
+// Services section with an expanding horizontal card carousel.
 export default function Services() {
   const sectionRef = useEmbersReveal();
   const serviceSlides = getServiceSlides();

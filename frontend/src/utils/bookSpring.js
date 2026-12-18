@@ -5,7 +5,7 @@ export const smoothstep = (edge0, edge1, x) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Settled rest state for the Kitwosd Hardcover Book spring simulation. */
+/** Returns the settled rest state for the book spring simulation. */
 export function createBookRestState(open) {
   const v = open ? 1 : 0;
   return {
@@ -21,12 +21,9 @@ export function createBookRestState(open) {
 }
 
 /**
- * Advances the physical spring kinematics by `ms` in <=5ms substeps:
- *  - Opening: clasp unlatches -> heavy cobalt hardcover swings 180° left ->
- *    trailing parchment leaf + Page 01 (Map Page) peel smoothly off the right stack
- *    and flip 180° around the spine onto the opened left board, uncovering Page 02 (Form).
- *  - Closing: Page 01 (Map Page) flips smoothly back right onto Page 02 ->
- *    trailing leaf & hardcover swing shut cleanly -> leather clasp snaps locked.
+ * Advances the book spring physics by `ms` in <=5ms substeps.
+ * Opening: clasp unlatches -> cover swings 180 deg -> trailing leaf and map page flip over to reveal the form.
+ * Closing: reverses the sequence back to locked.
  */
 export function stepBookSprings(S, open, ms) {
   let left = Math.min(ms, 80) / 1000;
@@ -35,12 +32,12 @@ export function stepBookSprings(S, open, ms) {
     const dt = Math.min(left, 0.005);
     left -= dt;
 
-    // 1. Leather clasp strap + snap stud
+    // 1. Clasp strap
     const claspTo = open || S.cover > 0.015 ? 1 : 0;
     S.vclasp += ((claspTo - S.clasp) * 155 - S.vclasp * 24) * dt;
     S.clasp += S.vclasp * dt;
 
-    // 2. Heavy padded cobalt hardcover (smooth velvet swing + gentle cushion at table)
+    // 2. Front hardcover
     const pagesHome = S.page < 0.36;
     const coverTo = open
       ? S.clasp > 0.38 || S.cover > 0.002
@@ -60,7 +57,7 @@ export function stepBookSprings(S, open, ms) {
       S.vc = S.vc < -0.14 ? -S.vc * 0.12 : 0;
     }
 
-    // 3. Intermediate turning parchment leaf between cover & map page for physical depth
+    // 3. Intermediate leaf between cover and map page
     const trailTo = open ? (S.cover > 0.18 || S.trail > 0.02 ? 1.02 : -0.02) : S.page < 0.72 ? -0.02 : 1.02;
     S.vt += ((trailTo - S.trail) * 15.5 - S.vt * 6.2) * dt;
     S.trail += S.vt * dt;
@@ -72,7 +69,7 @@ export function stepBookSprings(S, open, ms) {
       S.vt = S.vt < -0.1 ? -S.vt * 0.1 : 0;
     }
 
-    // 4. Actual Page 01 (Map Page) flipping 0° -> 180° around the center spine onto Left Cover
+    // 4. Page 01 (map page) flipping 0 -> 180 deg around the spine
     const pageTo = open
       ? S.cover > 0.26 || S.page > 0.015
         ? 1.018
@@ -109,7 +106,7 @@ export function stepBookSprings(S, open, ms) {
   return still;
 }
 
-/** Computes exact 3D cover & physical page-turn angles, camera settle, and shading values. */
+/** Computes 3D cover/page angles, camera framing, and shadow values from spring state. */
 export function poseBook(S, layout, lift = 0) {
   const { width, pageW } = layout;
   const coverP = clamp01(S.cover);
@@ -124,25 +121,25 @@ export function poseBook(S, layout, lift = 0) {
   const pageRad = (pageAngle * Math.PI) / 180;
   const cos = Math.cos(rad);
 
-  // Camera glides smoothly from centering the closed book to centering the open two-page spread
+  // Shift camera horizontally to stay centered as the book opens into a two-page spread
   const leftReach = Math.min(0, pageW * cos);
   const bx = width / 2 - (leftReach + pageW) / 2;
 
-  // Gentle studio camera pitch while closed eases smoothly flat onto the desk plane as cover opens
+  // Ease camera tilt flat as the cover opens
   const cameraPitch = (1 - smoothstep(0, 0.88, coverP)) * 7.5;
   const cameraRoll = (1 - smoothstep(0, 0.88, coverP)) * -1.1;
   const cameraScale = 0.945 + 0.055 * smoothstep(0, 0.9, coverP);
 
-  // Stitched leather clasp strap unlatches smoothly rightward then tucks behind the edge
+  // Clasp slides out to the right then fades behind the edge
   const claspU = clamp01(S.clasp);
   const claspSlideX = claspU <= 0.42 ? (claspU / 0.42) * 14 : 14 - ((claspU - 0.42) / 0.58) * 28;
   const claspOpacity = 1 - smoothstep(0.42, 0.9, claspU);
 
-  // Dynamic shadows cast onto inner pages as cover & map page turn overhead
+  // Shadows cast onto inner pages while cover and map page turn
   const coverCastShadow = Math.sin(rad) * (1 - smoothstep(105, 175, angle)) * 0.24;
   const pageCastShadow = Math.sin(pageRad) * (1 - smoothstep(115, 178, pageAngle)) * 0.28;
 
-  // Paper curl crest brightness peaking through 90° mid-turn and settling softly to 0 at rest
+  // Highlight along page curl peaking at 90 deg mid-turn
   const pageCurlLight = Math.sin(pageRad);
 
   return {

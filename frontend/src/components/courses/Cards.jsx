@@ -3,7 +3,7 @@ import { INK_CIRCLES_LANDSCAPE, useInkCircles } from '../../utils/pageTransition
 import { ArrowRight } from '../Primitives';
 import { TiltCardShell } from '../services/Effects';
 
-/** Interactive 3D tilt course card with ink-blot hover bloom for /courses. */
+// Course card with 3D tilt and ink-blot hover effect
 export function CourseCard({
   course,
   index,
@@ -188,7 +188,7 @@ export function CourseCard({
   );
 }
 
-/** 3D tilted hero poster with ink-blot reveal for /courses/:courseId. */
+// Course hero poster with 3D tilt and ink-blot reveal
 export function CoursePoster({ course, registerCard, onHoverCard, onLeaveCard }) {
   const surfaceRef = useRef(null);
   const shadowRef = useRef(null);
@@ -276,7 +276,7 @@ export function CoursePoster({ course, registerCard, onHoverCard, onLeaveCard })
   );
 }
 
-/** Interactive 3D tilt highlight card for CourseDetailPage sections. */
+// Highlight card used in course detail sections
 export function CourseHighlightCard({
   id,
   title,

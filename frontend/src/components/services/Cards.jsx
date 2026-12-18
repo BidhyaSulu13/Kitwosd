@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowRight } from '../Primitives';
 import { TiltCardShell } from './Effects';
 
-/** Interactive 3D tilt service card with ink-blot hover bloom for /services. */
+// Service card with 3D tilt and ink-blot hover effect
 export function ServiceCard({
   service,
   index,
@@ -172,7 +172,7 @@ export function ServiceCard({
   );
 }
 
-/** Interactive Kitwosd principle card opening the editorial detail sheet. */
+// Principle card that opens the detail modal
 export function WhyKitwosdCard({
   reason,
   index,
@@ -278,7 +278,7 @@ export function WhyKitwosdCard({
   );
 }
 
-/** Interactive 3D tilt offering card in ServiceDetailPage. */
+// Offering card with 3D tilt used on service detail pages
 export function OfferingCard({ offering, index, registerCard, onHoverCard, onLeaveCard }) {
   const surfaceRef = useRef(null);
   const shadowRef = useRef(null);

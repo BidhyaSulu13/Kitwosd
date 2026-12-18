@@ -15,12 +15,7 @@ const HERO_CAPTIONS = [
 const HERO_BRAND_LETTERS = ['K', 'I', 'T', 'W', 'O', 'S', 'D'];
 const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)];
 
-/**
- * Two-state Embers-choreographed Kitwosd Hero stage:
- * - State 1 (closed envelope): automatic VideoRibbon -> 3x2 grid cycle inside the backdrop
- * - Scoped wheel/swipe above the V-split envelope flaps transitions State 1 <-> State 2
- * - State 2 (opened envelope): camera pans to collaborative studio plate + 3 service cards
- */
+// Two-state hero section: State 1 shows the intro video ribbon and welcome headline; scrolling down opens State 2 with the studio overview.
 function Hero({ onSelectSection }) {
   // 'pre' | 'h1' | 'transitioning' | 's2'
   const [phase, setPhase] = useState('pre');
@@ -54,7 +49,7 @@ function Hero({ onSelectSection }) {
   const lockedRef = useRef(true);
   const stateRef = useRef('h1'); // logical target: 'h1' | 's2'
   const ribbonTargetRef = useRef(0.15); // automatic 0..1 progress inside State 1
-  const ribbonExitRef = useRef(0); // 0 -> 1 staggered dissolve of 3-2-1 cards into Welcome headline
+  const ribbonExitRef = useRef(0); // 0..1 progress for cards exiting into the welcome headline
   const welcomeRef = useRef(null);
   const welcomeRingRef = useRef(null);
   const welcomeFlareRef = useRef(null);
@@ -93,9 +88,7 @@ function Hero({ onSelectSection }) {
     return id;
   }, []);
 
-  /**
-   * GPU-composited camera arc panning & cross-dissolving between plate-h1 and plate-s2.
-   */
+  // Cross-fade and pan between the State 1 and State 2 background plates.
   const runCamera = useCallback(
     (forward, delay, duration) => {
       const p1 = plateH1Ref.current;
@@ -136,7 +129,7 @@ function Hero({ onSelectSection }) {
     [trackAnim]
   );
 
-  /** Play Hero entrance choreography (initial load & reverse return). */
+  // Animate hero elements in on load or when returning from State 2.
   const playHeroIn = useCallback(
     (baseOffset = 0, includeInitialChrome = true) => {
       if (includeInitialChrome) {
@@ -209,7 +202,7 @@ function Hero({ onSelectSection }) {
     [trackAnim]
   );
 
-  /** Transition State 1 (Hero) -> State 2 (Showcase) smoothly in ~1.25s. */
+  // Transition from State 1 (hero) to State 2 (showcase).
   const goS2 = useCallback(() => {
     if (lockedRef.current || stateRef.current === 's2') return;
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -331,7 +324,7 @@ function Hero({ onSelectSection }) {
     }, 1260);
   }, [cancelAllAnims, clearTimers, runCamera, schedule, trackAnim]);
 
-  /** Transition State 2 -> State 1 (Hero) smoothly in ~1.25s. */
+  // Transition from State 2 (showcase) back to State 1 (hero).
   const goH1 = useCallback(() => {
     if (lockedRef.current || stateRef.current === 'h1') return;
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -395,7 +388,7 @@ function Hero({ onSelectSection }) {
     }, 1320);
   }, [cancelAllAnims, clearTimers, playHeroIn, runCamera, schedule, trackAnim]);
 
-  // Initial Load Sequence + Automatic Ribbon-to-Grid Cycle strictly inside State 1 (closed envelope)
+  // Run the initial load sequence and State 1 ribbon-to-grid intro animation
   useEffect(() => {
     const stage = stageRef.current;
     const reduced = prefersReducedMotion();
@@ -420,7 +413,7 @@ function Hero({ onSelectSection }) {
       WELCOME_START_SEC + WELCOME_DURATION
     );
     const CURVE_STEPS = 120;
-    // Smooth cinematic speed ramp: glides through the near arc, then eases cleanly into the 3-2-1 settle
+    // Precomputed speed curve so the ribbon slows down near the center before settling
     const timeAtC = [0];
     for (let i = 1; i <= CURVE_STEPS; i++) {
       const c = (i - 0.5) / CURVE_STEPS;
@@ -526,7 +519,7 @@ function Hero({ onSelectSection }) {
           ribbonExitRef.current = 0;
         }
 
-        // Overlap wing entrance smoothly as the final 3-2-1 cards settle
+        // Start animating the side wings as the cards finish settling
         if (cycleSec > WING_START_SEC) {
           wingSec = Math.min(WING_DURATION, cycleSec - WING_START_SEC);
           wingFocus = wingSec / WING_DURATION;
@@ -539,7 +532,7 @@ function Hero({ onSelectSection }) {
             ? Math.min(1, (cycleSec - WELCOME_START_SEC) / WELCOME_DURATION)
             : 0;
         const welcomeEase = 1 - (1 - welcomeRaw) ** 4;
-        // Convergence shockwave ring & optical flare triggered as the 6 cards implode into center
+        // Expanding ring and glow effect behind the welcome headline
         const burstRaw =
           cycleSec > EXIT_START_SEC + 0.35
             ? Math.min(1, (cycleSec - (EXIT_START_SEC + 0.35)) / 0.95)
@@ -630,7 +623,7 @@ function Hero({ onSelectSection }) {
           wingRInnerRef.current.style.setProperty('--wing-p', barScale);
         }
 
-        // Masked line-by-line drop animation for Kitwosd's left-wing statement
+        // Reveal left-wing headline lines one by one
         const lineStarts = [0.0, 0.1, 0.2, 0.34, 0.48];
         wingLineRefs.current.forEach((el, idx) => {
           if (!el) return;
@@ -642,7 +635,7 @@ function Hero({ onSelectSection }) {
           el.style.transform = u >= 0.999 ? 'none' : `translate3d(0, ${dropY}%, 0)`;
         });
 
-        // Sequential 1 -> 2 -> 3 popup animation for the right-wing capability cards
+        // Reveal right-wing capability cards in sequence
         const itemStarts = [0.12, 0.38, 0.64];
         wingItemRefs.current.forEach((el, idx) => {
           if (!el) return;
@@ -674,18 +667,14 @@ function Hero({ onSelectSection }) {
     };
   }, [cancelAllAnims, clearTimers, playHeroIn, schedule]);
 
-  // Scoped wheel & touch switcher: active inside the Hero stage ABOVE the V-split envelope flaps
+  // Handle wheel, keyboard, and touch navigation between State 1 and State 2
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     const isBlockedByOverlay = () => document.body.style.overflow === 'hidden';
 
-    /**
-     * Returns true only when (clientX, clientY) is inside the Hero section
-     * and strictly ABOVE the white V-split envelope flaps at any breakpoint.
-     * Mirrors the exact SVG polygon edges: (0,35) -> (720,395) -> (1440,35) in viewBox 1440x420.
-     */
+    // Only capture scroll/swipe when the pointer is inside the hero and above the V-shaped bottom flaps (matches the 1440x420 SVG polygon).
     const isInHeroScrollZone = (clientX, clientY) => {
       const stageRect = stage.getBoundingClientRect();
       if (
@@ -828,7 +817,7 @@ function Hero({ onSelectSection }) {
       aria-label="Kitwosd showcase"
       className={`kw-stage relative h-[calc(100svh-var(--header-h))] max-h-[660px] min-h-[540px] w-full overflow-hidden border-b border-[#E2E8F0] bg-[#EFF6FF] sm:max-h-[760px] sm:min-h-[600px] lg:max-h-none lg:min-h-[440px] ${stageStateClass}`}
     >
-      {/* Layer 0: Clean Animated Architectural Daylight Backdrop */}
+      {/* Background gradient and grid */}
       <div
         aria-hidden="true"
         className="kw-aura-breath pointer-events-none absolute inset-0"
@@ -842,7 +831,7 @@ function Hero({ onSelectSection }) {
         className="kw-arch-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_82%_74%_at_50%_40%,#000_25%,transparent_100%)]"
       />
 
-      {/* Layer 2: Section 2 Plate */}
+      {/* State 2 background photo */}
       <img
         ref={plateS2Ref}
         src={MEDIA.tableCollab}
@@ -851,7 +840,7 @@ function Hero({ onSelectSection }) {
         className="kw-plate-s2 pointer-events-none absolute inset-0 h-full w-full origin-center object-cover object-center"
       />
 
-      {/* Layer 3: Bright Daylight Sky-Alabaster Editorial Shade (veils background photos while keeping ribbon cards crisp) */}
+      {/* Light overlay to keep foreground text readable */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -861,7 +850,7 @@ function Hero({ onSelectSection }) {
         }}
       />
 
-      {/* Layer 3B: Architectural V-Chevron Beams (visible throughout closed-envelope State 1) */}
+      {/* Decorative V-shaped accent lines (State 1 only) */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 760"
@@ -923,7 +912,7 @@ function Hero({ onSelectSection }) {
         />
       </svg>
 
-      {/* Layer 3C: Living Daylight Sky Flock shown softly after Hero intro finishes */}
+      {/* Background bird flock animation after intro settles */}
       <SkyFlockLayer
         containerRef={stageRef}
         variant="hero"
@@ -933,7 +922,7 @@ function Hero({ onSelectSection }) {
         className="z-[3]"
       />
 
-      {/* Layer 1: Automatic VideoRibbon -> 3x2 Grid inside State 1 (renders crisp above the background veil) */}
+      {/* State 1 3D video ribbon canvas */}
       <div
         ref={plateH1Ref}
         aria-hidden="true"
@@ -942,7 +931,7 @@ function Hero({ onSelectSection }) {
         <VideoRibbon targetRef={ribbonTargetRef} exitRef={ribbonExitRef} active={phase !== 's2'} />
       </div>
 
-      {/* Layer 1B: Centered "Welcome to KITWOSD" headline revealed cleanly after the 3-2-1 cards dissolve */}
+      {/* Centered welcome headline shown after the ribbon cards exit */}
       <div
         aria-hidden={phase === 's2'}
         className={`pointer-events-none absolute inset-x-0 top-[7%] z-[25] flex justify-center px-4 text-center transition-opacity duration-300 sm:top-[12%] lg:z-[5] lg:top-[21%] ${
@@ -1074,18 +1063,16 @@ function Hero({ onSelectSection }) {
         </div>
       </div>
 
-      {/* Layer 4: Foreground Box (V-Split Flanks + Wax-Seal Logo Emblem at the V Apex) */}
+      {/* Bottom V-shaped overlay flaps and centered logo */}
       <div
         ref={fgRef}
         className="kw-fg pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[58%] overflow-hidden sm:h-[56%] lg:h-[min(100%,calc(720*var(--s)))]"
       >
-        {/* Mobile/Tablet lower frosted apron beneath the elevated V-flanks */}
         <div
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-[120px] bg-gradient-to-b from-[#DBEAFE]/92 to-[#EFF6FF]/96 sm:h-[86px] lg:hidden"
         />
 
-        {/* Left V-Split Frosted Architectural Flank */}
         <div
           ref={flankLRef}
           aria-hidden="true"
@@ -1105,7 +1092,6 @@ function Hero({ onSelectSection }) {
           </svg>
         </div>
 
-        {/* Right V-Split Frosted Architectural Flank */}
         <div
           ref={flankRRef}
           aria-hidden="true"
@@ -1125,7 +1111,6 @@ function Hero({ onSelectSection }) {
           </svg>
         </div>
 
-        {/* Wax-Seal Logo Emblem anchored directly over the V apex */}
         <div
           ref={wordRef}
           className="absolute inset-x-0 bottom-[126px] z-10 flex items-center justify-center sm:bottom-[92px] lg:bottom-[4.5%]"
@@ -1141,10 +1126,10 @@ function Hero({ onSelectSection }) {
         </div>
       </div>
 
-      {/* Layer 5: State 1 (Hero) UI — side wings aligned with navbar edges + bottom caption bar */}
+      {/* State 1 UI: desktop side columns and bottom service bar */}
       <div className="kw-hero-ui pointer-events-none absolute inset-0 z-20 flex flex-col justify-end px-4 pb-3.5 pt-5 sm:px-6 sm:pb-4 sm:pt-7 lg:px-10 lg:py-0">
         <div className="hidden lg:relative lg:mx-auto lg:block lg:h-full lg:w-full lg:max-w-[1340px]">
-          {/* Left Wing: High-Impact Architectural Headline & CTAs (lg+ only) */}
+          {/* Left column: headline and CTAs (desktop) */}
           <div
             ref={wingLRef}
             className={`lg:absolute lg:left-0 lg:top-[11%] lg:w-[22%] lg:max-w-[280px] transition-opacity duration-300 ${
@@ -1221,7 +1206,7 @@ function Hero({ onSelectSection }) {
           </div>
         </div>
 
-          {/* Right Wing: Kinetic Studio Capability Matrix (lg+ only) */}
+          {/* Right column: capability links (desktop) */}
           <div
             ref={wingRRef}
             className={`lg:absolute lg:right-0 lg:top-[11%] lg:w-[22%] lg:max-w-[280px] transition-opacity duration-300 ${
@@ -1331,7 +1316,7 @@ function Hero({ onSelectSection }) {
           </div>
         </div>
 
-        {/* Bottom 4 Interactive Pillars — full-width 2x2 hairline dock on <lg, mirrored 2-wing V-split bar on lg+ */}
+        {/* Bottom quick-jump pillars */}
         <div className="pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/96 shadow-[0_16px_38px_-18px_rgba(15,23,42,0.18)] lg:absolute lg:inset-x-0 lg:bottom-[calc(18*var(--u))] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:px-[calc(38*var(--u))] lg:shadow-none">
           <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-36 xl:gap-48">
             {HERO_CAPTION_WINGS.map((pair, wingIdx) => (
@@ -1380,7 +1365,7 @@ function Hero({ onSelectSection }) {
         </div>
       </div>
 
-      {/* Layer 7: State 2 (Showcase) UI — collision-proof flow stack at every viewport */}
+      {/* State 2 UI: studio overview and milestone stats */}
       <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between gap-3 overflow-y-auto px-3.5 pb-3.5 pt-4 sm:gap-4 sm:px-6 sm:pb-6 sm:pt-8 lg:block lg:overflow-visible lg:p-0">
         <div
           ref={s2CardRef}
@@ -1433,7 +1418,6 @@ function Hero({ onSelectSection }) {
           </div>
         </div>
 
-        {/* Right/Bottom Studio & Edu-kit Snapshot Panel */}
         <div
           ref={s2PanelRef}
           className="kw-s2-ui pointer-events-auto overflow-hidden rounded-2xl border border-[#CBD5E1]/90 bg-white/96 shadow-[0_26px_64px_-22px_rgba(15,23,42,0.22)] lg:absolute lg:bottom-[calc(44*var(--u))] lg:right-[calc(44*var(--u))] lg:w-[clamp(360px,calc(540*var(--u)),600px)]"

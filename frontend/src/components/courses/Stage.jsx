@@ -3,7 +3,7 @@ import { clamp, lerp, prefersReducedMotion } from '../../utils/pageTransitions';
 
 const STATE_COUNT = 6; // States 0..5
 const LAST_FRAME_IDX = STATE_COUNT - 1;
-const PHASE_DURATION_SEC = 1.65; // Crisp continuous visual motion across phases
+const PHASE_DURATION_SEC = 1.65; // Seconds per transition phase
 const FRAME_HOLD_SEC = 1.5; // Hold on first (0) and last (5) frames
 
 const smooth01 = (t) => {
@@ -47,7 +47,7 @@ function buildStates(vw, vh, course, details) {
   const dunesTopFrame = isPort ? 355 : 375;
   const down = BELOW - dunesTopFrame + 50;
 
-  // 6 item resting hero spots (tucked into layered dunes)
+  // State 0: resting positions tucked into the background hills
   const heroItems = isPort
     ? [
         { x: sx(76), y: 455, w: 96, r: -8 },
@@ -563,7 +563,7 @@ export default function CourseShowcaseStage({ course, details }) {
     return () => window.removeEventListener('resize', onResize);
   }, [rebuildModel]);
 
-  // Single continuous requestAnimationFrame loop — pauses cleanly on first & last frame
+  // Main animation loop; pauses briefly on the first and last frames
   useEffect(() => {
     let rafId = 0;
     lastNowRef.current = performance.now();
@@ -602,7 +602,7 @@ export default function CourseShowcaseStage({ course, details }) {
         const baseIdx = Math.floor(pos) % STATE_COUNT;
         const nextIdx = (baseIdx + 1) % STATE_COUNT;
         const rawT = pos - Math.floor(pos);
-        // C1-smooth pacing: pauses at frame 0 and frame 5 (last), zero pauses between 1..4
+        // Smooth easing at the start/end frames, linear flow through middle frames
         const flowT = reduced
           ? 0
           : baseIdx === 0
@@ -614,7 +614,7 @@ export default function CourseShowcaseStage({ course, details }) {
                 : rawT;
         const f = interpolateStates(model.states[baseIdx], model.states[nextIdx], flowT);
 
-        // 3 cohesive story acts synced to the 6-state timeline for ~3.5-4s reading windows
+        // 3 story chapters synced to the 6-state timeline
         const actStates = [
           // Act 0 (Foundation: spans States 0..1)
           pos >= 5.65
@@ -767,7 +767,7 @@ export default function CourseShowcaseStage({ course, details }) {
           background: 'linear-gradient(180deg, #F8FAFC 0%, #EFF6FF 52%, #DBEAFE 100%)',
         }}
       >
-        {/* Flat theme colour fields (States 2-4 soft cobalt mist, State 5 warm editorial paper) */}
+        {/* Background color layers for states 2-4 and state 5 */}
         <div
           ref={bgFieldRef}
           aria-hidden="true"
@@ -789,7 +789,7 @@ export default function CourseShowcaseStage({ course, details }) {
           }}
         />
 
-        {/* Layer z-3: Course Headline, Giant CRAFTED Wordmark, Outcome Wordmark */}
+        {/* Headline and background wordmarks */}
         <h2
           ref={headlineRef}
           className="pointer-events-none absolute left-0 top-0 z-[3] m-0 origin-top-left font-service font-semibold leading-[0.9] tracking-[-0.03em] text-[#22409A]"
@@ -816,7 +816,7 @@ export default function CourseShowcaseStage({ course, details }) {
           {course.label}
         </div>
 
-        {/* Layer z-4: Rolling Royal Cobalt & Slate architectural hills */}
+        {/* Background hills */}
         <div
           ref={dunesRef}
           aria-hidden="true"
@@ -843,7 +843,7 @@ export default function CourseShowcaseStage({ course, details }) {
           </svg>
         </div>
 
-        {/* Layer z-5: 6 Named Course Modules & Labels */}
+        {/* Course module cards and labels */}
         {modules.map((mod, i) => (
           <div
             key={`${mod}-${i}`}
@@ -877,7 +877,7 @@ export default function CourseShowcaseStage({ course, details }) {
           </div>
         ))}
 
-        {/* Layer z-6: Cobalt Distilled Drop */}
+        {/* Animated drop */}
         <div
           ref={dropRef}
           aria-hidden="true"
@@ -893,7 +893,7 @@ export default function CourseShowcaseStage({ course, details }) {
           </svg>
         </div>
 
-        {/* Layer z-7: Translucent Glass Funnel */}
+        {/* Glass funnel */}
         <div
           ref={funnelRef}
           aria-hidden="true"
@@ -928,7 +928,7 @@ export default function CourseShowcaseStage({ course, details }) {
           </svg>
         </div>
 
-        {/* Layers z-8..11: 3 Travertine-Slate Plinths, 3 Outcome Vessels & Lids */}
+        {/* Outcome pedestals, containers, and lids */}
         {[0, 1, 2].map((k) => {
           const zPlinth = k === 1 ? 'z-[10]' : 'z-[8]';
           const zTin = k === 1 ? 'z-[11]' : 'z-[9]';
@@ -988,7 +988,7 @@ export default function CourseShowcaseStage({ course, details }) {
           );
         })}
 
-        {/* Layer z-12: Cobalt & Sky Geometric Botanical Corner Clusters */}
+        {/* Decorative corner shapes */}
         <div
           ref={flowerLeftRef}
           aria-hidden="true"
@@ -1019,7 +1019,7 @@ export default function CourseShowcaseStage({ course, details }) {
           </svg>
         </div>
 
-        {/* Integrated Animated Story Narrative / Topic synced to the stage timeline */}
+        {/* Story chapter overlay synced to the timeline */}
         <div
           aria-live="off"
           className="pointer-events-none absolute left-5 top-5 z-[4] max-w-[240px] sm:left-10 sm:top-8 sm:max-w-[330px] lg:left-12 lg:top-9"

@@ -54,7 +54,7 @@ async function submitContactRequest(form) {
   });
 }
 
-/** Branded contact form that folds into a 3D WebGL2 paper plane on submit and flies off with a dotted contrail. */
+// Contact form that folds into a 3D paper plane animation on submit.
 export default function ContactForm({
   onFocusFieldChange,
   onStatusChange,
@@ -309,7 +309,7 @@ export default function ContactForm({
             </div>
 
             <form onSubmit={handleSubmit} className="mt-2 space-y-2 sm:mt-3 sm:space-y-2">
-              {/* Failed delivery notice shown right after string cut recovery */}
+              {/* Submission error banner */}
               <AnimatePresence>
                 {status === 'failed' && (
                   <motion.div
@@ -330,7 +330,6 @@ export default function ContactForm({
                 )}
               </AnimatePresence>
 
-              {/* Row 1: Your Name + Your Email */}
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
                 <motion.div
                   initial={{ opacity: 0, y: 14 }}
@@ -389,7 +388,6 @@ export default function ContactForm({
                 </motion.div>
               </div>
 
-              {/* Row 2: Contact Number + Select Service */}
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
                 <motion.div
                   initial={{ opacity: 0, y: 14 }}
@@ -493,7 +491,6 @@ export default function ContactForm({
                 </motion.div>
               </div>
 
-              {/* Message */}
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -521,7 +518,6 @@ export default function ContactForm({
                 />
               </motion.div>
 
-              {/* File (PDF attachment) */}
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -590,7 +586,7 @@ export default function ContactForm({
                 </div>
               </motion.div>
 
-              {/* Human verification checkbox (timed check, zero puzzle) */}
+              {/* Simple timed human-verification checkbox */}
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}

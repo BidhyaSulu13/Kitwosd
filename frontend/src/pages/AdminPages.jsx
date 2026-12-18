@@ -456,7 +456,7 @@ function Overview({ content, onSelect }) {
 
   return (
     <div className="space-y-5">
-      {/* Header + Quick Actions Bar (Option 3) */}
+      {/* Header and quick actions */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white px-6 py-5 shadow-xs">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#22409A]">Command Center</p>
@@ -507,7 +507,7 @@ function Overview({ content, onSelect }) {
         </div>
       </div>
 
-      {/* Two-Column Action Queue (Option 1 layout + Option 3 crisp white style) */}
+      {/* Pending applicants and upcoming activity */}
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-7">
           <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
@@ -616,7 +616,7 @@ function Overview({ content, onSelect }) {
         </div>
       </div>
 
-      {/* Compact Quick-Jump Bar */}
+      {/* Quick jump links */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-3.5 shadow-xs">
         <span className="text-xs font-extrabold uppercase tracking-[.16em] text-slate-400">Quick jump</span>
         <div className="flex flex-wrap gap-2">
@@ -1984,7 +1984,7 @@ export function AdminDashboard() {
     <div className="kw-glass-app px-3 py-4 sm:px-6 lg:px-10" data-theme="light">
       <style>{glassStyles}</style>
 
-      {/* Floating Pill Top Bar */}
+      {/* Top bar */}
       <header className="kw-glass-pill sticky top-0 z-30 mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-full bg-[var(--kw-surface)] px-4 py-2">
         <div className="flex items-center gap-2.5">
           <button
@@ -2113,16 +2113,15 @@ export function AdminDashboard() {
         </div>
       </header>
 
-      {/* Main Spatial Workspace */}
+      {/* Main workspace */}
       <div className="mx-auto flex max-w-[1440px] gap-4">
-        {/* Collapsible Frosted Sidebar */}
+        {/* Sidebar */}
         <aside
           className={`kw-glass-pill fixed inset-y-4 left-3 z-40 rounded-3xl transition-all duration-300 lg:sticky lg:top-[84px] lg:z-10 lg:h-[calc(100svh-104px)] ${
             mobileOpen ? 'w-[260px] translate-x-0 p-3' : '-translate-x-[120%] lg:translate-x-0'
           } ${sidebarOpen ? 'lg:w-[260px] lg:p-3 lg:opacity-100' : 'lg:w-0 lg:overflow-hidden lg:border-0 lg:p-0 lg:opacity-0'}`}
         >
           <div className="flex h-full w-[234px] flex-col">
-            {/* Grouped Navigation */}
             <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               {navGroups.map((group, gIdx) => (
                 <div key={gIdx} className="space-y-0.5">
@@ -2158,7 +2157,6 @@ export function AdminDashboard() {
               ))}
             </nav>
 
-            {/* Bottom Utility Items */}
             <div className="mt-3 space-y-1 border-t border-[var(--kw-line)] pt-3">
               <button
                 type="button"
@@ -2195,7 +2193,7 @@ export function AdminDashboard() {
           />
         )}
 
-        {/* Frosted Glass Stage */}
+        {/* Main content panel */}
         <main className="kw-glass-stage min-w-0 flex-1 p-5 sm:p-8">
           <button
             onClick={() => setMobileOpen((open) => !open)}
@@ -2218,7 +2216,7 @@ export function AdminDashboard() {
         </main>
       </div>
 
-      {/* Command Search Modal */}
+      {/* Search modal */}
       {searchOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/40 px-4 pt-[14vh] backdrop-blur-sm">
           <div className="absolute inset-0" onClick={() => setSearchOpen(false)} />

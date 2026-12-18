@@ -408,10 +408,7 @@ const getCourseSlides = () => COURSES.map((course) => ({
   duration: course.duration,
 }));
 
-/**
- * Edu-kit Courses section (04) featuring an interactive 3D Coverflow carousel
- * across all 6 official Kitwosd training tracks.
- */
+// Edu-kit courses section with a 3D coverflow carousel.
 export default function Courses() {
   const sectionRef = useEmbersReveal();
   const courseSlides = getCourseSlides();

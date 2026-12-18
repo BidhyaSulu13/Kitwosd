@@ -78,7 +78,7 @@ export async function deleteItem(request, collection, itemId) {
 }
 
 export async function createContactInquiry(body) {
-  // Loaded lazily to keep request validation close to the route handler.
+  // Import here to keep the store lookup scoped to this handler.
   const { appendInboxItem } = await import('../services/contentStore.js');
   const inquiry = {
     name: String(body?.name || '').trim(),

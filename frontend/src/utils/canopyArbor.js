@@ -60,15 +60,8 @@ function buildTerrainMap(w = 100, h = 129) {
 }
 
 /**
- * Create paired 8x7 sprite atlases (1280x1120) matching the Lilac Arbor brief:
- * - Row 0: peach grapes & pink blossoms
- * - Row 1: pink & rose blossoms
- * - Row 2: lilac wisteria (dominant)
- * - Row 3: pink blossoms & violet wisteria
- * - Row 4: mixed sprays (wisteria + white blossoms + grapes)
- * - Row 5: 7 dim wine/bronze/plum vine foliage cells (zero green) + 1 #FFC48C sparkle
- * - Row 6: alternating pink blossoms & lilac wisteria ceiling sprites
- * Clusters are drawn upside-down inside each cell so scaleY(-1) hangs downward.
+ * Generates an 8x7 sprite atlas (and a horizontally mirrored copy) for canopy particles.
+ * Clusters are drawn upside-down inside each cell because the WebGL canvas is flipped with scaleY(-1).
  */
 function createCanopyAtlases() {
   const cols = 8;
@@ -176,7 +169,7 @@ function createCanopyAtlases() {
       } else if (row === 1) {
         drawBlossomSpray(ctxA, ox, oy, seed, '#BAE6FD', col % 2 === 0 ? '#2563EB' : '#38BDF8');
       } else if (row === 2) {
-        // Dominant Kitwosd royal-cobalt & ice-blue wisteria racemes (#22409A -> #BAE6FD)
+        // Dominant blue wisteria racemes
         drawRaceme(ctxA, ox, oy, seed, '#BAE6FD', '#38BDF8', '#22409A', '#E0F2FE');
       } else if (row === 3) {
         if (col % 2 === 0) {
@@ -188,11 +181,11 @@ function createCanopyAtlases() {
         drawRaceme(ctxA, ox, oy, seed, '#FFFFFF', '#7DD3FC', '#22409A', '#0EA5E9');
       } else if (row === 5) {
         if (col === 7) {
-          // Crisp sky-blue & white sparkle sprite
+          // Sparkle sprite
           drawGlowBlob(ctxA, ox + cell * 0.5, oy + cell * 0.5, cell * 0.32, '#38BDF8', 0.35);
           drawGlowBlob(ctxA, ox + cell * 0.5, oy + cell * 0.5, cell * 0.1, '#0EA5E9', 0.95);
         } else {
-          // Cool slate & navy botanical leaves matching Kitwosd palette (no green)
+          // Slate and navy vine leaves
           const tones = ['#0F172A', '#1E3A8A', '#334155'];
           drawVineLeaves(ctxA, ox, oy, seed, tones[col % tones.length]);
         }
@@ -382,13 +375,13 @@ const CANOPY_FS = `
     float mixAB = 1.0 / (1.0 + exp(-15.0 * (vSeed - 0.5)));
     vec4 texCol = mix(sampA, sampB, mixAB);
 
-    // Kitwosd foliage height sheen + electric azure cursor highlight over light #F8FAFC canvas
+    // Foliage height tint and cursor hover highlight
     vec3 leafSheen = mix(vec3(1.0), vec3(0.76, 0.88, 1.02), clamp(vWorldY, 0.0, 2.0) * 0.5);
     vec3 tinted = texCol.rgb * mix(vec3(1.0), leafSheen, isLeaf);
     vec3 hoverTint = mix(tinted, vec3(0.055, 0.647, 0.914), (1.0 - isLeaf) * vHover * 0.55);
     vec3 litRgb = hoverTint * (1.0 + (1.0 - isLeaf) * uBright * vHover * 0.65);
 
-    // Rich royal-cobalt, azure & sky-cyan bokeh orbs visible over crisp light canvas
+    // Bokeh orb colors used during hover dispersal
     float rDist = length(gl_PointCoord - 0.5) * 2.0;
     float orb = smoothstep(1.0, 0.06, rDist);
     vec3 orbCobalt = vec3(0.133, 0.251, 0.604);
@@ -441,11 +434,11 @@ const FINAL_POST_SHADER = {
       float b = texture2D(tDiffuse, vUv - off).b;
       vec3 col = vec3(r, g, b);
 
-      // Soft Kitwosd ice-sky (#EFF6FF -> #F8FAFC) edge vignette reacting to scroll velocity
+      // Soft edge vignette reacting to scroll velocity
       float vig = smoothstep(0.98 - uVignetteShrink * 0.4, 0.32, len);
       col = mix(vec3(0.935, 0.96, 0.995), col, mix(0.7, 1.0, vig));
 
-      // Subtle paper-crisp 0.014 grain
+      // Subtle film grain
       col += (rand(vUv * 900.0 + uTime * 37.0) - 0.5) * 0.014;
 
       gl_FragColor = vec4(col, 1.0);
@@ -453,7 +446,7 @@ const FINAL_POST_SHADER = {
   `,
 };
 
-/** In-memory night-garden ambient synth (no network request) supporting mute + hover muffle. */
+/** In-memory Web Audio ambient synth supporting mute and hover muffle. */
 function createAmbientAudio() {
   let ctx = null;
   let master = null;
@@ -520,8 +513,8 @@ function createAmbientAudio() {
 }
 
 /**
- * Mount the Lilac Arbor Hanging Wisteria Canopy (Three.js EffectComposer + 2D Petals + Web Audio).
- * Invokes `onReady` when textures & first frame decode, and `onIntroShown` when camera eases in.
+ * Mounts the Three.js hanging canopy scene, 2D falling petals overlay, and optional ambient audio.
+ * Calls `onReady` on the first frame and `onIntroShown` once the intro camera ease completes.
  */
 export function mountLilacArbor({
   threeContainer,
@@ -671,7 +664,6 @@ export function mountLilacArbor({
   }
   const dustGeom = new THREE.BufferGeometry();
   dustGeom.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  // Gentle sunlit cobalt dust + sky rays (non-overpowering on light background)
   const dustTex = createSoftCircleTexture('rgba(34,64,154,0.35)', 'rgba(14,165,233,0.06)');
   const dustMat = new THREE.PointsMaterial({
     size: 0.38,
@@ -700,7 +692,7 @@ export function mountLilacArbor({
     return sp;
   });
 
-  // Post-processing composer (high threshold so #F8FAFC light background stays crisp & clear)
+  // Post-processing composer (high bloom threshold keeps the #F8FAFC background clean)
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(dpr);
   composer.setSize(W, H);
@@ -711,7 +703,7 @@ export function mountLilacArbor({
   composer.addPass(bloomPass);
   composer.addPass(postPass);
 
-  // Falling 2D petals canvas setup (Kitwosd royal-cobalt, azure, sky-cyan, & ice-blue gradients)
+  // 2D falling petals canvas setup
   const pCtx = petalsCanvas.getContext('2d');
   const petalColors = [
     ['#1e3a8a', '#93c5fd'],

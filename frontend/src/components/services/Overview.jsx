@@ -7,7 +7,7 @@ import {
 } from '../../utils/pageTransitions';
 import { ServiceCarousel } from './Carousel';
 
-/** Editorial hero section + 3D ink-blot gallery carousel for /services/:serviceId. */
+// Service detail hero with animated text and 3D gallery carousel
 export default function ServiceDetailHero({ service }) {
   const heroLinesRef = useRef([]);
 

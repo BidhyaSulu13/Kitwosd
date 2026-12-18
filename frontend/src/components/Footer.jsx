@@ -4,7 +4,7 @@ import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
 import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../utils/embers';
 import SkyFlockLayer from './SkyFlockLayer';
 
-// Individual swooping crow-flight arcs for each letter of KITWOSD
+// Flight path keyframes for each letter of the background watermark
 const CROW_LETTER_PATHS = [
   { x: [-240, -90, 12, 0], y: [-140, 26, -10, 0], r: [-28, 12, -5, 0], s: [0.62, 1.08, 0.96, 1], delay: 0.0 },
   { x: [-160, -45, 8, 0], y: [-190, -24, 14, 0], r: [-18, 16, -6, 0], s: [0.68, 1.05, 0.97, 1], delay: 0.08 },
@@ -48,9 +48,6 @@ function SocialIcon({ name }) {
   );
 }
 
-/**
- * Clean architectural Footer with crow-flight KITWOSD letter choreography behind the columns.
- */
 export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onSelectSection }) {
   const footerRef = useEmbersReveal();
   const [inView, setInView] = useState(false);
@@ -102,9 +99,8 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
       <SkyFlockLayer containerRef={footerRef} variant="footer" delayMs={1350} />
 
       <div className="relative z-10 mx-auto max-w-[1340px] px-4 pb-24 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-10">
-        {/* Framed 3-Column Band with Centered Background Watermark */}
         <div className="relative py-8 sm:py-10">
-          {/* Giant Architectural Watermark — each letter swoops in like a flock of crows */}
+          {/* Background brand watermark */}
           <div
             aria-hidden="true"
             className="font-display pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center overflow-hidden text-center font-extrabold uppercase leading-none tracking-[-0.045em] text-[#22409A]/[0.065]"
@@ -304,7 +300,6 @@ export default function Footer({ siteInfo = SITE_INFO, navItems = NAV_ITEMS, onS
           </div>
         </div>
 
-        {/* Bottom Hairline */}
         <div
           data-embers="line"
           aria-hidden="true"

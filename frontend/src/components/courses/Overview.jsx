@@ -7,7 +7,7 @@ import {
 import { ArrowRight } from '../Primitives';
 import { CoursePoster } from './Cards';
 
-/** Editorial Paper & Cobalt hero band + 3D ink-blot poster for /courses/:courseId. */
+// Course detail hero with animated text and 3D poster
 export default function CourseDetailHero({
   course,
   details,

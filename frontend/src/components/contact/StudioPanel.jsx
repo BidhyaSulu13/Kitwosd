@@ -12,12 +12,12 @@ const VW = 420;
 const VH = 340;
 const CX = 210;
 const CY = 178;
-const M_PER_PX = 1.06; // Exact zoom-17 Web Mercator scale at 27.66° N (~1.06 m/unit)
+const M_PER_PX = 1.06; // Meters per pixel at zoom 17 around 27.66° N
 const ACCENT = '#38BDF8';
 const DRAW_DURATION_SEC = 14.0;
 const HOLD_DURATION_SEC = 4.5;
 
-// Web Mercator Zoom-17 base + 81 Zoom-18 HD Esri World Imagery sub-tiles along Gwarko Flyover -> Kitwosd HQ
+// Esri satellite tile grid (zoom 17 base + zoom 18 corridor tiles along NH15)
 const SAT_Z = 17;
 const SAT_TS = 256;
 const SAT_OX = 96602;
@@ -48,11 +48,7 @@ const SAT18_CORRIDOR_TILES = [
   [193224, 110102], [193224, 110103], [193224, 110104],
 ];
 
-/**
- * Verbatim 63-node OSRM polyline along the main highway NH15 (Gwarko–Lamatar Rd),
- * starting directly at Gwarko Flyover (27.666696° N, 85.332039° E) and tracing every curve
- * on the asphalt road straight to 27.657597336666804° N, 85.3473251202386° E (Kitwosd HQ).
- */
+// NH15 route coordinates from Gwarko Flyover to Kitwosd HQ (in tile-space pixels)
 const NH15_ROUTE_PTS = [
   [626.5, 235.5], [645.7, 248.9], [650.6, 252.3], [657.6, 257.1],
   [680.5, 273.6], [694.8, 282.4], [721.1, 295.2], [755.0, 311.6],
@@ -83,7 +79,7 @@ const NH15_CONTINUATION_PTS = [
   [2468.0, 1436.9],
 ];
 
-// Verbatim OSRM Ring Road (NH39) polyline passing over Gwarko Flyover
+// Ring Road (NH39) polyline passing over Gwarko Flyover
 const RING_ROAD_PTS = [
   [197.4, 824.2], [333.3, 637.0], [358.8, 601.9], [420.6, 519.4],
   [446.0, 484.4], [463.4, 460.2], [485.9, 428.4], [510.1, 395.6],
@@ -93,7 +89,7 @@ const RING_ROAD_PTS = [
   [1057.9, -67.9], [1192.5, -148.1],
 ];
 
-// Verified OSM / Nominatim Lalitpur landmarks
+// Nearby landmarks shown on the map
 const MAP_LANDMARKS = [
   { x: 626.5, y: 235.5, label: 'Gwarko Flyover', tone: '#93C5FD' },
   { x: 375.2, y: 402.0, label: 'B & B Hospital', tone: '#F472B6' },
@@ -153,11 +149,7 @@ const NH15_CONT_SVG_PATH =
   'M' +
   NH15_CONTINUATION_PTS.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L');
 
-/**
- * Left Contact Panel: North-Up HD Satellite Map starting at Gwarko Flyover
- * and smoothly drawing the main NH15 route path directly onto Kitwosd HQ
- * (27.657597336666804° N, 85.3473251202386° E).
- */
+// Left panel of the contact page: animated satellite map tracing the route from Gwarko Flyover to Kitwosd HQ.
 export default function StudioPanel({
   isFormEngaged = false,
   onStartMessage,
@@ -212,7 +204,7 @@ export default function StudioPanel({
     const tip = samplePolyline(ROUTE_POLY, drawnLen);
     const done = rawProgress >= 0.995;
 
-    // Camera starts zoomed closely on Gwarko Flyover and calmly pans along the drawing line at crisp street zoom (0.92 -> 0.64)
+    // Pan the camera along the route tip and gradually zoom out (0.92 -> 0.64)
     const startFocusX = ROUTE_POLY.start[0] + 75;
     const startFocusY = ROUTE_POLY.start[1] + 45;
     const endFocusX = ROUTE_POLY.end[0] - 35;
@@ -243,7 +235,7 @@ export default function StudioPanel({
       el?.setAttribute('transform', badgeScaleStr);
     }
 
-    // Draw line progressively from Gwarko Flyover strictly following NH15 vertices
+    // Reveal the route path using stroke-dashoffset
     const dashPattern = `${ROUTE_POLY.total.toFixed(1)} ${ROUTE_POLY.total.toFixed(1)}`;
     const dashOffset = (ROUTE_POLY.total - drawnLen).toFixed(1);
     for (const el of [drawGlowRef.current, drawLineRef.current]) {
@@ -277,13 +269,12 @@ export default function StudioPanel({
     }
   });
 
-  // North-Up Real Esri Satellite Tiles + Exact NH15 & Ring Rd Vectors
   const mapLayer = useMemo(
     () => (
       <g>
         <rect x="-400" y="-400" width="3400" height="2400" fill="#0B152C" />
 
-        {/* Live Zoom-17 base tiles + 81 Zoom-18 HD corridor Esri World Imagery aerial tiles */}
+        {/* Satellite imagery tiles (zoom 17 base + zoom 18 corridor) */}
         <g style={{ filter: 'saturate(1.08) brightness(0.84) contrast(1.14)' }}>
           {SAT_TY_RANGE.flatMap((ty) =>
             SAT_TX_RANGE.map((tx) => (
@@ -311,7 +302,7 @@ export default function StudioPanel({
           ))}
         </g>
 
-        {/* Subtle slate contrast veil for glowing route & UI contrast */}
+        {/* Dark overlay to keep the route line and labels readable */}
         <rect
           x="-400"
           y="-400"
@@ -322,7 +313,7 @@ export default function StudioPanel({
           pointerEvents="none"
         />
 
-        {/* Ring Road NH39 & NH15 Continuation Baseline */}
+        {/* Road overlays (Ring Road & NH15) */}
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path d={RING_SVG_PATH} stroke="#1E3A8A" strokeOpacity="0.34" strokeWidth="14" />
           <path
@@ -344,7 +335,7 @@ export default function StudioPanel({
           />
         </g>
 
-        {/* Highway Route Shields (NH39 & NH15) */}
+        {/* Highway labels */}
         <g transform="translate(510.1 395.6)">
           <g ref={(el) => { badgeRefs.current[MAP_LANDMARKS.length] = el; }}>
             <rect x="-17" y="-8.5" width="34" height="17" rx="4" fill="#0F172A" fillOpacity="0.92" stroke="#FBBF24" strokeOpacity="0.8" strokeWidth="1.1" />
@@ -362,7 +353,7 @@ export default function StudioPanel({
           </g>
         </g>
 
-        {/* Verified Lalitpur Landmarks (Dot-free crisp labels) */}
+        {/* Landmark labels */}
         {MAP_LANDMARKS.map((lm, i) => (
           <g key={lm.label} transform={`translate(${lm.x} ${lm.y})`}>
             <g ref={(el) => { badgeRefs.current[i] = el; }}>
@@ -408,7 +399,6 @@ export default function StudioPanel({
 
   return (
     <div className="relative flex h-[160px] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#EEF3FB] via-[#F6F9FE] to-white p-2.5 sm:h-[196px] sm:p-4 lg:col-span-6 lg:h-full lg:px-6 lg:py-5">
-      {/* Subtle architectural dot backdrop */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-50"
@@ -436,7 +426,6 @@ export default function StudioPanel({
         className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.16),transparent_68%)] blur-2xl"
       />
 
-      {/* Desktop Editorial Header */}
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -448,7 +437,7 @@ export default function StudioPanel({
         </h2>
       </motion.div>
 
-      {/* North-Up Satellite Route Map (Starts at Gwarko Flyover & draws cleanly along NH15) */}
+      {/* Interactive satellite route map */}
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 14, scale: 0.975 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -459,7 +448,6 @@ export default function StudioPanel({
             : 'ring-white/10 shadow-[0_28px_64px_-26px_rgba(15,23,42,0.55),inset_0_1px_0_rgba(255,255,255,0.09)]'
         }`}
       >
-        {/* Satellite SVG Stage (Fixed North-Up) */}
         <motion.svg
           viewBox={`0 0 ${VW} ${VH}`}
           preserveAspectRatio="xMidYMid slice"
@@ -482,7 +470,7 @@ export default function StudioPanel({
           <g ref={worldRef}>
             {mapLayer}
 
-            {/* Progressively Drawn Main Road NH15 Path (Halo + Core Route Line) */}
+            {/* Animated NH15 route path */}
             <path
               ref={drawGlowRef}
               d={ROUTE_POLY.d}
@@ -506,7 +494,7 @@ export default function StudioPanel({
               style={{ transition: 'stroke .6s' }}
             />
 
-            {/* Destination Pin & Badge at Exact Kitwosd Location (27.6575973, 85.3473251) */}
+            {/* Kitwosd HQ destination marker */}
             <g transform={`translate(${ROUTE_POLY.end[0]} ${ROUTE_POLY.end[1]})`}>
               <g ref={(el) => { badgeRefs.current[MAP_LANDMARKS.length + 2] = el; }}>
                 <polygon
@@ -545,7 +533,6 @@ export default function StudioPanel({
           <rect width={VW} height={VH} fill={`url(#${uid}v)`} />
         </motion.svg>
 
-        {/* Subtle gradient scrims */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[82px] bg-gradient-to-b from-[#0D172E]/88 via-[#0D172E]/40 to-transparent sm:h-[110px]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[84px] bg-gradient-to-t from-[#0D172E]/92 via-[#0D172E]/50 to-transparent sm:h-[115px]" />
 
@@ -557,9 +544,8 @@ export default function StudioPanel({
           className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/50"
         />
 
-        {/* Clean Satellite Route HUD Overlay */}
+        {/* Map HUD overlay */}
         <div className="pointer-events-none relative flex h-full flex-col justify-between p-3 sm:p-5">
-          {/* Top Bar: Active Phase + North-Up Indicator */}
           <div className="flex items-start justify-between gap-2.5 sm:gap-3">
             <div className="min-w-0">
               <p className="text-[10.5px] font-medium text-[#93C5FD] sm:text-[13px]">
@@ -584,7 +570,6 @@ export default function StudioPanel({
             </span>
           </div>
 
-          {/* Center Paused Toast */}
           <div className="absolute inset-x-0 top-[44%] flex justify-center sm:top-[40%]" aria-live="polite">
             <AnimatePresence mode="wait">
               {!playing && !reduce && (
@@ -602,7 +587,6 @@ export default function StudioPanel({
             </AnimatePresence>
           </div>
 
-          {/* Bottom Milestone Strip */}
           <div className="space-y-2 sm:space-y-2.5">
             <div>
               <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/55 sm:text-[11px]">
@@ -649,7 +633,7 @@ export default function StudioPanel({
         </div>
       </motion.div>
 
-      {/* Bottom Location Details Bar (desktop) */}
+      {/* Desktop location bar */}
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -704,7 +688,6 @@ export default function StudioPanel({
         </div>
       </motion.div>
 
-      {/* Soft seamless fade edge along inner book spine */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-4 bg-gradient-to-b from-transparent to-white lg:hidden"

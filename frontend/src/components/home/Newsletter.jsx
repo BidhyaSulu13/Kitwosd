@@ -66,7 +66,7 @@ export default function Newsletter({
 
   const { contextSafe } = useGSAP({ scope: root });
 
-  /* ---------- tiny canvas particle engine (additive glow) ---------- */
+  // Canvas particle burst effect for the subscribe animation
   const loop = () => {
     const c = cv.current;
     if (!c) return;
@@ -141,7 +141,7 @@ export default function Newsletter({
     return () => ro.disconnect();
   }, []);
 
-  /* ---------- ambient button shimmer only (keep banner stationary) ---------- */
+  // Subtle button gradient shimmer
   useGSAP(
     () => {
       if (still()) return undefined;
@@ -156,7 +156,7 @@ export default function Newsletter({
     { scope: root }
   );
 
-  /* ---------- step 1: button melts into a seal, envelope draws itself ---------- */
+  // Step 1: shrink button and draw envelope icon while submitting
   const toEnvelope = () =>
     contextSafe(() => {
     const b = btn.current;
@@ -199,7 +199,7 @@ export default function Newsletter({
     return tl;
   })();
 
-  /* ---------- step 2: fold, launch on a curve with a particle trail, flash, check ---------- */
+  // Step 2: fly envelope out with particles and show success checkmark
   const toDone = () =>
     contextSafe(() => {
     bob.current?.kill();

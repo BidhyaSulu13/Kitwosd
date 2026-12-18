@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { useMaskReveal } from '../../utils/pageTransitions';
 
-/** Editorial hero header for /courses. */
 export default function CoursesHero() {
   const heroRef = useRef(null);
   useMaskReveal(heroRef, { immediate: true });
