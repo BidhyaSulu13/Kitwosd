@@ -140,7 +140,9 @@ function paintCardCanvas(canvas, img, item) {
  * - Scrolling back reverses the entire flight cleanly.
  */
 export default function VideoRibbon({ targetRef, exitRef, active = true }) {
-  const { homeRibbon } = useContentSnapshot();
+  const { homeRibbon, settings } = useContentSnapshot();
+  const rawLimit = Number(settings?.heroRibbonLimit);
+  const heroLimit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(12, Math.floor(rawLimit)) : 12;
   const canvasRef = useRef(null);
   const activeRef = useRef(active);
   const controlsRef = useRef({ sync: null });
@@ -178,7 +180,8 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
     };
 
     let alive = true;
-    const cards = RIBBON_CARDS.map((item, i) => {
+    const sourceCards = (Array.isArray(homeRibbon) && homeRibbon.length ? homeRibbon : RIBBON_CARDS).slice(0, heroLimit);
+    const cards = sourceCards.map((item, i) => {
       const cardCanvas = document.createElement('canvas');
       cardCanvas.width = TEX_W;
       cardCanvas.height = TEX_H;
@@ -234,8 +237,6 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
     let H = 1;
     let asp = 1;
     let tanH = 0.3153;
-    let cols = 3;
-    let rows = 2;
 
     const resize = () => {
       W = canvas.clientWidth || window.innerWidth;
@@ -247,8 +248,6 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
       camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : FOV;
       camera.updateProjectionMatrix();
       tanH = Math.tan((camera.fov * Math.PI) / 360);
-      cols = asp < 0.9 ? 2 : 3;
-      rows = 3;
       controls.sync?.();
     };
     resize();
@@ -256,49 +255,91 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    const GRID_COUNT = 6;
-    const FILL_ORDER = [0, 2, 5, 1, 4, 3]; // strictly left-to-right across the 3-2-1 arrow
-    const ARROW_POS = [
-      { r: 0, colInRow: 0, rowCount: 3, c: 0 },
-      { r: 0, colInRow: 1, rowCount: 3, c: 1 },
-      { r: 0, colInRow: 2, rowCount: 3, c: 2 },
-      { r: 1, colInRow: 0, rowCount: 2, c: 0.5 },
-      { r: 1, colInRow: 1, rowCount: 2, c: 1.5 },
-      { r: 2, colInRow: 0, rowCount: 1, c: 1 },
-    ];
+    const GRID_COUNT = cards.length;
+    const buildSlots = (count) => {
+      if (count === 6) {
+        return {
+          maxCols: 3,
+          totalRows: 3,
+          slots: [
+            { r: 0, colInRow: 0, rowCount: 3, c: 0 },
+            { r: 0, colInRow: 1, rowCount: 3, c: 1 },
+            { r: 0, colInRow: 2, rowCount: 3, c: 2 },
+            { r: 1, colInRow: 0, rowCount: 2, c: 0.5 },
+            { r: 1, colInRow: 1, rowCount: 2, c: 1.5 },
+            { r: 2, colInRow: 0, rowCount: 1, c: 1 },
+          ],
+        };
+      }
+      const maxCols = count <= 3 ? Math.max(1, count) : count <= 6 ? 3 : count <= 12 ? 4 : 5;
+      const totalRows = Math.max(1, Math.ceil(count / maxCols));
+      const slots = [];
+      let idx = 0;
+      for (let r = 0; r < totalRows; r++) {
+        const remaining = count - idx;
+        const rowCount = Math.min(maxCols, remaining);
+        const startC = (maxCols - rowCount) / 2;
+        for (let colInRow = 0; colInRow < rowCount; colInRow++) {
+          slots.push({ r, colInRow, rowCount, c: startC + colInRow });
+          idx++;
+        }
+      }
+      return { maxCols, totalRows, slots };
+    };
+
+    const { maxCols: wideCols, totalRows: wideRows, slots: ARROW_POS } = buildSlots(GRID_COUNT);
+    const FILL_ORDER = Array.from({ length: GRID_COUNT }, (_, i) => i)
+      .sort((a, b) => (ARROW_POS[a].c - ARROW_POS[b].c) || (ARROW_POS[a].r - ARROW_POS[b].r))
+      .reduce((acc, cardIdx, order) => {
+        acc[cardIdx] = order;
+        return acc;
+      }, []);
 
     const grid = (i) => {
       const vh = 2 * GZ * tanH;
       const vw = vh * asp;
       const isWide = asp >= 0.9;
       if (!isWide) {
+        const mobileCols = 2;
+        const mobileRows = Math.max(1, Math.ceil(GRID_COUNT / mobileCols));
         const gw = vw * 0.88;
         const gap = gw * 0.024;
-        const cw = (gw - gap) / 2;
-        const ch = cw / (CARD_W / CARD_H);
-        const gh = ch * 3 + gap * 2;
-        const c = i % 2;
-        const r = Math.floor(i / 2);
+        let cw = (gw - gap) / mobileCols;
+        let ch = cw / (CARD_W / CARD_H);
+        const maxGh = vh * 0.54;
+        if (ch * mobileRows + gap * (mobileRows - 1) > maxGh) {
+          ch = (maxGh - gap * (mobileRows - 1)) / mobileRows;
+          cw = ch * (CARD_W / CARD_H);
+        }
+        const gh = ch * mobileRows + gap * (mobileRows - 1);
+        const r = Math.floor(i / mobileCols);
+        const rowCount = Math.min(mobileCols, GRID_COUNT - r * mobileCols);
+        const colInRow = i % mobileCols;
+        const rowW = rowCount * cw + (rowCount - 1) * gap;
         const offsetY = vh * 0.16;
         return {
-          x: -gw / 2 + cw / 2 + c * (cw + gap),
+          x: -rowW / 2 + cw / 2 + colInRow * (cw + gap),
           y: offsetY + gh / 2 - ch / 2 - r * (ch + gap),
           w: cw,
           h: ch,
           vw,
           vh,
-          c,
+          c: colInRow,
           r,
         };
       }
-      const gw = Math.min(vw * 0.66, vh * 1.04);
-      const gap = gw * 0.008;
-      const cw = (gw - gap * (cols - 1)) / cols;
-      const ch = cw / (CARD_W / CARD_H);
-      const gh = ch * rows + gap * (rows - 1);
+      const gw = Math.min(vw * 0.72, vh * 1.14);
+      const gap = gw * 0.01;
+      let cw = (gw - gap * (wideCols - 1)) / wideCols;
+      let ch = cw / (CARD_W / CARD_H);
+      const maxGh = vh * 0.52;
+      if (ch * wideRows + gap * (wideRows - 1) > maxGh) {
+        ch = (maxGh - gap * (wideRows - 1)) / wideRows;
+        cw = ch * (CARD_W / CARD_H);
+      }
+      const gh = ch * wideRows + gap * (wideRows - 1);
       const slot = ARROW_POS[i] || ARROW_POS[0];
       const rowW = slot.rowCount * cw + (slot.rowCount - 1) * gap;
-      // 3-2-1 downward arrow formation sized to fill the stage while clearing navbar & seal
       const offsetX = 0;
       const offsetY = vh * 0.14;
       return {
@@ -461,11 +502,13 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
           c.mat.uniforms.alpha.value = 1;
           if (c.mesh.visible) poseRibbon(c, head);
         } else if (c.i < GRID_COUNT) {
-          // Sequential left-to-right fill across the 3-2-1 arrow after the ribbon sweeps (0.50 -> 1.00)
-          const st = RIB_B + (FILL_ORDER[c.i] ?? c.i) * 0.068;
+          // Sequential left-to-right fill across the dynamic grid after the ribbon sweeps (0.50 -> 1.00)
+          const staggerStep = GRID_COUNT > 1 ? 0.34 / (GRID_COUNT - 1) : 0;
+          const st = RIB_B + (FILL_ORDER[c.i] ?? c.i) * staggerStep;
           const q = out(span(pp, st, st + 0.16));
           const g = grid(c.i);
-          const lrNorm = (g.c * 0.85 + g.r * 0.12) / 1.94;
+          const maxColNorm = Math.max(1, (wideCols - 1) * 0.85 + (wideRows - 1) * 0.12);
+          const lrNorm = (g.c * 0.85 + g.r * 0.12) / maxColNorm;
           const exitT = span(exitP, lrNorm * 0.36, lrNorm * 0.36 + 0.64);
           const fadeT = span(exitT, 0.22, 0.96);
           c.mesh.visible = q > 0.001 && fadeT < 0.995;
@@ -574,7 +617,7 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
       }
       renderer.dispose();
     };
-  }, [targetRef, exitRef, homeRibbon]);
+  }, [targetRef, exitRef, homeRibbon, heroLimit]);
 
   return (
     <canvas

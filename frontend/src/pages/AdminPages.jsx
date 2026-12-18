@@ -1307,6 +1307,12 @@ function CollectionEditor({ name, value, content, refresh }) {
         }
       }
       if (isArray) {
+        if (payload && typeof payload === 'object' && !Array.isArray(payload) && !payload.id) {
+          payload = {
+            id: `${name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            ...payload,
+          };
+        }
         if (index !== null && !value?.[index]?.id) {
           const nextList = [...(value || [])];
           nextList[index] = payload;
@@ -1362,12 +1368,42 @@ function CollectionEditor({ name, value, content, refresh }) {
           <h2 className="text-lg font-bold">{collectionLabels[name] || humanize(name)}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {name === 'homeRibbon' && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500">Show on Hero:</span>
+              <PrettySelect
+                pill
+                ariaLabel="Visible showcase items on Hero"
+                value={String(content?.settings?.heroRibbonLimit ?? 12)}
+                disabled={busy}
+                options={[
+                  { value: '6', label: '6 (3-2-1 Arrow)' },
+                  { value: '8', label: '8 (4×2 Grid)' },
+                  { value: '10', label: '10 items' },
+                  { value: '12', label: '12 (Max)' },
+                ]}
+                onChange={async (next) => {
+                  setBusy(true);
+                  try {
+                    await saveObjectCollection('settings', {
+                      ...(content?.settings || {}),
+                      heroRibbonLimit: Number(next),
+                    });
+                    await refresh();
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            </div>
+          )}
           {isArray && !['inbox', 'admissions', 'subscribers'].includes(name) && (
             <button
               onClick={() => edit()}
-              className="rounded-full bg-[var(--kw-primary)] px-4 py-2 text-xs font-bold text-[var(--kw-primary-ink)] transition hover:opacity-90"
+              disabled={name === 'homeRibbon' && (value?.length || 0) >= 12}
+              className="rounded-full bg-[var(--kw-primary)] px-4 py-2 text-xs font-bold text-[var(--kw-primary-ink)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              + Add item
+              {name === 'homeRibbon' && (value?.length || 0) >= 12 ? 'Max 12 items' : '+ Add item'}
             </button>
           )}
         </div>

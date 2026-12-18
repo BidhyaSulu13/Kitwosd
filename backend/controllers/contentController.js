@@ -36,11 +36,15 @@ export async function createItem(request, collection, body) {
   if (!requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
   const items = await readCollection(collection);
   if (!Array.isArray(items)) return { status: 400, body: { error: 'This collection does not support item creation.' } };
-  if (!body || typeof body !== 'object' || Array.isArray(body) || !body.id) return { status: 400, body: { error: 'Each item needs a unique id.' } };
-  if (items.some((item) => String(item.id) === String(body.id))) return { status: 409, body: { error: 'An item with this id already exists.' } };
-  const next = [...items, body];
+  if (collection === 'homeRibbon' && items.length >= 12) return { status: 400, body: { error: 'Homepage showcase is capped at 12 items.' } };
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, body: { error: 'A JSON content item is required.' } };
+  const itemToCreate = body.id
+    ? body
+    : { id: `${collection}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, ...body };
+  if (items.some((item) => String(item.id) === String(itemToCreate.id))) return { status: 409, body: { error: 'An item with this id already exists.' } };
+  const next = [...items, itemToCreate];
   const savedItems = await saveCollection(collection, next);
-  const savedItem = savedItems.find((item) => String(item.id) === String(body.id));
+  const savedItem = savedItems.find((item) => String(item.id) === String(itemToCreate.id));
   if (collection === 'events') {
     announceNewEvent(savedItem).catch((error) => console.error('Could not announce the new event:', error.message));
   }
@@ -53,8 +57,9 @@ export async function updateItem(request, collection, itemId, body) {
   if (!Array.isArray(items)) return { status: 400, body: { error: 'This collection does not support item editing.' } };
   const index = items.findIndex((item) => String(item.id) === slug(itemId));
   if (index < 0) return { status: 404, body: { error: 'Content item was not found.' } };
-  if (!body || typeof body !== 'object' || Array.isArray(body) || !body.id) return { status: 400, body: { error: 'A JSON content item with an id is required.' } };
-  const next = items.map((item, itemIndex) => itemIndex === index ? body : item);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, body: { error: 'A JSON content item is required.' } };
+  const itemToSave = body.id ? body : { id: itemId, ...body };
+  const next = items.map((item, itemIndex) => itemIndex === index ? itemToSave : item);
   const savedItems = await saveCollection(collection, next);
   if (collection === 'events') {
     announceNewEvent(savedItems[index]).catch((error) => console.error('Could not announce the updated event:', error.message));
