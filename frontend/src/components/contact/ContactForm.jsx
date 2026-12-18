@@ -63,6 +63,7 @@ export default function ContactForm({
   const serviceOptions = getServiceOptions();
   const [form, setForm] = useState(INITIAL_FORM);
   const [focusedField, setFocusedField] = useState(null);
+  const [serviceMenuOpen, setServiceMenuOpen] = useState(false);
   // 'idle' | 'submitting' | 'folding' | 'delivered' | 'failed'
   const [status, setStatus] = useState('idle');
   // 'idle' | 'checking' | 'verified'
@@ -432,22 +433,63 @@ export default function ContactForm({
                   >
                     Select Service
                   </label>
-                  <select
-                    id="contact-service"
-                    name="service_id"
-                    required
-                    value={form.service}
-                    onFocus={() => setFocusedField('service')}
-                    onBlur={() => setFocusedField(null)}
-                    onChange={(e) => setForm((f) => ({ ...f, service: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A] transition-all focus:border-[#22409A] focus:outline-none focus:ring-2 focus:ring-[#22409A]/20 sm:px-3.5 sm:py-2"
-                  >
-                    {serviceOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative mt-1">
+                    <button
+                      id="contact-service"
+                      type="button"
+                      aria-haspopup="listbox"
+                      aria-expanded={serviceMenuOpen}
+                      onFocus={() => setFocusedField('service')}
+                      onBlur={() => setFocusedField(null)}
+                      onClick={() => setServiceMenuOpen((prev) => !prev)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-left text-sm text-[#0F172A] transition-all hover:border-[#94A3B8] focus:border-[#22409A] focus:outline-none focus:ring-2 focus:ring-[#22409A]/20 sm:px-3.5 sm:py-2"
+                    >
+                      <span className="truncate">{form.service}</span>
+                      <svg
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                        className={`h-3.5 w-3.5 shrink-0 text-[#64748B] transition-transform duration-150 ${serviceMenuOpen ? 'rotate-180 text-[#22409A]' : ''}`}
+                      >
+                        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    {serviceMenuOpen && (
+                      <>
+                        <div className="fixed inset-0 z-20" onClick={() => setServiceMenuOpen(false)} />
+                        <ul
+                          role="listbox"
+                          className="absolute left-0 right-0 z-30 mt-1.5 max-h-56 overflow-y-auto rounded-2xl border border-[#CBD5E1] bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.22)]"
+                        >
+                          {serviceOptions.map((option) => {
+                            const selected = form.service === option;
+                            return (
+                              <li key={option} role="option" aria-selected={selected}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setForm((f) => ({ ...f, service: option }));
+                                    setServiceMenuOpen(false);
+                                  }}
+                                  className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
+                                    selected
+                                      ? 'bg-[#22409A] text-white'
+                                      : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                                  }`}
+                                >
+                                  <span className="truncate">{option}</span>
+                                  {selected && (
+                                    <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
+                                      <path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                  )}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </>
+                    )}
+                  </div>
                 </motion.div>
               </div>
 

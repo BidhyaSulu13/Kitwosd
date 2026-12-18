@@ -74,6 +74,7 @@ function mapAdmissionRow(row) {
     receiptFormat: row.receipt_format || '',
     receiptFileName: row.receipt_file_name || '',
     receiptFileSize: Number(row.receipt_file_size || 0),
+    receiptImage: row.receipt_image || '',
     submittedAt: apiDate(row.submitted_at),
     status: row.status,
   };
@@ -95,7 +96,7 @@ async function readInbox(executor = pool) {
 }
 
 async function readAdmissions(executor = pool) {
-  const [rows] = await executor.query('SELECT id, name, phone, email, courses, shift, mode, receipt_format, receipt_file_name, receipt_file_size, submitted_at, status FROM admissions ORDER BY submitted_at DESC, id DESC');
+  const [rows] = await executor.query('SELECT id, name, phone, email, courses, shift, mode, receipt_format, receipt_file_name, receipt_file_size, receipt_image, submitted_at, status FROM admissions ORDER BY submitted_at DESC, id DESC');
   return rows.map(mapAdmissionRow);
 }
 
@@ -117,10 +118,10 @@ async function insertInbox(executor, item) {
 
 async function insertAdmission(executor, item) {
   await executor.execute(
-    `INSERT INTO admissions (id, name, phone, email, courses, shift, mode, receipt_format, receipt_file_name, receipt_file_size, submitted_at, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE name=VALUES(name), phone=VALUES(phone), email=VALUES(email), courses=VALUES(courses), shift=VALUES(shift), mode=VALUES(mode), receipt_format=VALUES(receipt_format), receipt_file_name=VALUES(receipt_file_name), receipt_file_size=VALUES(receipt_file_size), submitted_at=VALUES(submitted_at), status=VALUES(status)`,
-    [String(item.id), item.name || '', item.phone || '', item.email || null, JSON.stringify(Array.isArray(item.courses) ? item.courses : []), item.shift || '', item.mode || '', item.receiptFormat || null, item.receiptFileName || null, Number(item.receiptFileSize || 0), sqlDate(item.submittedAt), item.status || 'pending'],
+    `INSERT INTO admissions (id, name, phone, email, courses, shift, mode, receipt_format, receipt_file_name, receipt_file_size, receipt_image, submitted_at, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE name=VALUES(name), phone=VALUES(phone), email=VALUES(email), courses=VALUES(courses), shift=VALUES(shift), mode=VALUES(mode), receipt_format=VALUES(receipt_format), receipt_file_name=VALUES(receipt_file_name), receipt_file_size=VALUES(receipt_file_size), receipt_image=VALUES(receipt_image), submitted_at=VALUES(submitted_at), status=VALUES(status)`,
+    [String(item.id), item.name || '', item.phone || '', item.email || null, JSON.stringify(Array.isArray(item.courses) ? item.courses : []), item.shift || '', item.mode || '', item.receiptFormat || null, item.receiptFileName || null, Number(item.receiptFileSize || 0), item.receiptImage || null, sqlDate(item.submittedAt), item.status || 'pending'],
   );
 }
 
@@ -169,6 +170,12 @@ export async function initializeContentStore() {
   const [rows] = await pool.query('SELECT DATABASE() AS databaseName');
   const databaseName = rows[0]?.databaseName;
   if (!databaseName) throw new Error('MySQL connection did not select a database. Check DB_NAME.');
+
+  try {
+    await pool.query('ALTER TABLE admissions ADD COLUMN receipt_image TEXT NULL AFTER receipt_file_size');
+  } catch (error) {
+    if (error?.errno !== 1060 && error?.code !== 'ER_DUP_FIELDNAME') throw error;
+  }
 
   await pool.query(`CREATE TABLE IF NOT EXISTS newsletter_subscribers (
     id VARCHAR(96) NOT NULL PRIMARY KEY,
@@ -289,11 +296,12 @@ export async function appendInboxItem(inquiry) {
 }
 
 export async function appendAdmission(application) {
+  const persisted = await persistUploadedImages(application);
   const item = {
-    ...application,
-    id: application.id || makeId('admission'),
-    submittedAt: application.submittedAt || new Date().toISOString(),
-    status: application.status || 'pending',
+    ...persisted,
+    id: persisted.id || makeId('admission'),
+    submittedAt: persisted.submittedAt || new Date().toISOString(),
+    status: persisted.status || 'pending',
   };
   await insertAdmission(pool, item);
   return item;

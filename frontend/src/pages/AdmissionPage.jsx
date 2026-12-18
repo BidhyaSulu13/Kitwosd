@@ -346,7 +346,7 @@ function AnimatedSelect({ id, value, placeholder, options, onChange, triggerClas
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.18, ease: EASE_OUT }}
-            className="absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.22)]"
+            className="absolute left-0 right-0 z-30 mt-1.5 rounded-2xl border border-[#CBD5E1] bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.22)]"
           >
             {options.map((opt) => {
               const selected = value === opt;
@@ -358,16 +358,16 @@ function AnimatedSelect({ id, value, placeholder, options, onChange, triggerClas
                       onChange(opt);
                       setOpen(false);
                     }}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${selected
-                        ? 'bg-[#EFF6FF] font-semibold text-[#22409A]'
-                        : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${selected
+                        ? 'bg-[#22409A] font-semibold text-white'
+                        : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                       }`}
                   >
                     <span>{opt}</span>
                     {selected && (
                       <svg
                         viewBox="0 0 16 16"
-                        className="h-4 w-4 text-[#22409A]"
+                        className="h-4 w-4 text-white"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
@@ -407,6 +407,8 @@ export default function AdmissionPage() {
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccessAnim, setShowSuccessAnim] = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -515,6 +517,7 @@ export default function AdmissionPage() {
     }
 
     setErrors({});
+    setIsSubmitting(true);
     const record = {
       name: name.trim(),
       phone: phone.trim(),
@@ -529,16 +532,34 @@ export default function AdmissionPage() {
       submittedAt: new Date().toLocaleString(),
     };
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    let receiptImage = '';
+    if (paymentFile?.type?.startsWith('image/')) {
+      receiptImage = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(paymentFile);
+      });
+    }
     try {
-      await addAdmissionApplication({ ...record, receiptFileName: paymentFile.name, receiptFileSize: paymentFile.size });
+      await addAdmissionApplication({
+        ...record,
+        receiptFileName: paymentFile.name,
+        receiptFileSize: paymentFile.size,
+        receiptImage,
+      });
     } catch (submissionError) {
+      setIsSubmitting(false);
       setErrors({ submission: submissionError.message });
       return;
     }
     const blob = await buildAdmissionPdfBlob(record, paymentPreviewUrl);
     setPdfUrl(URL.createObjectURL(blob));
     setPdfPreviewOpen(false);
+    setIsSubmitting(false);
+    setShowSuccessAnim(true);
     setSubmittedRecord(record);
+    window.setTimeout(() => setShowSuccessAnim(false), 2550);
   };
 
   const inputClass =
@@ -1041,10 +1062,20 @@ export default function AdmissionPage() {
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                   <button
                     type="submit"
-                    className="group inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#22409A] px-7 py-3.5 font-display text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(34,64,154,0.45)] transition hover:bg-[#2563EB]"
+                    disabled={isSubmitting}
+                    className="group inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#22409A] px-7 py-3.5 font-display text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(34,64,154,0.45)] transition hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-75"
                   >
-                    Submit Admission Form
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    {isSubmitting ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" aria-hidden="true" />
+                        <span>Submitting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Submit Admission Form</span>
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </>
+                    )}
                   </button>
 
                   <button
@@ -1180,6 +1211,158 @@ export default function AdmissionPage() {
           </aside>
         </div>
       </section>
+      <AnimatePresence>
+        {showSuccessAnim && submittedRecord && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-[98] flex items-center justify-center bg-[#0F172A]/55 p-4 backdrop-blur-md"
+            aria-live="polite"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 22 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: -14 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-center"
+            >
+              {/* 3D Luxury Edu-Kit Admission Envelope & Seal Choreography */}
+              <div
+                className="relative h-[210px] w-[320px] sm:h-[225px] sm:w-[350px]"
+                style={{ perspective: '1200px' }}
+              >
+                {/* Ambient glow behind envelope */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1.08 }}
+                  transition={{ duration: 0.8, ease: 'easeOut' }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-6 rounded-full bg-[#38BDF8]/25 blur-3xl"
+                />
+
+                {/* Envelope Back Base */}
+                <div className="absolute inset-x-0 bottom-0 h-[175px] overflow-hidden rounded-2xl border border-[#1E3A8A]/40 bg-gradient-to-br from-[#1B347F] to-[#132660] shadow-[0_32px_70px_-18px_rgba(15,23,42,0.55)] sm:h-[188px]" />
+
+                {/* Sliding Official Admission Document */}
+                <motion.div
+                  initial={{ y: -58, opacity: 0, scale: 0.96 }}
+                  animate={{ y: [-58, -12, 18], opacity: [0, 1, 1], scale: [0.96, 1, 0.96] }}
+                  transition={{ duration: 0.78, times: [0, 0.48, 1], ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute inset-x-5 bottom-6 z-10 rounded-xl border border-[#CBD5E1] bg-white p-4 shadow-lg"
+                >
+                  <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                    <span className="font-display text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#22409A]">
+                      Edu-Kit Admission
+                    </span>
+                    <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[9px] font-bold text-[#22409A]">
+                      OFFICIAL
+                    </span>
+                  </div>
+                  <p className="mt-2.5 truncate font-display text-sm font-bold text-[#0F172A]">
+                    {submittedRecord.name}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-[#64748B]">
+                    {submittedRecord.courses.join(', ')} · {submittedRecord.shift}
+                  </p>
+                  <div className="mt-3 space-y-1.5">
+                    <div className="h-1.5 w-3/4 rounded-full bg-[#E2E8F0]" />
+                    <div className="h-1.5 w-1/2 rounded-full bg-[#E2E8F0]" />
+                  </div>
+                </motion.div>
+
+                {/* Envelope Front Pocket (Left/Right/Bottom V-fold) */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[175px] overflow-hidden rounded-2xl sm:h-[188px]">
+                  <svg viewBox="0 0 350 188" className="h-full w-full" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="0,0 175,104 0,188" fill="#22409A" />
+                    <polygon points="350,0 175,104 350,188" fill="#1E3A8A" />
+                    <polygon points="0,188 175,92 350,188" fill="#2548AD" />
+                    <polyline points="0,0 175,104 350,0" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.2" />
+                  </svg>
+                </div>
+
+                {/* 3D Folding Top Flap */}
+                <motion.div
+                  initial={{ rotateX: -175 }}
+                  animate={{ rotateX: 0 }}
+                  transition={{ duration: 0.68, delay: 0.58, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    transformOrigin: 'top center',
+                    transformStyle: 'preserve-3d',
+                    backfaceVisibility: 'hidden',
+                  }}
+                  className="pointer-events-none absolute inset-x-0 top-[35px] z-30 h-[106px] sm:top-[37px] sm:h-[112px]"
+                >
+                  <svg viewBox="0 0 350 112" className="h-full w-full drop-shadow-[0_10px_18px_rgba(15,23,42,0.28)]" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="kw-flap-grad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#2B52C4" />
+                        <stop offset="100%" stopColor="#1D388A" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points="0,0 350,0 175,106" fill="url(#kw-flap-grad)" />
+                    <polyline points="0,0 175,106 350,0" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="1.2" />
+                  </svg>
+                </motion.div>
+
+                {/* Kitwosd Wax Seal / Official Stamp Impact */}
+                <motion.div
+                  initial={{ scale: 1.75, opacity: 0, rotate: -10 }}
+                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                  transition={{
+                    delay: 1.15,
+                    type: 'spring',
+                    stiffness: 220,
+                    damping: 24,
+                  }}
+                  className="absolute left-1/2 top-[118px] z-40 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:top-[126px]"
+                >
+                  <motion.span
+                    initial={{ scale: 0.75, opacity: 0.7 }}
+                    animate={{ scale: 1.8, opacity: 0 }}
+                    transition={{ delay: 1.25, duration: 0.85, ease: 'easeOut' }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full border-2 border-[#FDE68A]"
+                  />
+                  <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FDE68A]/90 bg-gradient-to-br from-[#F59E0B] via-[#D97706] to-[#B45309] shadow-[0_10px_24px_-4px_rgba(15,23,42,0.55)]">
+                    <svg viewBox="0 0 36 36" className="h-8 w-8 text-white" fill="none" aria-hidden="true">
+                      <motion.path
+                        d="M9.5 18.5L15.5 24.5L26.5 12.5"
+                        stroke="currentColor"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ delay: 1.3, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      />
+                    </svg>
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* Caption below envelope */}
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.05, duration: 0.3, ease: EASE_OUT }}
+                className="font-display mt-6 text-lg font-bold tracking-[-0.02em] text-white"
+              >
+                Admission Sealed &amp; Received
+              </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.15, duration: 0.3, ease: EASE_OUT }}
+                className="mt-1 text-xs font-medium text-blue-100/85"
+              >
+                Preparing your official PDF summary...
+              </motion.p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

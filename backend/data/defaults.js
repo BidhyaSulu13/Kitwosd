@@ -15,7 +15,6 @@ import {
 } from '../../frontend/src/data/kitwosd.js';
 import { COURSE_DETAILS } from '../../frontend/src/data/courseDetails.js';
 import { EVENTS, EVENT_GALLERIES, EVENT_PHOTOS } from '../../frontend/src/data/events.js';
-import { STORY_CARDS } from '../../frontend/src/utils/aboutStoryConfig.js';
 import { RIBBON_CARDS } from '../../frontend/src/data/homepage.js';
 import { ADMISSION_CONTENT } from '../../frontend/src/data/admission.js';
 
@@ -38,7 +37,6 @@ export const DEFAULT_CONTENT = {
     summaries: clone(ABOUT_SUMMARIES),
     reasons: clone(WHY_KITWOSD),
     milestones: clone(MILESTONES),
-    storyCards: clone(STORY_CARDS),
   },
   aboutPage: clone(ABOUT_PAGE_CONTENT),
   media: clone(MEDIA),

@@ -14,7 +14,7 @@ const CREDENTIALS = { email: 'kitwosditcenter@gmail.com', password: 'kitwosd@123
 
 const sections = [
   { id: 'overview', label: 'Dashboard', badge: 'Overview' },
-  { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media', 'about', 'clients', 'team', 'projects'] },
+  { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media', 'about', 'clients', 'team'] },
   { id: 'services', label: 'Services', collections: ['services'] },
   { id: 'courses', label: 'Courses Page', collections: ['courses'] },
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
@@ -35,7 +35,6 @@ const collectionLabels = {
   events: 'Events',
   eventPhotos: 'Event photos',
   eventGalleries: 'Event galleries',
-  projects: 'Projects',
   clients: 'Clients',
   team: 'Team members',
   about: 'About us content',
@@ -446,205 +445,198 @@ export function AdminLoginPage() {
 }
 
 function Overview({ content, onSelect }) {
-  const counts = sections
-    .filter((section) => section.collections)
-    .map((section) => ({
-      ...section,
-      count: section.collections.reduce((sum, key) => {
-        const value = content[key];
-        return sum + (Array.isArray(value) ? value.length : Object.keys(value || {}).length);
-      }, 0),
-    }));
-
-  const totalItems = counts.reduce((sum, item) => sum + item.count, 0);
   const admissions = Array.isArray(content.admissions) ? content.admissions : [];
+  const pendingAdmissions = admissions.filter((a) => !a.status || a.status === 'pending');
   const inbox = Array.isArray(content.inbox) ? content.inbox : [];
-  const coursesCount = Array.isArray(content.courses) ? content.courses.length : 0;
-  const servicesCount = Array.isArray(content.services) ? content.services.length : 0;
-  const recentAdmissions = admissions.slice(-4).reverse();
+  const events = Array.isArray(content.events) ? content.events : [];
+  const upcomingEvents = events.filter((e) => getEventStatusFromDates(e) === 'upcoming');
+  const nextEvent = upcomingEvents[0] || null;
+  const recentPending = pendingAdmissions.slice(-5).reverse();
   const recentInbox = inbox.slice(-4).reverse();
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-5">
+      {/* Header + Quick Actions Bar (Option 3) */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white px-6 py-5 shadow-xs">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Overview</p>
-          <h1 className="font-display mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Good to see you</h1>
-          <p className="mt-1.5 text-sm opacity-75">Here is what needs your attention across admissions, messages, and pages.</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#22409A]">Command Center</p>
+          <h1 className="font-display mt-0.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Good to see you
+          </h1>
+          <p className="mt-1 text-xs text-slate-500">
+            Review pending students, answer inquiries, and manage upcoming events.
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `kitwosd-content-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-          }}
-          className="rounded-full border border-[var(--kw-rim)] bg-[var(--kw-raised)] px-4 py-2 text-xs font-bold transition hover:scale-[1.02]"
-        >
-          Download backup
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onSelect('events')}
+            className="rounded-xl bg-[#22409A] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#1B347F]"
+          >
+            + Events
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect('courses')}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-white"
+          >
+            Courses
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect('blog')}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-white"
+          >
+            Blog
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `kitwosd-content-${new Date().toISOString().slice(0, 10)}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
+          >
+            Backup JSON
+          </button>
+        </div>
       </div>
 
-      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="kw-glass-card kw-teal-hero flex flex-col justify-between p-4">
-          <div className="flex items-center justify-between text-xs font-bold opacity-90">
-            <span>Published items</span>
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px]">Live</span>
-          </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight">{totalItems}</p>
-          <p className="mt-2 text-[11px] opacity-85">Across {counts.length} website pages</p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onSelect('admissions')}
-          className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
-        >
-          <div className="flex items-center justify-between text-xs font-bold opacity-75">
-            <span>Admissions</span>
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-[var(--kw-teal)]">Forms</span>
-          </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight">{admissions.length}</p>
-          <p className="mt-2 text-[11px] opacity-70">Review student applications</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelect('inbox')}
-          className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
-        >
-          <div className="flex items-center justify-between text-xs font-bold opacity-75">
-            <span>Inquiries</span>
-            <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] text-[var(--kw-coral)]">Inbox</span>
-          </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight">{inbox.length}</p>
-          <p className="mt-2 text-[11px] opacity-70">Contact & course questions</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelect('courses')}
-          className="kw-glass-card flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5"
-        >
-          <div className="flex items-center justify-between text-xs font-bold opacity-75">
-            <span>Offerings</span>
-            <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] text-[#2449A3]">Live</span>
-          </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight">{coursesCount + servicesCount}</p>
-          <p className="mt-2 text-[11px] opacity-70">{coursesCount} courses · {servicesCount} services</p>
-        </button>
-      </div>
-
-      {/* Recent Activity */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="kw-glass-card p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold">Recent Admissions</h2>
+      {/* Two-Column Action Queue (Option 1 layout + Option 3 crisp white style) */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-7">
+          <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900">Pending Applicants Queue</h2>
+              <p className="text-xs text-slate-500">Newest student applications awaiting decision</p>
+            </div>
             <button
               type="button"
               onClick={() => onSelect('admissions')}
-              className="text-xs font-bold text-[#2449A3] hover:underline"
+              className="text-xs font-bold text-[#22409A] hover:underline"
             >
-              View all →
+              Manage all →
             </button>
           </div>
-          <div className="space-y-2">
-            {recentAdmissions.map((item, idx) => (
-              <div
-                key={item.id || idx}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-3.5 py-2.5"
-              >
+          <div className="divide-y divide-slate-100">
+            {recentPending.map((item, idx) => (
+              <div key={item.id || idx} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold">{item.fullName || item.name || 'Applicant'}</p>
-                  <p className="truncate text-[11px] opacity-65">
-                    {item.course || 'Course not specified'}
-                    {item.shift ? ` · ${item.shift}` : ''}
+                  <p className="truncate text-sm font-bold text-slate-900">{item.fullName || item.name || 'Applicant'}</p>
+                  <p className="mt-0.5 truncate text-xs text-slate-500">
+                    {[Array.isArray(item.courses) ? item.courses.join(', ') : item.course, item.shift, item.mode]
+                      .filter(Boolean)
+                      .join(' · ') || 'Details pending'}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[var(--kw-teal)]">
-                  {item.mode || 'Submitted'}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => onSelect('admissions')}
+                  className="shrink-0 rounded-xl bg-[#22409A] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
+                >
+                  Review
+                </button>
               </div>
             ))}
-            {!recentAdmissions.length && (
-              <p className="py-6 text-center text-xs opacity-60">No admission applications yet.</p>
+            {!recentPending.length && (
+              <p className="py-8 text-center text-xs font-medium text-slate-500">
+                All caught up — no pending applications.
+              </p>
             )}
           </div>
         </div>
 
-        <div className="kw-glass-card p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold">Recent Inquiries</h2>
-            <button
-              type="button"
-              onClick={() => onSelect('inbox')}
-              className="text-xs font-bold text-[#2449A3] hover:underline"
-            >
-              View all →
-            </button>
-          </div>
-          <div className="space-y-2">
-            {recentInbox.map((item, idx) => (
-              <div
-                key={item.id || idx}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-3.5 py-2.5"
+        <div className="space-y-4 lg:col-span-5">
+          {/* Next Upcoming Event */}
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-extrabold text-slate-900">Next Upcoming Event</h2>
+              <button
+                type="button"
+                onClick={() => onSelect('events')}
+                className="text-xs font-bold text-[#22409A] hover:underline"
               >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold">{item.name || item.email || 'Visitor'}</p>
-                  <p className="truncate text-[11px] opacity-65">
-                    {item.subject || item.course || item.message || 'Contact inquiry'}
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[#2449A3]">
-                  Inbox
-                </span>
+                Events →
+              </button>
+            </div>
+            {nextEvent ? (
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
+                <p className="text-sm font-bold text-slate-900">{nextEvent.title}</p>
+                <p className="mt-1 text-xs font-medium text-slate-600">
+                  {[nextEvent.startDate || nextEvent.date, nextEvent.time, nextEvent.location].filter(Boolean).join(' · ')}
+                </p>
               </div>
-            ))}
-            {!recentInbox.length && (
-              <p className="py-6 text-center text-xs opacity-60">No inquiries yet.</p>
+            ) : (
+              <p className="rounded-xl border border-dashed border-slate-200 py-5 text-center text-xs text-slate-500">
+                No upcoming events scheduled.
+              </p>
             )}
+          </div>
+
+          {/* Recent Inquiries */}
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-extrabold text-slate-900">Recent Inquiries</h2>
+              <button
+                type="button"
+                onClick={() => onSelect('inbox')}
+                className="text-xs font-bold text-[#22409A] hover:underline"
+              >
+                View all →
+              </button>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {recentInbox.map((item, idx) => (
+                <div key={item.id || idx} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-slate-900">{item.name || item.email || 'Visitor'}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      {item.service || item.subject || item.message || 'Contact inquiry'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelect('inbox')}
+                    className="shrink-0 text-[11px] font-bold text-[#22409A] hover:underline"
+                  >
+                    Open
+                  </button>
+                </div>
+              ))}
+              {!recentInbox.length && (
+                <p className="py-5 text-center text-xs text-slate-500">No inquiries yet.</p>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      <div>
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#2449A3]">Workspace shortcuts</p>
-            <h2 className="text-base font-extrabold tracking-tight sm:text-lg">Jump to a page</h2>
-          </div>
-          <span className="hidden rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] px-3 py-1.5 text-[11px] font-semibold opacity-70 sm:inline-flex">
-            {counts.length} sections
-          </span>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {counts.map((item) => (
+      {/* Compact Quick-Jump Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-3.5 shadow-xs">
+        <span className="text-xs font-extrabold uppercase tracking-[.16em] text-slate-400">Quick jump</span>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'home', label: 'Home Page' },
+            { id: 'services', label: 'Services' },
+            { id: 'courses', label: 'Courses' },
+            { id: 'blog', label: 'Blog' },
+            { id: 'events', label: 'Events' },
+            { id: 'about', label: 'About Us' },
+            { id: 'admissionPage', label: 'Admission Form' },
+            { id: 'settings', label: 'Site Settings' },
+          ].map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => onSelect(item.id)}
-              className="group relative flex min-h-[104px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border border-[var(--kw-rim)] bg-[linear-gradient(145deg,var(--kw-card-light),transparent_64%),var(--kw-card)] p-4 text-left shadow-[inset_0_1px_1px_var(--kw-edge-light),inset_0_-1px_1px_var(--kw-edge-shade),0_8px_20px_rgb(var(--kw-shadow)/8%)] transition duration-200 hover:-translate-y-1 hover:border-blue-400/40 hover:shadow-[inset_0_1px_1px_var(--kw-edge-light),0_14px_28px_rgb(var(--kw-shadow)/14%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kw-surface)]"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-[#22409A]/40 hover:bg-white hover:text-[#22409A]"
             >
-              <span className="pointer-events-none absolute -right-8 -top-9 h-24 w-24 rounded-full bg-blue-400/10 blur-2xl transition group-hover:bg-blue-400/20" />
-              <div className="relative flex min-w-0 items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/70 bg-white/55 text-[#2449A3] shadow-sm">
-                  <NavIcon id={item.id} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold tracking-tight">{item.label}</span>
-                  <span className="mt-1 block truncate text-[11px] font-medium opacity-60">{item.collections.join(' · ')}</span>
-                </span>
-              </div>
-              <span className="relative flex shrink-0 flex-col items-center gap-1">
-                <span className="flex min-w-9 items-center justify-center rounded-full border border-[var(--kw-line)] bg-[var(--kw-inner)] px-2.5 py-1 text-sm font-extrabold tabular-nums">{item.count}</span>
-                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5 opacity-35 transition group-hover:translate-x-0.5 group-hover:opacity-80">
-                  <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
+              {item.label}
             </button>
           ))}
         </div>
@@ -797,7 +789,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {Object.entries(value)
-          .filter(([key]) => !hiddenKeys.includes(key) && !(path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')))
+          .filter(([key]) => !hiddenKeys.includes(key) && key !== 'storyCards' && !(path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')))
           .map(([key, entry]) => (
           <label
             key={key}
@@ -853,17 +845,25 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                   />
                 </label>
               </div>
+            ) : isEvent && key === 'status' ? (
+              <PrettySelect
+                value={getEventStatusFromDates(value)}
+                disabled
+                fullWidth
+                options={[
+                  { value: 'upcoming', label: 'Upcoming' },
+                  { value: 'ongoing', label: 'Ongoing' },
+                  { value: 'past', label: 'Past' },
+                ]}
+                onChange={(nextVal) => onChange(setAtPath(value, [key], nextVal), path)}
+              />
             ) : key === 'status' ? (
-              <select
-                value={isEvent ? getEventStatusFromDates(value) : entry ?? 'upcoming'}
-                onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
-                disabled={isEvent}
-                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
-              >
-                <option value="upcoming">Upcoming</option>
-                <option value="ongoing">Ongoing</option>
-                <option value="past">Past</option>
-              </select>
+              <PrettySelect
+                value={entry ?? 'pending'}
+                fullWidth
+                options={ADMISSION_STATUS_OPTIONS}
+                onChange={(nextVal) => onChange(setAtPath(value, [key], nextVal), path)}
+              />
             ) : isEvent && key === 'time' ? (
               <div className="flex gap-2">
                 <input
@@ -880,18 +880,18 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                   }}
                   className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
                 />
-                <select
-                  aria-label="AM or PM"
+                <PrettySelect
+                  ariaLabel="AM or PM"
                   value={String(entry ?? '').match(/\b(AM|PM)\b/i)?.[1]?.toUpperCase() || 'AM'}
-                  onChange={(event) => {
+                  options={[
+                    { value: 'AM', label: 'AM' },
+                    { value: 'PM', label: 'PM' },
+                  ]}
+                  onChange={(period) => {
                     const time = String(entry ?? '').replace(/\s*\b(AM|PM)\b/i, '').trim();
-                    onChange(setAtPath(value, [key], time ? `${time} ${event.target.value}` : event.target.value), path);
+                    onChange(setAtPath(value, [key], time ? `${time} ${period}` : period), path);
                   }}
-                  className="rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="AM">AM</option>
-                  <option value="PM">PM</option>
-                </select>
+                />
               </div>
             ) : key === 'startDate' || key === 'endDate' ? (
               <input
@@ -920,14 +920,15 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                 className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
               />
             ) : typeof entry === 'boolean' ? (
-              <select
+              <PrettySelect
                 value={String(entry)}
-                onChange={(event) => onChange(setAtPath(value, [key], event.target.value === 'true'), path)}
-                className="w-full resize-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
-              >
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-              </select>
+                fullWidth
+                options={[
+                  { value: 'true', label: 'Yes' },
+                  { value: 'false', label: 'No' },
+                ]}
+                onChange={(nextVal) => onChange(setAtPath(value, [key], nextVal === 'true'), path)}
+              />
             ) : key === 'description' || key === 'excerpt' || (typeof entry === 'string' && entry.length > 90) ? (
               <textarea
                 rows={3}
@@ -1056,7 +1057,19 @@ function EventMomentsButton({ eventItem, content, refresh }) {
               {!adding ? <button type="button" onClick={() => setAdding(true)} className="w-full rounded-xl border border-dashed border-[#2449A3]/50 bg-white py-3 text-sm font-bold text-[#2449A3] hover:bg-blue-50">+ Add another moment</button> : (
                 <form onSubmit={saveMoment} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
                   <label className="text-xs font-semibold">Moment title<input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Learning together" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/></label>
-                  <label className="text-xs font-semibold">Moment category<select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"><option>Learning moments</option><option>Community moments</option><option>Workshop moments</option></select></label>
+                  <div className="text-xs font-semibold">
+                    <span className="mb-1.5 block">Moment category</span>
+                    <PrettySelect
+                      value={category}
+                      fullWidth
+                      options={[
+                        { value: 'Learning moments', label: 'Learning moments' },
+                        { value: 'Community moments', label: 'Community moments' },
+                        { value: 'Workshop moments', label: 'Workshop moments' },
+                      ]}
+                      onChange={(nextVal) => setCategory(nextVal)}
+                    />
+                  </div>
                   <label className="text-xs font-semibold sm:col-span-2">Image URL or upload<div className="mt-1.5 flex gap-2"><input required value={image} onChange={(event) => setImage(event.target.value)} placeholder="https://..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/><label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-bold text-[#2449A3]">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setImage(reader.result); }; reader.readAsDataURL(file); }}/></label></div></label>
                   <label className="text-xs font-semibold sm:col-span-2">Image description<input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="Learners sharing ideas" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/></label>
                   <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={() => setAdding(false)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold">Cancel</button><button disabled={busy} className="rounded-full bg-[#2449A3] px-4 py-2 text-xs font-bold text-white disabled:opacity-60">{busy ? 'Saving...' : 'Save moment'}</button></div>
@@ -1070,6 +1083,92 @@ function EventMomentsButton({ eventItem, content, refresh }) {
   );
 }
 
+const ADMISSION_STATUS_OPTIONS = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Accepted' },
+  { value: 'rejected', label: 'Rejected' },
+];
+
+function PrettySelect({ value, options, disabled, onChange, fullWidth = false, pill = false, ariaLabel }) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((opt) => opt.value === value) || options[0];
+
+  return (
+    <div className={`relative ${fullWidth ? 'w-full' : ''}`}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        disabled={disabled}
+        onClick={() => setOpen((prev) => !prev)}
+        className={
+          pill
+            ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:border-slate-300 disabled:opacity-45'
+            : `inline-flex items-center justify-between gap-2 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none transition hover:border-slate-400 focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${
+                fullWidth ? 'w-full' : 'min-w-[82px]'
+              }`
+        }
+      >
+        <span>{current?.label}</span>
+        <svg
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          className={`h-3.5 w-3.5 shrink-0 opacity-60 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+        >
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && !disabled && (
+        <>
+          <div className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
+          <div
+            className={`absolute right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] ${
+              fullWidth ? 'w-full' : pill ? 'w-36' : 'w-24'
+            }`}
+          >
+            {options.map((opt) => {
+              const selected = opt.value === current?.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    if (opt.value !== current?.value) onChange(opt.value);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                    selected
+                      ? 'bg-[#2449A3] text-white'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  {selected && (
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
+                      <path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function StatusDropdown({ value = 'pending', disabled, onChange }) {
+  return (
+    <PrettySelect
+      value={value}
+      disabled={disabled}
+      options={ADMISSION_STATUS_OPTIONS}
+      onChange={onChange}
+      pill
+    />
+  );
+}
+
 function CollectionEditor({ name, value, content, refresh }) {
   const isArray = Array.isArray(value);
   const [, refreshEventDateStatus] = useState(0);
@@ -1080,6 +1179,8 @@ function CollectionEditor({ name, value, content, refresh }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [studentQuery, setStudentQuery] = useState('');
   const isSubmission = ['inbox', 'admissions'].includes(name);
 
   useEffect(() => {
@@ -1092,6 +1193,28 @@ function CollectionEditor({ name, value, content, refresh }) {
     () => (isArray ? (value || []).map((item, idx) => ({ item, idx })) : []),
     [isArray, value]
   );
+
+  const visibleItems = useMemo(() => {
+    if (name !== 'admissions') return items;
+    const q = studentQuery.trim().toLowerCase();
+    return items.filter(({ item }) => {
+      const st = item.status || 'pending';
+      if (statusFilter !== 'all' && st !== statusFilter) return false;
+      if (!q) return true;
+      const hay = [
+        item.name,
+        item.email,
+        item.phone,
+        Array.isArray(item.courses) ? item.courses.join(' ') : item.course,
+        item.shift,
+        item.mode,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [items, name, statusFilter, studentQuery]);
 
   const edit = (i = null) => {
     const sample =
@@ -1150,6 +1273,21 @@ function CollectionEditor({ name, value, content, refresh }) {
           ...(draft.to !== undefined ? { to: `/services/${cleanSlug}` } : {}),
         };
       }
+      if (isArray && name === 'courses' && draft && typeof draft === 'object') {
+        const slugSource = draft.slug || draft.id || draft.label || draft.title || `course-${Date.now()}`;
+        const cleanSlug = String(slugSource)
+          .replace(/^\/?courses\//i, '')
+          .replace(/^\/+/, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || `course-${Date.now()}`;
+        payload = {
+          ...draft,
+          id: draft.id || cleanSlug,
+          href: `/courses/${draft.id || cleanSlug}`,
+          ...(draft.to !== undefined ? { to: `/courses/${draft.id || cleanSlug}` } : {}),
+        };
+      }
       if (isArray && name === 'courses' && payload && typeof payload === 'object') {
         const { syllabus, ...courseOnly } = payload;
         payload = courseOnly;
@@ -1182,6 +1320,16 @@ function CollectionEditor({ name, value, content, refresh }) {
       await refresh();
     } catch (e) {
       setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const updateAdmissionStatus = async (item, idx, nextStatus) => {
+    setBusy(true);
+    try {
+      await saveArrayItem('admissions', idx, { ...item, status: nextStatus });
+      await refresh();
     } finally {
       setBusy(false);
     }
@@ -1233,43 +1381,116 @@ function CollectionEditor({ name, value, content, refresh }) {
 
       {isArray ? (
         <div className="space-y-2.5">
-          {items.map(({ item, idx }) => (
+          {name === 'admissions' && (
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { value: 'all', label: 'All' },
+                  { value: 'pending', label: 'Pending' },
+                  { value: 'approved', label: 'Accepted' },
+                  { value: 'rejected', label: 'Rejected' },
+                ].map((tab) => {
+                  const active = statusFilter === tab.value;
+                  return (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      onClick={() => setStatusFilter(tab.value)}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                        active
+                          ? 'border-[#2449A3] bg-[#2449A3] text-white'
+                          : 'border-[var(--kw-line)] bg-[var(--kw-raised)] text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="relative w-full sm:w-64">
+                <input
+                  type="search"
+                  value={studentQuery}
+                  onChange={(e) => setStudentQuery(e.target.value)}
+                  placeholder="Search students..."
+                  aria-label="Search students"
+                  className="w-full rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-4 py-1.5 text-xs font-medium outline-none transition focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+            </div>
+          )}
+          {name === 'admissions' && visibleItems.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-[var(--kw-line)] px-4 py-8 text-center text-xs font-medium text-slate-500">
+              No matching students found.
+            </div>
+          )}
+          {visibleItems.map(({ item, idx }) => (
             <div
               key={item.id || idx}
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : getLabel(item)}</p>
-                <p className="truncate text-xs opacity-65">{name === 'subscribers' ? `Subscribed ${item.subscribedAt ? new Date(item.subscribedAt).toLocaleDateString() : ''} · ${item.active ? 'Active' : 'Unsubscribed'}` : item.id || item.email || item.course || `Record ${idx + 1}`}</p>
+                <div className="flex items-center gap-2">
+                  <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : getLabel(item)}</p>
+                  {name === 'admissions' && (
+                    <span className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider opacity-75">
+                      {item.status || 'pending'}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 truncate text-xs font-medium text-slate-600">
+                  {name === 'subscribers'
+                    ? `Subscribed ${item.subscribedAt ? new Date(item.subscribedAt).toLocaleDateString() : ''} · ${item.active ? 'Active' : 'Unsubscribed'}`
+                    : name === 'admissions'
+                      ? [
+                          Array.isArray(item.courses) ? item.courses.join(', ') : item.course,
+                          item.shift,
+                          item.mode,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || item.phone || item.email
+                      : item.id || item.email || item.course || `Record ${idx + 1}`}
+                </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {isSubmission && (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => setViewItem(item)}
-                      className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
-                    >
-                      View
-                    </button>
+                    {name !== 'admissions' && (
+                      <button
+                        type="button"
+                        onClick={() => setViewItem(item)}
+                        className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
+                      >
+                        View
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setPdfItem(item)}
                       className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20"
                     >
-                      View PDF
+                      {name === 'admissions' ? 'View Receipt & PDF' : 'View PDF'}
                     </button>
+                    {name === 'admissions' && (
+                      <StatusDropdown
+                        value={item.status || 'pending'}
+                        disabled={busy}
+                        onChange={(nextStatus) => updateAdmissionStatus(item, idx, nextStatus)}
+                      />
+                    )}
                   </>
                 )}
                 {name === 'events' && ['past', 'completed'].includes(getEventStatusFromDates(item)) && (
                   <EventMomentsButton eventItem={item} content={content} refresh={refresh} />
                 )}
-                <button
-                  onClick={() => edit(idx)}
-                  className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
-                >
-                  Edit
-                </button>
+                {name !== 'admissions' && (
+                  <button
+                    onClick={() => edit(idx)}
+                    className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
+                  >
+                    Edit
+                  </button>
+                )}
                 <button
                   onClick={() => setDeleteTarget({ idx, label: getLabel(item) })}
                   disabled={busy}
@@ -1411,8 +1632,19 @@ function CollectionEditor({ name, value, content, refresh }) {
                 <table className="mt-6 w-full border-collapse text-sm">
                   <tbody>
                     {Object.entries(pdfItem).map(([key, val]) => {
+                      if (key === 'receiptImage') return null;
                       if (val === undefined || val === null || val === '') return null;
-                      const isImage = typeof val === 'string' && val.startsWith('data:image/');
+                      const isImage =
+                        typeof val === 'string' &&
+                        (val.startsWith('data:image/') ||
+                          val.startsWith('/uploads/') ||
+                          ((val.startsWith('http://') || val.startsWith('https://')) &&
+                            /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(val)));
+                      const formattedValue = Array.isArray(val)
+                        ? val.map((entry) => (typeof entry === 'object' ? JSON.stringify(entry) : String(entry))).join(', ')
+                        : typeof val === 'object'
+                          ? JSON.stringify(val, null, 2)
+                          : String(val);
                       return (
                         <tr key={key} className="border-b border-slate-200">
                           <th className="w-44 py-2.5 pr-4 text-left align-top text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -1420,10 +1652,10 @@ function CollectionEditor({ name, value, content, refresh }) {
                           </th>
                           <td className="py-2.5 text-slate-900">
                             {isImage ? (
-                              <img src={val} alt={key} className="max-h-56 rounded-lg border border-slate-200 object-contain" />
+                              <img src={val} alt={key} className="max-h-64 rounded-lg border border-slate-200 object-contain" />
                             ) : (
                               <span className="whitespace-pre-wrap break-words">
-                                {typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val)}
+                                {formattedValue}
                               </span>
                             )}
                           </td>
@@ -1432,6 +1664,18 @@ function CollectionEditor({ name, value, content, refresh }) {
                     })}
                   </tbody>
                 </table>
+                {pdfItem.receiptImage && (
+                  <div className="mt-6">
+                    <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#2449A3]">
+                      Payment Receipt:
+                    </p>
+                    <img
+                      src={pdfItem.receiptImage}
+                      alt="Payment Receipt"
+                      className="max-h-[420px] w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1466,7 +1710,7 @@ function CollectionEditor({ name, value, content, refresh }) {
               <DraftFields
                 value={draft}
                 onChange={(next) => setDraft(next)}
-                hiddenKeys={name === 'services' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt', 'action'] : name === 'subscribers' ? ['id'] : []}
+                hiddenKeys={name === 'services' || name === 'courses' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt', 'action'] : name === 'subscribers' ? ['id'] : []}
               />
             </div>
             <div className="flex shrink-0 items-center justify-end gap-4 border-t border-slate-200/80 bg-slate-50/70 px-6 py-4">
@@ -1491,11 +1735,43 @@ function CollectionEditor({ name, value, content, refresh }) {
 }
 
 function ContentEditor({ section, content, onRefresh }) {
+  const [activeCollection, setActiveCollection] = useState(section.collections[0]);
+  const current = section.collections.includes(activeCollection)
+    ? activeCollection
+    : section.collections[0];
+
+  if (section.collections.length <= 1) {
+    return (
+      <div>
+        {section.collections.map((name) => (
+          <CollectionEditor key={name} name={name} value={content[name]} content={content} refresh={onRefresh} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div>
-      {section.collections.map((name) => (
-        <CollectionEditor key={name} name={name} value={content[name]} content={content} refresh={onRefresh} />
-      ))}
+      <div className="mb-4 flex flex-wrap gap-2">
+        {section.collections.map((name) => {
+          const isActive = name === current;
+          return (
+            <button
+              key={name}
+              type="button"
+              onClick={() => setActiveCollection(name)}
+              className={`inline-flex items-center rounded-full border px-3.5 py-2 text-xs font-bold transition ${
+                isActive
+                  ? 'border-[#2449A3] bg-[#2449A3] text-white shadow-sm'
+                  : 'border-[var(--kw-line)] bg-[var(--kw-raised)] text-slate-700 hover:border-slate-300'
+              }`}
+            >
+              <span>{collectionLabels[name] || humanize(name)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <CollectionEditor key={current} name={current} value={content[current]} content={content} refresh={onRefresh} />
     </div>
   );
 }

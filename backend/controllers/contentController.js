@@ -86,6 +86,22 @@ export async function createContactInquiry(body) {
   if (!inquiry.name || !inquiry.email || !inquiry.message) return { status: 400, body: { error: 'Name, email, and message are required.' } };
   if (inquiry.message.length > 10000) return { status: 413, body: { error: 'Message is too long.' } };
   const saved = await appendInboxItem(inquiry);
+  const { sendAdminNotificationEmail } = await import('../services/newsletterMailer.js');
+  const isCourseEnquiry = /course|training|edu-kit|syllabus|mern|flutter|python|django|graphics|marketing/i.test(inquiry.service || '');
+  sendAdminNotificationEmail({
+    subject: isCourseEnquiry
+      ? `New Course Enquiry: ${inquiry.service || inquiry.name}`
+      : `New Contact Inquiry from ${inquiry.name}`,
+    heading: isCourseEnquiry ? 'New Course Enquiry Received' : 'New Contact Inquiry Received',
+    rows: [
+      ['Name', inquiry.name],
+      ['Email', inquiry.email],
+      ['Phone', inquiry.phone],
+      ['Topic / Course', inquiry.service],
+      ['Message', inquiry.message],
+      ['Attachment', inquiry.attachmentName],
+    ],
+  }).catch((error) => console.error('Could not send admin contact notification:', error.message));
   return { status: 201, body: { submitted: true, id: saved.id } };
 }
 
@@ -126,6 +142,7 @@ export async function createAdmissionApplication(body) {
     receiptFormat: String(body?.receiptFormat || '').trim(),
     receiptFileName: String(body?.receiptFileName || '').trim(),
     receiptFileSize: Number(body?.receiptFileSize || 0),
+    receiptImage: String(body?.receiptImage || '').trim(),
     submittedAt: String(body?.submittedAt || new Date().toISOString()),
   };
   if (!application.name || !application.phone || !application.courses.length || !application.shift || !application.mode) {
@@ -133,5 +150,19 @@ export async function createAdmissionApplication(body) {
   }
   const { appendAdmission } = await import('../services/contentStore.js');
   const saved = await appendAdmission(application);
+  const { sendAdminNotificationEmail } = await import('../services/newsletterMailer.js');
+  sendAdminNotificationEmail({
+    subject: `New Admission Application: ${application.name}`,
+    heading: 'New Admission Application Submitted',
+    rows: [
+      ['Applicant Name', application.name],
+      ['Phone', application.phone],
+      ['Email', application.email],
+      ['Courses', application.courses.join(', ')],
+      ['Shift', application.shift],
+      ['Mode', application.mode],
+      ['Receipt File', application.receiptFileName],
+    ],
+  }).catch((error) => console.error('Could not send admin admission notification:', error.message));
   return { status: 201, body: { submitted: true, id: saved.id } };
 }

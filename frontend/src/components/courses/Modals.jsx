@@ -341,15 +341,14 @@ export function CourseInquiryModal({ course, onClose }) {
     const message = String(formData.get('message') || '').trim();
 
     try {
-      const response = await fetch('/api/content/inbox', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: `enquiry-${Date.now()}`,
           name,
           email,
           phone,
-          subject: `Course enquiry: ${course.label}`,
+          service: `Course enquiry: ${course.label}`,
           course: course.label,
           message,
           createdAt: new Date().toISOString(),
@@ -454,7 +453,7 @@ export function CourseInquiryModal({ course, onClose }) {
             <textarea
               className={`${fieldClassName} min-h-24 resize-y`}
               name="message"
-              defaultValue={`I’m interested in the ${course.label} course. Please share the upcoming schedule and enrollment details.`}
+              placeholder={`I’m interested in the ${course.label} course. Please share the upcoming schedule and enrollment details.`}
               required
             />
           </label>

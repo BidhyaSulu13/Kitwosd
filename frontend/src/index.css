@@ -616,3 +616,410 @@ p {
   text-align: left;
   text-wrap: pretty;
 }
+
+/* Leon Vasari–inspired editorial paper, mask-slide, 3D tilt, floor shadow, and ink-blot sheet transitions for /services */
+
+.vasari-services-scope {
+  --v-paper: #ECE8E0;
+  --v-sheet: #F3F0EA;
+  --v-ink: #0F172A;
+  --v-ink-soft: #141414;
+  --v-muted: #64748B;
+  --v-cobalt: #22409A;
+  --v-rule: rgba(20, 20, 20, 0.85);
+  --v-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --v-sheet-ease: cubic-bezier(0.76, 0, 0.18, 1);
+}
+
+/* Subtle paper grain overlay (SVG fractalNoise multiply layer) */
+.vasari-paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+.vasari-paper-grain--sheet {
+  position: absolute;
+  z-index: 2;
+  opacity: 0.55;
+}
+
+/* Editorial labels & boxed badges */
+.vasari-lbl {
+  font-family: var(--font-service);
+  font-weight: 600;
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.vasari-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--v-rule);
+}
+
+/* Zero-opacity mask containers */
+.vasari-mask {
+  overflow: hidden;
+}
+
+.vasari-mask-line {
+  display: block;
+  will-change: transform;
+}
+
+.vasari-mask-line.flex {
+  display: flex;
+}
+
+/* Initial hidden state before scroll reveal (no opacity fades: pure transform) */
+.vasari-reveal-pending [data-vasari-slide] {
+  transform: translate3d(0, 108%, 0);
+}
+
+.vasari-reveal-pending [data-vasari-rule] {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.vasari-reveal-pending [data-vasari-card-scale] {
+  clip-path: inset(100% 0 0 0 round 16px);
+}
+
+/* Card stage & 3D perspective wrapper */
+.vasari-card-wrap {
+  position: relative;
+  perspective: 1200px;
+}
+
+.vasari-card-floor-shadow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -16px;
+  height: 28px;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 50% at 50% 40%,
+    rgba(20, 24, 40, 0.22),
+    rgba(20, 24, 40, 0.08) 55%,
+    transparent 74%
+  );
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.vasari-card-surface {
+  --shade: 0;
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+
+.vasari-card-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #0f172a;
+  opacity: var(--shade);
+  pointer-events: none;
+  z-index: 5;
+}
+
+@media (pointer: fine) {
+  .vasari-card-interactive {
+    cursor: none;
+  }
+}
+
+/* Corner play/open ring on cards */
+.vasari-play-ring {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid var(--v-cobalt);
+  background: rgba(243, 240, 234, 0.88);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v-cobalt);
+  transform: scale(0.84);
+  transition:
+    transform 0.45s var(--v-ease),
+    background-color 0.35s ease,
+    color 0.35s ease;
+  pointer-events: none;
+}
+
+.vasari-card-interactive:hover .vasari-play-ring,
+.vasari-card-interactive:focus-visible .vasari-play-ring {
+  transform: scale(1.06);
+  background: var(--v-cobalt);
+  color: #ffffff;
+}
+
+/* Custom floating pointer ring cursor for fine pointers over cards */
+.vasari-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  margin-top: -21px;
+  z-index: 140;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.vasari-cursor-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0);
+  transition: transform 0.25s var(--v-ease);
+}
+
+.vasari-cursor.is-active .vasari-cursor-inner {
+  transform: scale(1);
+}
+
+.vasari-cursor-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--v-ink-soft);
+  background: transparent;
+  transform: scale(0.75);
+  transition:
+    transform 0.5s var(--v-ease),
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.vasari-cursor.is-open .vasari-cursor-ring {
+  transform: scale(1.28);
+  background: var(--v-cobalt);
+  border-color: var(--v-cobalt);
+}
+
+.vasari-cursor-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--v-ink-soft);
+  transform: scale(1);
+  transition:
+    transform 0.4s var(--v-ease),
+    background-color 0.4s ease;
+}
+
+.vasari-cursor.is-open .vasari-cursor-dot {
+  transform: scale(0);
+}
+
+.vasari-cursor-label {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vasari-cursor-label > span {
+  font-family: var(--font-service);
+  font-weight: 600;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  transform: translateY(120%);
+  transition: transform 0.35s var(--v-ease);
+}
+
+.vasari-cursor.is-open .vasari-cursor-label > span {
+  transform: translateY(0%);
+}
+
+@media (pointer: coarse), (hover: none), (max-width: 767px) {
+  .vasari-cursor {
+    display: none;
+  }
+}
+
+/* Full-screen paper-grow detail sheet */
+.vasari-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--v-sheet);
+  color: var(--v-ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  will-change: clip-path;
+}
+
+/* Route-level paper-grow transition overlay (sits just below fixed header z-50) */
+.vasari-route-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #ffffff;
+  color: var(--v-ink);
+  overflow-x: hidden;
+  overflow-y: auto;
+  will-change: clip-path;
+}
+
+.vasari-detail-topbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 36px 0;
+}
+
+.vasari-detail-grid {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.85fr);
+  align-items: center;
+  gap: 4vw;
+  min-height: calc(100svh - 64px);
+  padding: 36px 6vw 56px 7vw;
+}
+
+.vasari-detail-copy {
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vasari-detail-title {
+  font-family: var(--font-service);
+  font-weight: 600;
+  font-size: clamp(36px, 4.8vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--v-cobalt);
+}
+
+.vasari-detail-poster-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vasari-detail-poster {
+  width: auto;
+  max-width: 100%;
+  height: min(76vh, 720px);
+  display: block;
+  filter: drop-shadow(0 32px 54px rgba(20, 24, 40, 0.24));
+}
+
+.vasari-detail-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--v-cobalt);
+  color: var(--v-cobalt);
+  background: transparent;
+  font-family: var(--font-service);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.35s var(--v-ease),
+    color 0.35s var(--v-ease),
+    transform 0.35s var(--v-ease);
+}
+
+.vasari-detail-cta:hover,
+.vasari-detail-cta:focus-visible {
+  background: var(--v-cobalt);
+  color: #ffffff;
+}
+
+.vasari-detail-cta--solid {
+  background: var(--v-cobalt);
+  color: #ffffff;
+}
+
+.vasari-detail-cta--solid:hover,
+.vasari-detail-cta--solid:focus-visible {
+  background: #1a3380;
+  border-color: #1a3380;
+}
+
+@media (max-width: 767px) {
+  .vasari-detail-topbar {
+    padding: 18px 20px 0;
+  }
+
+  .vasari-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 24px 20px 44px;
+    min-height: auto;
+  }
+
+  .vasari-detail-poster-wrap {
+    order: -1;
+  }
+
+  .vasari-detail-poster {
+    height: min(44svh, 380px);
+  }
+
+  .vasari-detail-title {
+    font-size: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vasari-reveal-pending [data-vasari-slide],
+  .vasari-reveal-pending [data-vasari-rule],
+  .vasari-reveal-pending [data-vasari-card-scale] {
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .vasari-cursor {
+    display: none !important;
+  }
+
+  .vasari-play-ring {
+    transition-duration: 1ms !important;
+  }
+}
+

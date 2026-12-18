@@ -237,6 +237,7 @@ export default function EventsPage() {
   const [today, setToday] = useState(() => getLocalDateKey());
   const [activeStatus, setActiveStatus] = useState('upcoming');
   const [activeFormat, setActiveFormat] = useState('All formats');
+  const [formatMenuOpen, setFormatMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
@@ -505,25 +506,61 @@ export default function EventsPage() {
                   />
                 </div>
 
-                <div className="shrink-0">
-                  <label htmlFor="event-format" className="sr-only">
-                    Filter by event format
-                  </label>
-                  <select
+                <div className="relative shrink-0">
+                  <button
                     id="event-format"
-                    value={activeFormat}
-                    onChange={(event) => {
-                      setSelectedWorkshop(null);
-                      setActiveFormat(event.target.value);
-                    }}
-                    className="h-9 w-full cursor-pointer rounded-xl border border-[#DDE5F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#172B5A] outline-none transition hover:border-[#B9C9E2] focus:border-[#22409A] focus:bg-white focus:ring-2 focus:ring-[#BFDBFE] sm:w-auto sm:text-sm"
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={formatMenuOpen}
+                    onClick={() => setFormatMenuOpen((prev) => !prev)}
+                    className="inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-[#DDE5F0] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#172B5A] outline-none transition hover:border-[#B9C9E2] focus:border-[#22409A] focus:bg-white focus:ring-2 focus:ring-[#BFDBFE] sm:w-auto sm:text-sm"
                   >
-                    {formats.map((format) => (
-                      <option key={format} value={format}>
-                        {format}
-                      </option>
-                    ))}
-                  </select>
+                    <span>{activeFormat}</span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      className={`h-3.5 w-3.5 shrink-0 text-[#64748B] transition-transform duration-150 ${formatMenuOpen ? 'rotate-180 text-[#22409A]' : ''}`}
+                    >
+                      <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                  {formatMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-20" onClick={() => setFormatMenuOpen(false)} />
+                      <ul
+                        role="listbox"
+                        className="absolute right-0 z-30 mt-1.5 min-w-[170px] overflow-hidden rounded-2xl border border-[#DDE5F0] bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.2)]"
+                      >
+                        {formats.map((format) => {
+                          const selected = format === activeFormat;
+                          return (
+                            <li key={format} role="option" aria-selected={selected}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedWorkshop(null);
+                                  setActiveFormat(format);
+                                  setFormatMenuOpen(false);
+                                }}
+                                className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition sm:text-sm ${
+                                  selected
+                                    ? 'bg-[#22409A] text-white'
+                                    : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                                }`}
+                              >
+                                <span>{format}</span>
+                                {selected && (
+                                  <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
+                                    <path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                )}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

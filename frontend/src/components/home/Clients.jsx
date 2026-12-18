@@ -1,67 +1,42 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { CLIENTS } from '../../data/kitwosd';
+import { useContentSnapshot } from '../../admin/contentStore';
 import { prefersReducedMotion } from '../../utils/embers';
 
-const CLIENT_THEMES = [
-  {
-    ...CLIENTS[0],
-    displayName: 'Ready2Task',
-    sector: 'Task & Services Platform',
-    domain: 'ready2task.com',
-    bg: '#DCE8FA',
-    glow: '#7BA8F0',
-    ink: '#003B8E',
-  },
-  {
-    ...CLIENTS[1],
-    displayName: 'Naya Naya\nKhabar',
-    sector: 'Digital News Portal',
-    domain: 'nayanayakhabar.com',
-    bg: '#E0F0FF',
-    glow: '#3871C1',
-    ink: '#1D4ED8',
-  },
-  {
-    ...CLIENTS[2],
-    displayName: 'Sasto Bazar\nNepal',
-    sector: 'Online Marketplace',
-    domain: 'sastobazarnepal.com',
-    bg: '#FAF0D4',
-    glow: '#F2CB66',
-    ink: '#7A5200',
-  },
-  {
-    ...CLIENTS[3],
-    displayName: 'Toronto Edu\nConsulting',
-    sector: 'Education Consultancy',
-    domain: 'torontoeduconsulting.com.np',
-    bg: '#F8E2E5',
-    glow: '#EE8C96',
-    ink: '#9E1117',
-  },
-  {
-    ...CLIENTS[4],
-    displayName: 'Jagadguru\nNepal',
-    sector: 'Community Organization',
-    domain: 'jagadgurunepal.org.np',
-    bg: '#FBE8DC',
-    glow: '#F49D6E',
-    ink: '#5C260E',
-  },
-  {
-    ...CLIENTS[5],
-    displayName: 'PD\nEngineerings',
-    sector: 'Engineering Partner',
-    domain: 'pdengineerings.com',
-    bg: '#DDE6F7',
-    glow: '#7DA4E8',
-    ink: '#1A3A7A',
-  },
+const CLIENT_PALETTES = [
+  { bg: '#DCE8FA', glow: '#7BA8F0', ink: '#003B8E' },
+  { bg: '#E0F0FF', glow: '#3871C1', ink: '#1D4ED8' },
+  { bg: '#FAF0D4', glow: '#F2CB66', ink: '#7A5200' },
+  { bg: '#F8E2E5', glow: '#EE8C96', ink: '#9E1117' },
+  { bg: '#FBE8DC', glow: '#F49D6E', ink: '#5C260E' },
+  { bg: '#DDE6F7', glow: '#7DA4E8', ink: '#1A3A7A' },
 ];
 
-const N = CLIENT_THEMES.length; // 6 clients
-const STEP = 360 / N; // 60 deg per step
 const BAND = 0.8827;
+
+function extractDomain(url = '') {
+  try {
+    return new URL(url).hostname.replace(/^www\./i, '');
+  } catch {
+    return String(url || '').replace(/^https?:\/\/(www\.)?/i, '').split('/')[0];
+  }
+}
+
+function buildClientThemes(list) {
+  const source = Array.isArray(list) && list.length ? list : CLIENTS;
+  return source.map((client, i) => {
+    const palette = CLIENT_PALETTES[i % CLIENT_PALETTES.length];
+    return {
+      ...client,
+      displayName: client.displayName || client.name || `Client ${i + 1}`,
+      sector: client.sector || client.category || 'Client Partner',
+      domain: client.domain || extractDomain(client.url || ''),
+      bg: client.bg || palette.bg,
+      glow: client.glow || palette.glow,
+      ink: client.ink || palette.ink,
+    };
+  });
+}
 
 /**
  * High-End Marble Lazy-Susan Client Carousel:
@@ -70,6 +45,11 @@ const BAND = 0.8827;
  * - Smooth CSS-composited pastel & ambient glow transitions
  */
 export default function Clients() {
+  const content = useContentSnapshot();
+  const CLIENT_THEMES = useMemo(() => buildClientThemes(content.clients), [content.clients]);
+  const N = Math.max(1, CLIENT_THEMES.length);
+  const STEP = 360 / N;
+
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const ringRef = useRef(null);
@@ -370,7 +350,7 @@ export default function Clients() {
       ro.disconnect();
       io.disconnect();
     };
-  }, []);
+  }, [CLIENT_THEMES, N, STEP]);
 
   return (
     <section
@@ -488,9 +468,7 @@ export default function Clients() {
               onClick={() => {
                 const st = stateRef.current;
                 const cur = ((Math.round(st.targetP) % N) + N) % N;
-                if (cur === i) {
-                  window.open(client.url, '_blank', 'noopener,noreferrer');
-                } else {
+                if (cur !== i) {
                   let diff = i - cur;
                   if (diff > N / 2) diff -= N;
                   if (diff < -N / 2) diff += N;

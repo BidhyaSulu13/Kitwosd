@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ARTICLES } from '../../data/kitwosd';
 import { ArrowRight } from '../Primitives';
 import { useServiceTransition } from '../../utils/vasariTransition';
@@ -21,7 +21,16 @@ export default function BlogExperience() {
   const [cameraPitch, setCameraPitch] = useState(0);
   const [showRing, setShowRing] = useState(false);
   const reducedMotion = useReducedMotion();
+  const navigate = useNavigate();
   const { openBlogWithTransition } = useServiceTransition();
+  const openArticle = (article, el) => {
+    if (!article?.id) return;
+    if (openBlogWithTransition) {
+      openBlogWithTransition(article, el);
+    } else {
+      navigate(`/blog/${article.id}`);
+    }
+  };
   const stageRef = useRef(null);
   const dragStart = useRef(null);
   const lastWheelTime = useRef(0);
@@ -287,7 +296,7 @@ export default function BlogExperience() {
                         if (index !== activeIndex) {
                           moveTo(index);
                         } else {
-                          openBlogWithTransition?.(article, event.currentTarget);
+                          openArticle(article, event.currentTarget);
                         }
                       }}
                       aria-label={
@@ -387,7 +396,7 @@ export default function BlogExperience() {
                   </div>
                   <button
                     type="button"
-                    onClick={(event) => openBlogWithTransition?.(activeArticle, event.currentTarget)}
+                    onClick={(event) => openArticle(activeArticle, event.currentTarget)}
                     className="font-display group mt-4 inline-flex items-center gap-3 rounded-xl bg-[#23469B] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(35,70,155,0.65)] transition hover:-translate-y-0.5 hover:bg-[#1B397F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#23469B] focus-visible:ring-offset-2 sm:mt-6 sm:px-5 sm:py-3"
                   >
                     Read the story
@@ -513,7 +522,7 @@ export default function BlogExperience() {
                       to={`/blog/${article.id}`}
                       onClick={(event) => {
                         event.preventDefault();
-                        openBlogWithTransition?.(article, event.currentTarget);
+                        openArticle(article, event.currentTarget);
                       }}
                       className="font-display mt-5 inline-flex items-center gap-2 rounded-md text-xs font-semibold text-[#23469B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9]"
                     >

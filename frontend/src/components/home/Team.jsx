@@ -84,8 +84,8 @@ function shadeTintRgb(rgb, amt) {
 function buildStageGradient(pos) {
   const baseIdx = Math.floor(pos);
   const frac = pos - baseIdx;
-  const c0 = MEMBER_THEMES[mod(baseIdx, getTotal())];
-  const c1 = MEMBER_THEMES[mod(baseIdx + 1, getTotal())];
+  const c0 = MEMBER_THEMES[mod(baseIdx, MEMBER_THEMES.length)];
+  const c1 = MEMBER_THEMES[mod(baseIdx + 1, MEMBER_THEMES.length)];
   const rgb = mixRgb(c0, c1, frac);
   const stops = GRADIENT_STOPS.map((s) => `${shadeTintRgb(rgb, s.amt)} ${s.pos}%`).join(', ');
   return `linear-gradient(to bottom, ${stops})`;
@@ -207,6 +207,9 @@ export default function Team() {
     for (let slideIdx = 0; slideIdx < getTotal(); slideIdx++) {
       const el = cardRefs.current[slideIdx];
       if (!el) continue;
+      if (eng.cardW && el.style.width !== `${eng.cardW}px`) {
+        el.style.width = `${eng.cardW}px`;
+      }
 
       let offset = slideIdx - mod(eng.pos, getTotal());
       if (offset > getTotal() / 2) offset -= getTotal();
@@ -744,7 +747,7 @@ export default function Team() {
                   transition={{ duration: 0.18, ease: EASE_OUT }}
                   className="flex flex-wrap items-center gap-x-5 gap-y-1.5"
                 >
-                  {activeMember.skills.map((skill, sIdx) => (
+                  {(Array.isArray(activeMember?.skills) ? activeMember.skills : []).map((skill, sIdx) => (
                     <span key={skill} className="inline-flex items-center gap-2 font-semibold text-[#1D222B]">
                       {sIdx > 0 && <span className="h-3 w-px bg-[#1D222B]/15" aria-hidden="true" />}
                       {skill}

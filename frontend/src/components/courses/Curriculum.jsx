@@ -53,7 +53,7 @@ export default function CourseDetailBody({
             </div>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {details.benefits.map((benefit, index) => (
+            {(details?.benefits || []).map((benefit, index) => (
               <CourseHighlightCard
                 key={benefit.title}
                 id={`benefit-${index}`}
@@ -152,7 +152,7 @@ export default function CourseDetailBody({
             </div>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {details.careerOptions.map((career, index) => (
+            {(details?.careerOptions || []).map((career, index) => (
               <CourseHighlightCard
                 key={career.title}
                 id={`career-${index}`}

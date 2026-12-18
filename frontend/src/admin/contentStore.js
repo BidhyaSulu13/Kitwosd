@@ -17,7 +17,6 @@ import {
 import { COURSE_DETAILS } from '../data/courseDetails';
 import { EVENTS, EVENT_GALLERIES, EVENT_PHOTOS } from '../data/events';
 import { RIBBON_CARDS } from '../data/homepage';
-import { STORY_CARDS } from '../utils/aboutStoryConfig';
 import { ADMISSION_CONTENT } from '../data/admission';
 import { api } from './api';
 
@@ -34,7 +33,7 @@ const initial = {
   projects: PROJECTS,
   clients: CLIENTS,
   team: TEAM_MEMBERS,
-  about: { summaries: ABOUT_SUMMARIES, reasons: WHY_KITWOSD, milestones: MILESTONES, storyCards: STORY_CARDS },
+  about: { summaries: ABOUT_SUMMARIES, reasons: WHY_KITWOSD, milestones: MILESTONES },
   aboutPage: ABOUT_PAGE_CONTENT,
   media: MEDIA,
   homeRibbon: RIBBON_CARDS,
@@ -88,7 +87,6 @@ function applyContent(content) {
     if (content.about.summaries) replaceObject(ABOUT_SUMMARIES, content.about.summaries);
     if (content.about.reasons) replaceArray(WHY_KITWOSD, content.about.reasons);
     if (content.about.milestones) replaceArray(MILESTONES, content.about.milestones);
-    if (content.about.storyCards) replaceArray(STORY_CARDS, content.about.storyCards);
   }
   if (Array.isArray(content.courseDetails)) {
     Object.keys(COURSE_DETAILS).forEach((key) => delete COURSE_DETAILS[key]);

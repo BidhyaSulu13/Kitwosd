@@ -4,7 +4,7 @@ import { MotionConfig } from 'motion/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import { ServiceTransitionProvider as PageTransitionProvider } from './components/services/Transition';
-import { ServiceTransitionProvider as VasariTransitionProvider } from './components/services/ServiceVasariTransition';
+import { ServiceTransitionProvider as VasariTransitionProvider } from './components/services/Transition';
 import HomePages from './pages/HomePages';
 import { useScrolled } from './utils/hooks';
 import { loadPublicContent, useContentSnapshot } from './admin/contentStore';
