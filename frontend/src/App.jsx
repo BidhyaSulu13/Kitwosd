@@ -3,12 +3,17 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-ro
 import { MotionConfig } from 'motion/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import { ServiceTransitionProvider as PageTransitionProvider } from './components/services/Transition';
-import { ServiceTransitionProvider as VasariTransitionProvider } from './components/services/Transition';
+import { ServiceTransitionProvider } from './components/services/Transition';
 import HomePages from './pages/HomePages';
 import { useScrolled } from './utils/hooks';
 import { loadPublicContent, useContentSnapshot } from './admin/contentStore';
-import { AdminDashboard, AdminLoginPage } from './pages/AdminPages';
+
+const AdminDashboard = lazy(() =>
+  import('./pages/AdminPages').then((module) => ({ default: module.AdminDashboard }))
+);
+const AdminLoginPage = lazy(() =>
+  import('./pages/AdminPages').then((module) => ({ default: module.AdminLoginPage }))
+);
 
 const SearchModal = lazy(() => import('./components/SearchModal'));
 const ServicesPage = lazy(() =>
@@ -288,11 +293,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
-        <PageTransitionProvider>
-          <VasariTransitionProvider>
-            <AppShell />
-          </VasariTransitionProvider>
-        </PageTransitionProvider>
+        <ServiceTransitionProvider>
+          <AppShell />
+        </ServiceTransitionProvider>
       </BrowserRouter>
     </MotionConfig>
   );

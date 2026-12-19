@@ -644,7 +644,7 @@ export default function Navbar({
           : 'bg-[#22409A] hover:bg-[#1B347F]'
       }`}
             >
-              Admission Open
+              Admit Now
             </motion.a>
 
             {onOpenSearch && (
@@ -680,7 +680,7 @@ export default function Navbar({
                 setMobileOpen(false);
                 navigate('/admission');
               }}
-              aria-label="Admission Open"
+              aria-label="Admit Now"
               className={`grid h-9 w-9 place-items-center rounded-full border transition-all lg:hidden ${location.pathname === '/admission'
                 ? 'border-[#22409A] bg-[#22409A] text-white shadow-sm'
                 : 'border-blue-200 bg-blue-50/90 text-[#22409A] hover:bg-blue-100'
