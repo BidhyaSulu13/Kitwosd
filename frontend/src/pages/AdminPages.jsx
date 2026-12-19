@@ -444,7 +444,7 @@ export function AdminLoginPage() {
   );
 }
 
-function Overview({ content, onSelect }) {
+function Overview({ content, onSelect, onReviewApplicant, onOpenInquiry }) {
   const admissions = Array.isArray(content.admissions) ? content.admissions : [];
   const pendingAdmissions = admissions.filter((a) => !a.status || a.status === 'pending');
   const inbox = Array.isArray(content.inbox) ? content.inbox : [];
@@ -536,7 +536,7 @@ function Overview({ content, onSelect }) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => onSelect('admissions')}
+                  onClick={() => (onReviewApplicant ? onReviewApplicant(item) : onSelect('admissions'))}
                   className="shrink-0 rounded-xl bg-[#22409A] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
                 >
                   Review
@@ -601,8 +601,8 @@ function Overview({ content, onSelect }) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => onSelect('inbox')}
-                    className="shrink-0 text-[11px] font-bold text-[#22409A] hover:underline"
+                    onClick={() => (onOpenInquiry ? onOpenInquiry(item) : onSelect('inbox'))}
+                    className="shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#22409A] transition hover:bg-[#22409A]/10"
                   >
                     Open
                   </button>
@@ -1169,19 +1169,40 @@ function StatusDropdown({ value = 'pending', disabled, onChange }) {
   );
 }
 
-function CollectionEditor({ name, value, content, refresh }) {
+function CollectionEditor({
+  name,
+  value,
+  content,
+  refresh,
+  initialPdfItem = null,
+  onConsumeInitialPdf,
+  initialViewItem = null,
+  onConsumeInitialView,
+}) {
   const isArray = Array.isArray(value);
   const [, refreshEventDateStatus] = useState(0);
   const [index, setIndex] = useState(null);
   const [draft, setDraft] = useState(null);
-  const [viewItem, setViewItem] = useState(null);
-  const [pdfItem, setPdfItem] = useState(null);
+  const [viewItem, setViewItem] = useState(() => (name === 'inbox' && initialViewItem ? initialViewItem : null));
+  const [pdfItem, setPdfItem] = useState(() => (name === 'admissions' && initialPdfItem ? initialPdfItem : null));
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [studentQuery, setStudentQuery] = useState('');
   const isSubmission = ['inbox', 'admissions'].includes(name);
+
+  useEffect(() => {
+    if (name === 'admissions' && initialPdfItem) {
+      onConsumeInitialPdf?.();
+    }
+  }, [name, initialPdfItem, onConsumeInitialPdf]);
+
+  useEffect(() => {
+    if (name === 'inbox' && initialViewItem) {
+      onConsumeInitialView?.();
+    }
+  }, [name, initialViewItem, onConsumeInitialView]);
 
   useEffect(() => {
     if (name !== 'events') return undefined;
@@ -1770,7 +1791,15 @@ function CollectionEditor({ name, value, content, refresh }) {
   );
 }
 
-function ContentEditor({ section, content, onRefresh }) {
+function ContentEditor({
+  section,
+  content,
+  onRefresh,
+  initialPdfItem = null,
+  onConsumeInitialPdf,
+  initialViewItem = null,
+  onConsumeInitialView,
+}) {
   const [activeCollection, setActiveCollection] = useState(section.collections[0]);
   const current = section.collections.includes(activeCollection)
     ? activeCollection
@@ -1780,7 +1809,17 @@ function ContentEditor({ section, content, onRefresh }) {
     return (
       <div>
         {section.collections.map((name) => (
-          <CollectionEditor key={name} name={name} value={content[name]} content={content} refresh={onRefresh} />
+          <CollectionEditor
+            key={name}
+            name={name}
+            value={content[name]}
+            content={content}
+            refresh={onRefresh}
+            initialPdfItem={initialPdfItem}
+            onConsumeInitialPdf={onConsumeInitialPdf}
+            initialViewItem={initialViewItem}
+            onConsumeInitialView={onConsumeInitialView}
+          />
         ))}
       </div>
     );
@@ -1812,9 +1851,292 @@ function ContentEditor({ section, content, onRefresh }) {
   );
 }
 
+function EyeToggleIcon({ visible }) {
+  return visible ? (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
+      <path d="M2 10c1.2-2.8 4.2-5 8-5s6.8 2.2 8 5c-1.2 2.8-4.2 5-8 5s-6.8-2.2-8-5Z" />
+      <circle cx="10" cy="10" r="2.3" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4">
+      <path d="M3 3l14 14" strokeLinecap="round" />
+      <path d="M8.5 8.6a2.3 2.3 0 0 0 2.9 2.9" strokeLinecap="round" />
+      <path d="M5.7 5.8C3.8 7 2.5 8.8 2 10c1.2 2.8 4.2 5 8 5 1.5 0 2.9-.4 4.1-1" strokeLinecap="round" />
+      <path d="M8.8 5.1c.4-.1.8-.1 1.2-.1 3.8 0 6.8 2.2 8 5-.5 1.1-1.3 2.2-2.4 3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function AdminAccountModal({ onClose, currentEmail, onEmailUpdated }) {
+  const [tab, setTab] = useState('email');
+  const [newEmail, setNewEmail] = useState(currentEmail || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const switchTab = (next) => {
+    setTab(next);
+    setError('');
+    setSuccess('');
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+  };
+
+  const strength = (() => {
+    if (!newPassword) return null;
+    let score = 0;
+    if (newPassword.length >= 8) score++;
+    if (/[A-Z]/.test(newPassword) && /[a-z]/.test(newPassword)) score++;
+    if (/\d/.test(newPassword) && /[^A-Za-z0-9]/.test(newPassword)) score++;
+    if (score <= 1) return { label: 'Weak', bar: 'w-1/3 bg-rose-500', text: 'text-rose-600' };
+    if (score === 2) return { label: 'Fair', bar: 'w-2/3 bg-amber-500', text: 'text-amber-600' };
+    return { label: 'Strong', bar: 'w-full bg-emerald-500', text: 'text-emerald-600' };
+  })();
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!currentPassword) {
+      setError('Please enter your current password to confirm.');
+      return;
+    }
+
+    if (tab === 'email') {
+      const trimmed = newEmail.trim();
+      if (!trimmed || trimmed.toLowerCase() === (currentEmail || '').toLowerCase()) {
+        setError('Enter a different email address to update.');
+        return;
+      }
+    } else {
+      if (newPassword.length < 8) {
+        setError('New password must be at least 8 characters.');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setError('New password and confirmation do not match.');
+        return;
+      }
+    }
+
+    setBusy(true);
+    try {
+      const res = await api.updateCredentials(
+        tab === 'email'
+          ? { currentPassword, newEmail: newEmail.trim(), newPassword: '' }
+          : { currentPassword, newEmail: currentEmail || '', newPassword }
+      );
+      if (res?.email) {
+        onEmailUpdated?.(res.email);
+        setNewEmail(res.email);
+      }
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setSuccess(tab === 'email' ? 'Admin email updated.' : 'Admin password updated.');
+    } catch (e) {
+      setError(e.message || 'Could not update credentials.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 px-4 backdrop-blur-sm">
+      <div className="absolute inset-0" onClick={onClose} />
+      <form
+        onSubmit={submit}
+        className="relative w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-6 text-slate-900 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.3)]"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Account Settings</h2>
+            <p className="mt-0.5 truncate text-xs text-slate-500">
+              {currentEmail || 'Administrator'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+          {[
+            { id: 'email', label: 'Change Email' },
+            { id: 'password', label: 'Change Password' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => switchTab(item.id)}
+              className={`rounded-lg py-2 text-xs font-bold transition ${
+                tab === item.id
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-5 space-y-4">
+          {tab === 'email' ? (
+            <>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">New Email Address</label>
+                <input
+                  type="email"
+                  required
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  placeholder="admin@kitwosd.com"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#22409A] focus:ring-4 focus:ring-[#22409A]/10"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Current Password</label>
+                <div className="relative">
+                  <input
+                    type={showCurrent ? 'text' : 'password'}
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Enter your current password"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-14 text-sm text-slate-900 outline-none transition focus:border-[#22409A] focus:ring-4 focus:ring-[#22409A]/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrent((v) => !v)}
+                    aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700"
+                  >
+                    <EyeToggleIcon visible={showCurrent} />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Current Password</label>
+                <div className="relative">
+                  <input
+                    type={showCurrent ? 'text' : 'password'}
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Enter your current password"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-14 text-sm text-slate-900 outline-none transition focus:border-[#22409A] focus:ring-4 focus:ring-[#22409A]/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrent((v) => !v)}
+                    aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700"
+                  >
+                    <EyeToggleIcon visible={showCurrent} />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">New Password</label>
+                <div className="relative">
+                  <input
+                    type={showNew ? 'text' : 'password'}
+                    required
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="At least 8 characters"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-14 text-sm text-slate-900 outline-none transition focus:border-[#22409A] focus:ring-4 focus:ring-[#22409A]/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNew((v) => !v)}
+                    aria-label={showNew ? 'Hide new password' : 'Show new password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700"
+                  >
+                    <EyeToggleIcon visible={showNew} />
+                  </button>
+                </div>
+                {strength && (
+                  <div className="mt-2">
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className={`h-full rounded-full transition-all duration-300 ${strength.bar}`} />
+                    </div>
+                    <p className={`mt-1 text-[11px] font-medium ${strength.text}`}>
+                      Strength: {strength.label}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Confirm New Password</label>
+                <input
+                  type={showNew ? 'text' : 'password'}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter new password"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#22409A] focus:ring-4 focus:ring-[#22409A]/10"
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        {error && (
+          <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+            {error}
+          </p>
+        )}
+        {success && (
+          <p role="status" className="mt-4 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-700">
+            {success}
+          </p>
+        )}
+
+        <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={busy}
+            className="rounded-xl bg-[#22409A] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#1B347F] disabled:opacity-50"
+          >
+            {busy ? 'Saving...' : tab === 'email' ? 'Update Email' : 'Update Password'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 export function AdminDashboard() {
   const content = useContentSnapshot();
   const [active, setActive] = useState('overview');
+  const [initialPdfItem, setInitialPdfItem] = useState(null);
+  const [initialViewItem, setInitialViewItem] = useState(null);
   const [authenticated, setAuthenticated] = useState(null);
   const [apiError, setApiError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -1822,6 +2144,8 @@ export function AdminDashboard() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [adminEmail, setAdminEmail] = useState('');
   const [notifTab, setNotifTab] = useState('all');
   const [readNotifs, setReadNotifs] = useState(() => {
     try {
@@ -1939,6 +2263,7 @@ export function AdminDashboard() {
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
         setNotifOpen(false);
+        setAccountOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -1948,8 +2273,9 @@ export function AdminDashboard() {
   useEffect(() => {
     api
       .session()
-      .then(async () => {
+      .then(async (session) => {
         setAuthenticated(true);
+        if (session?.email) setAdminEmail(session.email);
         try {
           await loadAdminContent();
         } catch (error) {
@@ -2027,6 +2353,23 @@ export function AdminDashboard() {
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setNotifOpen(false);
+              setAccountOpen(true);
+            }}
+            aria-label="Admin account settings"
+            title={adminEmail ? `Account (${adminEmail})` : 'Admin Account'}
+            className={`grid h-9 w-9 place-items-center rounded-full border border-[var(--kw-line)] transition ${
+              accountOpen ? 'bg-blue-500/15 text-[#2449A3]' : 'bg-[var(--kw-inner)] hover:bg-[var(--kw-raised)]'
+            }`}
+          >
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-[18px] w-[18px]">
+              <circle cx="10" cy="6.5" r="3.2" />
+              <path d="M4 16.5c.8-3 3-4.5 6-4.5s5.2 1.5 6 4.5" strokeLinecap="round" />
+            </svg>
           </button>
 
           {notifOpen && (
@@ -2209,12 +2552,40 @@ export function AdminDashboard() {
           )}
 
           {section.id === 'overview' ? (
-            <Overview content={content} onSelect={setActive} />
+            <Overview
+              content={content}
+              onSelect={setActive}
+              onReviewApplicant={(item) => {
+                setInitialPdfItem(item);
+                setActive('admissions');
+              }}
+              onOpenInquiry={(item) => {
+                setInitialViewItem(item);
+                setActive('inbox');
+              }}
+            />
           ) : (
-            <ContentEditor key={section.id} section={section} content={content} onRefresh={loadAdminContent} />
+            <ContentEditor
+              key={section.id}
+              section={section}
+              content={content}
+              onRefresh={loadAdminContent}
+              initialPdfItem={initialPdfItem}
+              onConsumeInitialPdf={() => setInitialPdfItem(null)}
+              initialViewItem={initialViewItem}
+              onConsumeInitialView={() => setInitialViewItem(null)}
+            />
           )}
         </main>
       </div>
+
+      {accountOpen && (
+        <AdminAccountModal
+          onClose={() => setAccountOpen(false)}
+          currentEmail={adminEmail}
+          onEmailUpdated={setAdminEmail}
+        />
+      )}
 
       {/* Search modal */}
       {searchOpen && (

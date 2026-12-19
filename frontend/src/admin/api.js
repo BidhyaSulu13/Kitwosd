@@ -23,6 +23,7 @@ export const api = {
   login: (credentials) => request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   session: () => request('/auth/me'),
+  updateCredentials: (payload) => request('/auth/credentials', { method: 'PUT', body: JSON.stringify(payload) }),
   replaceCollection: (name, value) => request(`/content/${encodeURIComponent(name)}`, { method: 'PUT', body: JSON.stringify(value) }),
   createItem: (name, value) => request(`/content/${encodeURIComponent(name)}`, { method: 'POST', body: JSON.stringify(value) }),
   updateItem: (name, id, value) => request(`/content/${encodeURIComponent(name)}/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(value) }),
