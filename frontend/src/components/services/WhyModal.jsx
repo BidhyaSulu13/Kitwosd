@@ -9,8 +9,8 @@ import {
   computeClipInset,
   prefersReducedMotion,
 } from '../../utils/pageTransitions';
-import { ArrowRight } from '../Primitives';
-import { PaperGrainOverlay } from './Effects';
+import { ArrowRight } from '../SharedUI';
+import { PaperGrainOverlay } from './CursorRing';
 
 // Full-screen modal for Why Kitwosd principles
 export function ServiceDetailSheet({ activeSheet, sourceCardElRef, onClose }) {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ARTICLES } from '../../data/kitwosd';
-import { ArrowRight } from '../Primitives';
+import { ArrowRight } from '../SharedUI';
 import { useServiceTransition } from '../../utils/vasariTransition';
 
 const EASE = [0.16, 1, 0.3, 1];

@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { ARTICLES } from '../data/kitwosd';
-import BlogExperience from '../components/blog/BlogExperience';
-import { ArrowRight } from '../components/Primitives';
+import BlogExperience from '../components/blog/BlogList';
+import { ArrowRight } from '../components/SharedUI';
 
 export function BlogPage() {
   return <BlogExperience />;

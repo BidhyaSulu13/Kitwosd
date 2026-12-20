@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-ro
 import { MotionConfig } from 'motion/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import { ServiceTransitionProvider } from './components/services/Transition';
+import { ServiceTransitionProvider } from './components/services/PageTransition';
 import HomePages from './pages/HomePages';
 import { useScrolled } from './utils/hooks';
 import { loadPublicContent, useContentSnapshot } from './admin/contentStore';

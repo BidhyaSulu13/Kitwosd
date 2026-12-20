@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { EVENTS, EVENT_GALLERIES, EVENT_PHOTOS } from '../data/events';
 import { useContentSnapshot } from '../admin/contentStore';
-import { OpenCursorRing } from '../components/services/Effects';
+import { OpenCursorRing } from '../components/services/CursorRing';
 import { useCardTilt } from '../utils/pageTransitions';
 import SphereIntro from '../components/events/SphereIntro';
 import EventIndex from '../components/events/EventIndex';
@@ -170,7 +170,6 @@ export default function EventsPage() {
             key="intro"
             items={datedEvents}
             onComplete={finishIntro}
-            onSkip={finishIntro}
           />
         ) : (
           <motion.div
@@ -187,10 +186,6 @@ export default function EventsPage() {
               formatDate={getEventDateLabel}
               onStatusChange={setStatusFilter}
               onSearchChange={setSearchQuery}
-              onReplay={() => {
-                resetCursor();
-                setStage('intro');
-              }}
               onSelectEvent={(ev) => {
                 resetCursor();
                 setSelectedEvent(ev);

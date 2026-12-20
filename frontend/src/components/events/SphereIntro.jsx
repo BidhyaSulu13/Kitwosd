@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { motion } from 'motion/react';
 
-export default function SphereIntro({ items, onComplete, onSkip }) {
+export default function SphereIntro({ items, onComplete }) {
   const mountRef = useRef(null);
   const [phaseLabel, setPhaseLabel] = useState('Loading events');
 
@@ -114,7 +114,7 @@ export default function SphereIntro({ items, onComplete, onSkip }) {
             disposables.push(tex);
           },
           undefined,
-          () => {}
+          () => { }
         );
       }
     });
@@ -282,13 +282,6 @@ export default function SphereIntro({ items, onComplete, onSkip }) {
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={onSkip}
-        className="absolute bottom-6 right-6 z-20 rounded-full border border-slate-200 bg-white/90 px-4 py-1.5 text-xs font-bold text-slate-600 shadow-sm backdrop-blur-md transition hover:border-[#22409A]/40 hover:text-[#22409A]"
-      >
-        Skip intro →
-      </button>
     </motion.section>
   );
 }

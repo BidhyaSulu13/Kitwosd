@@ -4,7 +4,7 @@ import {
   prefersReducedMotion,
   useCardTilt,
 } from '../../utils/pageTransitions';
-import { ArrowRight } from '../Primitives';
+import { ArrowRight } from '../SharedUI';
 import { CoursePoster } from './Cards';
 
 // Course detail hero with animated text and 3D poster

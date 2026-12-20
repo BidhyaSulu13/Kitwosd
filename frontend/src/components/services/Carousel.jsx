@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { INK_CIRCLES_LANDSCAPE, useInkCircles } from '../../utils/pageTransitions';
-import { TiltCardShell } from './Effects';
+import { TiltCardShell } from './CursorRing';
 
 /** 3D tilted gallery carousel with ink-blot crossfades for /services/:serviceId. */
 export function ServiceCarousel({

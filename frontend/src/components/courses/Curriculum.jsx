@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useCardTilt, useMaskReveal } from '../../utils/pageTransitions';
-import { ArrowRight } from '../Primitives';
+import { ArrowRight } from '../SharedUI';
 import { CourseHighlightCard } from './Cards';
 
 /** Course benefits, week-by-week syllabus summary, career options, and inquiry CTA. */

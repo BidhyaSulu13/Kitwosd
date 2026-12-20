@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import ContactForm from '../../components/contact/ContactForm';
-import StudioPanel from '../../components/contact/StudioPanel';
+import StudioPanel from '../../components/contact/LocationMap';
 import { SITE_INFO } from '../../data/kitwosd';
 import {
   createBookRestState,

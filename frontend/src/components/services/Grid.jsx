@@ -3,7 +3,7 @@ import { MEDIA, SERVICES, WHY_KITWOSD } from '../../data/kitwosd';
 import { useCardTilt, useMaskReveal, useServiceTransition } from '../../utils/pageTransitions';
 import { ServiceCard, WhyKitwosdCard } from './Cards';
 import { ServiceDetailSheet } from './WhyModal';
-import { OpenCursorRing } from './Effects';
+import { OpenCursorRing } from './CursorRing';
 
 const WHY_MEDIA = [MEDIA.studioWide, MEDIA.tableCollab, MEDIA.cohortLab];
 

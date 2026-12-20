@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { INK_CIRCLES_LANDSCAPE, useInkCircles } from '../../utils/pageTransitions';
-import { ArrowRight } from '../Primitives';
-import { TiltCardShell } from '../services/Effects';
+import { ArrowRight } from '../SharedUI';
+import { TiltCardShell } from '../services/CursorRing';
 
 // Course card with 3D tilt and ink-blot hover effect
 export function CourseCard({

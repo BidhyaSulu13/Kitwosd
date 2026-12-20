@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MEDIA, MILESTONES, SITE_INFO } from '../../data/kitwosd';
 import { CIN, COUT, prefersReducedMotion, QOUT } from '../../utils/embers';
-import { ArrowRight } from '../Primitives';
-import SkyFlockLayer from '../SkyFlockLayer';
-import VideoRibbon from './VideoRibbon';
+import { ArrowRight } from '../SharedUI';
+import SkyFlockLayer from '../FloatingBirds';
+import VideoRibbon from './HeroRibbon';
 
 const HERO_CAPTIONS = [
   { num: '01', title: 'Web Development', sub: 'Custom sites & web apps', sectionId: 'services' },

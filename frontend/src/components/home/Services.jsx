@@ -9,7 +9,7 @@ import {
 import { Link } from 'react-router-dom';
 import { SERVICES } from '../../data/kitwosd';
 import { useEmbersReveal } from '../../utils/embers';
-import { SectionHeader } from '../Primitives';
+import { SectionHeader } from '../SharedUI';
 
 const cn = (...classes) => classes.filter(Boolean).join(' ');
 const size = (value) => (typeof value === 'number' ? `${value}px` : value);

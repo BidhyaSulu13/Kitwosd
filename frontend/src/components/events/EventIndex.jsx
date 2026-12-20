@@ -44,7 +44,6 @@ export default function EventIndex({
   formatDate,
   onStatusChange,
   onSearchChange,
-  onReplay,
   onSelectEvent,
   registerCard,
   onHoverCard,
@@ -82,9 +81,8 @@ export default function EventIndex({
                 key={f.id}
                 type="button"
                 onClick={() => onStatusChange(f.id)}
-                className={`relative rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
-                  isActive ? 'text-white' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`relative rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${isActive ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 {isActive && (
                   <motion.span
@@ -107,13 +105,7 @@ export default function EventIndex({
             placeholder="Search sessions..."
             className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#22409A] focus:bg-white sm:w-56"
           />
-          <button
-            type="button"
-            onClick={onReplay}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-[#22409A]/40 hover:text-[#22409A]"
-          >
-            Replay 3D
-          </button>
+
         </div>
       </div>
 

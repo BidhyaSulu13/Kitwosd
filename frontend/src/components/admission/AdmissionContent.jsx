@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, SectionHeader } from '../../components/Primitives';
+import { ArrowRight, SectionHeader } from '../../components/SharedUI';
 import { SITE_INFO } from '../../data/kitwosd';
 import { ADMISSION_CONTENT } from '../../data/admission';
 import { addAdmissionApplication } from '../../admin/contentStore';

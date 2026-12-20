@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ARTICLES } from '../../data/kitwosd';
 import { useEmbersReveal } from '../../utils/embers';
-import { ArrowRight, SectionHeader } from '../Primitives';
+import { ArrowRight, SectionHeader } from '../SharedUI';
 import * as React from 'react';
 
 

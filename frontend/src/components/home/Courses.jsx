@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ABOUT_SUMMARIES, COURSES } from '../../data/kitwosd';
 import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../../utils/embers';
-import { ArrowRight, SectionHeader } from '../Primitives';
+import { ArrowRight, SectionHeader } from '../SharedUI';
 
 const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 

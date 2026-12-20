@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { NAV_ITEMS, SITE_INFO } from '../data/kitwosd';
 import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../utils/embers';
-import SkyFlockLayer from './SkyFlockLayer';
+import SkyFlockLayer from './FloatingBirds';
 
 // Flight path keyframes for each letter of the background watermark
 const CROW_LETTER_PATHS = [

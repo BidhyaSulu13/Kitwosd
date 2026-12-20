@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { COURSES } from '../../data/kitwosd';
 import { useCardTilt, useMaskReveal, useServiceTransition } from '../../utils/pageTransitions';
-import { OpenCursorRing } from '../services/Effects';
+import { OpenCursorRing } from '../services/CursorRing';
 import { CourseCard } from './Cards';
 
 /** Courses 3-col catalog grid with floating OPEN ring cursor. */

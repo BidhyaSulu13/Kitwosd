@@ -4,7 +4,7 @@ import Catalog from '../components/services/Grid';
 import DetailBody from '../components/services/Details';
 import DetailHero from '../components/services/Overview';
 import Hero from '../components/services/Hero';
-import { PaperGrainOverlay } from '../components/services/Effects';
+import { PaperGrainOverlay } from '../components/services/CursorRing';
 import { SERVICES } from '../data/kitwosd';
 
 /** Services directory page with hero and service grid. */

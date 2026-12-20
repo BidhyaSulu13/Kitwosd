@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight } from '../Primitives';
+import { ArrowRight } from '../SharedUI';
 import { useDialogBehavior } from '../../utils/hooks';
 
 async function downloadSyllabusPdf(course, weeks) {

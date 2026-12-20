@@ -8,7 +8,7 @@ import {
   SERVICES,
 } from '../../data/kitwosd';
 import { useContentSnapshot } from '../../admin/contentStore';
-import { ArrowRight } from '../../components/Primitives';
+import { ArrowRight } from '../../components/SharedUI';
 import { mountLilacArbor } from '../../utils/canopyArbor';
 import { EASE_OUT, prefersReducedMotion } from '../../utils/embers';
 

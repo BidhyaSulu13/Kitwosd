@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight } from '../Primitives';
-import { TiltCardShell } from './Effects';
+import { ArrowRight } from '../SharedUI';
+import { TiltCardShell } from './CursorRing';
 
 // Service card with 3D tilt and ink-blot hover effect
 export function ServiceCard({

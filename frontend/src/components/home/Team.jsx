@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ABOUT_SUMMARIES, TEAM_MEMBERS } from '../../data/kitwosd';
 import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../../utils/embers';
-import { SectionHeader } from '../Primitives';
+import { SectionHeader } from '../SharedUI';
 
 const getTotal = () => TEAM_MEMBERS.length;
 const SLIDE_DURATION = 1400;
