@@ -644,7 +644,7 @@ export default function Navbar({
           : 'bg-[#22409A] hover:bg-[#1B347F]'
       }`}
             >
-              Admit Now
+              Apply Now
             </motion.a>
 
             {onOpenSearch && (
