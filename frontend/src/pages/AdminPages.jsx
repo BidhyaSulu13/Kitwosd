@@ -19,7 +19,7 @@ const sections = [
   { id: 'courses', label: 'Courses Page', collections: ['courses'] },
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
   { id: 'events', label: 'Events Page', collections: ['events'] },
-  { id: 'about', label: 'About Us Page', collections: ['aboutPage'] },
+  { id: 'about', label: 'About Us Page', collections: ['aboutPage'], aboutSections: ['hero', 'story', 'purpose', 'divisions', 'contact'] },
   { id: 'admissionPage', label: 'Admission Page', collections: ['admission'] },
   { id: 'admissions', label: 'Incoming Applicants', collections: ['admissions'] },
   { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
@@ -780,6 +780,8 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
   }
   if (value && typeof value === 'object') {
     const isEvent = path[0] === 'events' || ('startDate' in value && 'endDate' in value && 'date' in value);
+    const isSubscriber = path[0] === 'subscribers';
+    const isInbox = path[0] === 'inbox';
     const getEventDays = () => {
       if (!value.startDate || !value.endDate) return 1;
       const start = Date.parse(`${value.startDate}T00:00:00Z`);
@@ -887,6 +889,45 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                 ]}
                 onChange={(nextVal) => onChange(setAtPath(value, [key], nextVal), path)}
               />
+            ) : isSubscriber && key === 'email' ? (
+              <input
+                type="email"
+                value={entry ?? ''}
+                readOnly
+                aria-readonly="true"
+                className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-500 outline-none"
+              />
+            ) : isSubscriber && key === 'active' ? (
+              <div className="relative">
+                <select
+                  aria-label="Subscriber active status"
+                  value={entry ? 'yes' : 'no'}
+                  onChange={(event) => onChange(setAtPath(value, [key], event.target.value === 'yes'), path)}
+                  className="w-full appearance-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="yes">Yes — Active</option>
+                  <option value="no">No — Unsubscribed</option>
+                </select>
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500">
+                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            ) : isInbox && key === 'status' ? (
+              <div className="relative">
+                <select
+                  aria-label="Contact inquiry status"
+                  value={entry || 'new'}
+                  onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                  className="w-full appearance-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="new">New</option>
+                  <option value="in-progress">In progress</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500">
+                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
             ) : key === 'status' ? (
               <PrettySelect
                 value={entry ?? 'pending'}
@@ -1208,6 +1249,7 @@ function CollectionEditor({
   onConsumeInitialPdf,
   initialViewItem = null,
   onConsumeInitialView,
+  objectPath = [],
 }) {
   const isArray = Array.isArray(value);
   const [, refreshEventDateStatus] = useState(0);
@@ -1371,6 +1413,8 @@ function CollectionEditor({
         } else {
           await saveArrayItem(name, index, payload);
         }
+      } else if (objectPath.length) {
+        await saveObjectCollection(name, setAtPath(content[name] || {}, objectPath, payload));
       } else await saveObjectCollection(name, payload);
       setDraft(null);
       setIndex(null);
@@ -1519,9 +1563,9 @@ function CollectionEditor({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : getLabel(item)}</p>
-                  {name === 'admissions' && (
+                  {['admissions', 'inbox'].includes(name) && (
                     <span className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider opacity-75">
-                      {item.status || 'pending'}
+                      {(item.status || (name === 'inbox' ? 'new' : 'pending')).replace('-', ' ')}
                     </span>
                   )}
                 </div>
@@ -1796,6 +1840,7 @@ function CollectionEditor({
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <DraftFields
                 value={draft}
+                path={[name]}
                 onChange={(next) => setDraft(next)}
                 hiddenKeys={name === 'services' || name === 'courses' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt', 'action'] : name === 'subscribers' ? ['id'] : []}
               />
@@ -1830,10 +1875,27 @@ function ContentEditor({
   initialViewItem = null,
   onConsumeInitialView,
 }) {
+  const [activeAboutSection, setActiveAboutSection] = useState(section.aboutSections?.[0]);
   const [activeCollection, setActiveCollection] = useState(section.collections[0]);
   const current = section.collections.includes(activeCollection)
     ? activeCollection
     : section.collections[0];
+
+  if (section.aboutSections?.length) {
+    const active = section.aboutSections.includes(activeAboutSection) ? activeAboutSection : section.aboutSections[0];
+    return (
+      <div>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {section.aboutSections.map((key) => (
+            <button key={key} type="button" onClick={() => setActiveAboutSection(key)} className={`inline-flex items-center rounded-full border px-3.5 py-2 text-xs font-bold capitalize transition ${active === key ? 'border-[#2449A3] bg-[#2449A3] text-white shadow-sm' : 'border-[var(--kw-line)] bg-[var(--kw-raised)] text-slate-700 hover:border-slate-300'}`}>
+              {humanize(key)}
+            </button>
+          ))}
+        </div>
+        <CollectionEditor key={active} name="aboutPage" value={content.aboutPage?.[active] || {}} content={content} refresh={onRefresh} objectPath={[active]} />
+      </div>
+    );
+  }
 
   if (section.collections.length <= 1) {
     return (
