@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate, Link, useNavigate } from 'react-router-dom';
 import { api } from '../admin/api';
@@ -898,36 +898,28 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                 className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-500 outline-none"
               />
             ) : isSubscriber && key === 'active' ? (
-              <div className="relative">
-                <select
-                  aria-label="Subscriber active status"
-                  value={entry ? 'yes' : 'no'}
-                  onChange={(event) => onChange(setAtPath(value, [key], event.target.value === 'yes'), path)}
-                  className="w-full appearance-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="yes">Yes — Active</option>
-                  <option value="no">No — Unsubscribed</option>
-                </select>
-                <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500">
-                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </div>
+              <PrettySelect
+                ariaLabel="Subscriber active status"
+                value={entry ? 'yes' : 'no'}
+                fullWidth
+                options={[
+                  { value: 'yes', label: 'Yes — Active' },
+                  { value: 'no', label: 'No — Unsubscribed' },
+                ]}
+                onChange={(nextVal) => onChange(setAtPath(value, [key], nextVal === 'yes'), path)}
+              />
             ) : isInbox && key === 'status' ? (
-              <div className="relative">
-                <select
-                  aria-label="Contact inquiry status"
-                  value={entry || 'new'}
-                  onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
-                  className="w-full appearance-none rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="new">New</option>
-                  <option value="in-progress">In progress</option>
-                  <option value="resolved">Resolved</option>
-                </select>
-                <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500">
-                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </div>
+              <PrettySelect
+                ariaLabel="Contact inquiry status"
+                value={entry || 'new'}
+                fullWidth
+                options={[
+                  { value: 'new', label: 'New' },
+                  { value: 'in-progress', label: 'In progress' },
+                  { value: 'resolved', label: 'Resolved' },
+                ]}
+                onChange={(nextVal) => onChange(setAtPath(value, [key], nextVal), path)}
+              />
             ) : key === 'status' ? (
               <PrettySelect
                 value={entry ?? 'pending'}
@@ -1162,15 +1154,55 @@ const ADMISSION_STATUS_OPTIONS = [
 
 function PrettySelect({ value, options, disabled, onChange, fullWidth = false, pill = false, ariaLabel }) {
   const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState(null);
+  const btnRef = useRef(null);
   const current = options.find((opt) => opt.value === value) || options[0];
+
+  const openMenu = () => {
+    if (disabled) return;
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    const rect = btnRef.current?.getBoundingClientRect();
+    if (rect) {
+      const estHeight = Math.min(260, options.length * 36 + 12);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const flipUp = spaceBelow < estHeight + 12 && rect.top > spaceBelow;
+      const width = fullWidth ? rect.width : Math.max(rect.width, pill ? 156 : 112);
+      const left = Math.min(
+        Math.max(8, fullWidth ? rect.left : rect.right - width),
+        window.innerWidth - width - 8
+      );
+      setCoords({
+        top: flipUp ? undefined : rect.bottom + 6,
+        bottom: flipUp ? window.innerHeight - rect.top + 6 : undefined,
+        left,
+        width,
+      });
+    }
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => setOpen(false);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [open]);
 
   return (
     <div className={`relative ${fullWidth ? 'w-full' : ''}`}>
       <button
+        ref={btnRef}
         type="button"
         aria-label={ariaLabel}
         disabled={disabled}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={openMenu}
         className={
           pill
             ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:border-slate-300 disabled:opacity-45'
@@ -1188,13 +1220,18 @@ function PrettySelect({ value, options, disabled, onChange, fullWidth = false, p
           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      {open && !disabled && (
+      {open && !disabled && coords && createPortal(
         <>
-          <div className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
+          <div className="fixed inset-0 z-[9998]" onMouseDown={() => setOpen(false)} />
           <div
-            className={`absolute right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] ${
-              fullWidth ? 'w-full' : pill ? 'w-36' : 'w-24'
-            }`}
+            style={{
+              position: 'fixed',
+              top: coords.top,
+              bottom: coords.bottom,
+              left: coords.left,
+              width: coords.width,
+            }}
+            className="z-[9999] max-h-64 overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-1 shadow-[0_18px_42px_-10px_rgba(15,23,42,0.24)]"
           >
             {options.map((opt) => {
               const selected = opt.value === current?.value;
@@ -1214,7 +1251,7 @@ function PrettySelect({ value, options, disabled, onChange, fullWidth = false, p
                 >
                   <span>{opt.label}</span>
                   {selected && (
-                    <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
                       <path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   )}
@@ -1222,7 +1259,8 @@ function PrettySelect({ value, options, disabled, onChange, fullWidth = false, p
               );
             })}
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );
