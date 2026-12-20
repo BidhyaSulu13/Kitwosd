@@ -650,10 +650,10 @@ export default function StudioPanel({
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <p className="font-service truncate text-[13px] font-bold text-[#0F172A]">
+              <p className="font-service whitespace-nowrap text-[13px] font-bold text-[#0F172A]">
                 {SITE_INFO.brand} IT Support
               </p>
-              <span className="shrink-0 rounded-md bg-[#EEF3FB] px-1.5 py-0.5 font-service text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#22409A]">
+              <span className="hidden shrink-0 rounded-md bg-[#EEF3FB] px-1.5 py-0.5 font-service text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#22409A] xl:inline-flex">
                 Imadol 44700
               </span>
             </div>

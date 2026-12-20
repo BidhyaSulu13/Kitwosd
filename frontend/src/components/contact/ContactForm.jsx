@@ -300,9 +300,6 @@ export default function ContactForm({
                     {SITE_INFO.brand}
                   </span>
                 </div>
-                <span className="hidden font-service text-[10px] font-semibold uppercase tracking-[0.16em] text-[#94A3B8] lg:inline">
-                  Page 02 · Inquiry
-                </span>
               </motion.div>
             </div>
 
@@ -335,7 +332,7 @@ export default function ContactForm({
               </motion.p>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-2 space-y-2 sm:mt-3 sm:space-y-2">
+            <form onSubmit={handleSubmit} className="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
               {/* Submission error banner */}
               <AnimatePresence>
                 {status === 'failed' && (
@@ -365,9 +362,8 @@ export default function ContactForm({
                 >
                   <label
                     htmlFor="contact-name"
-                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${
-                      focusedField === 'name' ? 'text-[#22409A]' : 'text-[#334155]'
-                    }`}
+                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${focusedField === 'name' ? 'text-[#22409A]' : 'text-[#334155]'
+                      }`}
                   >
                     Your Name
                   </label>
@@ -393,9 +389,8 @@ export default function ContactForm({
                 >
                   <label
                     htmlFor="contact-email"
-                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${
-                      focusedField === 'email' ? 'text-[#22409A]' : 'text-[#334155]'
-                    }`}
+                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${focusedField === 'email' ? 'text-[#22409A]' : 'text-[#334155]'
+                      }`}
                   >
                     Your Email
                   </label>
@@ -423,9 +418,8 @@ export default function ContactForm({
                 >
                   <label
                     htmlFor="contact-phone"
-                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${
-                      focusedField === 'phone' ? 'text-[#22409A]' : 'text-[#334155]'
-                    }`}
+                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${focusedField === 'phone' ? 'text-[#22409A]' : 'text-[#334155]'
+                      }`}
                   >
                     WhatsApp Number
                   </label>
@@ -468,9 +462,8 @@ export default function ContactForm({
                 >
                   <label
                     htmlFor="contact-service"
-                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${
-                      focusedField === 'service' ? 'text-[#22409A]' : 'text-[#334155]'
-                    }`}
+                    className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${focusedField === 'service' ? 'text-[#22409A]' : 'text-[#334155]'
+                      }`}
                   >
                     Select Service
                   </label>
@@ -511,11 +504,10 @@ export default function ContactForm({
                                     setForm((f) => ({ ...f, service: option }));
                                     setServiceMenuOpen(false);
                                   }}
-                                  className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
-                                    selected
+                                  className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition ${selected
                                       ? 'bg-[#22409A] text-white'
                                       : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-                                  }`}
+                                    }`}
                                 >
                                   <span className="truncate">{option}</span>
                                   {selected && (
@@ -541,9 +533,8 @@ export default function ContactForm({
               >
                 <label
                   htmlFor="contact-message"
-                  className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${
-                    focusedField === 'message' ? 'text-[#22409A]' : 'text-[#334155]'
-                  }`}
+                  className={`font-service block text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors sm:text-xs ${focusedField === 'message' ? 'text-[#22409A]' : 'text-[#334155]'
+                    }`}
                 >
                   Message
                 </label>
@@ -562,7 +553,7 @@ export default function ContactForm({
                     if (messageError) setMessageError('');
                   }}
                   placeholder="Message (min. 10 characters)"
-                  className="mt-1 w-full resize-none rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:border-[#22409A] focus:outline-none focus:ring-2 focus:ring-[#22409A]/20 sm:px-3.5"
+                  className="mt-1 w-full resize-none rounded-xl border border-[#CBD5E1] bg-[#F8FAFC]/60 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:border-[#22409A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#22409A]/20"
                 />
                 {messageError && (
                   <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -646,13 +637,12 @@ export default function ContactForm({
                 transition={{ duration: 0.45, delay: 0.44, ease: FLOW_EASE }}
               >
                 <div
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 transition-colors sm:px-3.5 ${
-                    captchaError
+                  className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 transition-colors sm:px-3.5 ${captchaError
                       ? 'border-[#FCA5A5] bg-[#FEF2F2]'
                       : captchaState === 'verified'
                         ? 'border-[#BBF7D0] bg-[#F0FDF4]'
                         : 'border-[#CBD5E1] bg-[#F8FAFC]'
-                  }`}
+                    }`}
                 >
                   <button
                     type="button"
@@ -664,15 +654,14 @@ export default function ContactForm({
                     className="group flex flex-1 cursor-pointer items-center gap-2.5 text-left focus-visible:outline-none disabled:cursor-default"
                   >
                     <span
-                      className={`grid h-5 w-5 shrink-0 place-items-center rounded border-2 transition-all ${
-                        captchaState === 'verified'
+                      className={`grid h-5 w-5 shrink-0 place-items-center rounded border-2 transition-all ${captchaState === 'verified'
                           ? 'border-[#16A34A] bg-[#16A34A] text-white'
                           : captchaState === 'checking'
                             ? 'border-transparent bg-transparent'
                             : captchaError
                               ? 'border-[#EF4444] bg-white'
                               : 'border-[#94A3B8] bg-white group-hover:border-[#22409A]'
-                      }`}
+                        }`}
                     >
                       {captchaState === 'checking' && (
                         <motion.svg

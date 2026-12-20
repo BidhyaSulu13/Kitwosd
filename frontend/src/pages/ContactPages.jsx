@@ -163,8 +163,8 @@ export function ContactPage() {
 
     const P = poseBook(s.S, lay, s.lift);
     const openDamp = 1 - P.angle / 180;
-    const pointerRotX = -s.ty * (6 * openDamp + 0.35);
-    const pointerRotY = s.tx * (6 * openDamp + 0.35);
+    const pointerRotX = openDamp < 0.02 ? 0 : -s.ty * (6 * openDamp);
+    const pointerRotY = openDamp < 0.02 ? 0 : s.tx * (6 * openDamp);
     const totalRotX = P.cameraPitch + pointerRotX;
     const totalRotY = pointerRotY;
     const totalRotZ = P.cameraRoll;
@@ -178,9 +178,19 @@ export function ContactPage() {
       Math.abs(P.cameraScale - 1) < 0.002;
 
     shell.style.transformOrigin = `${(lay.width / 2 - P.bx).toFixed(1)}px ${(lay.height / 2).toFixed(1)}px`;
-    shell.style.transform = isSettledOpen
-      ? `translate3d(${Math.round(P.bx)}px, ${lay.top}px, 0)`
-      : `translate3d(${P.bx.toFixed(2)}px, ${lay.top}px, 0) scale(${P.cameraScale.toFixed(4)}) rotateX(${totalRotX.toFixed(3)}deg) rotateY(${totalRotY.toFixed(3)}deg) rotateZ(${totalRotZ.toFixed(3)}deg)`;
+    if (isSettledOpen) {
+      shell.style.left = `${Math.round(P.bx)}px`;
+      shell.style.top = `${Math.round(lay.top)}px`;
+      shell.style.transform = 'none';
+      shell.style.transformStyle = 'flat';
+      shell.style.willChange = 'auto';
+    } else {
+      shell.style.left = '0px';
+      shell.style.top = '0px';
+      shell.style.transform = `translate3d(${P.bx.toFixed(2)}px, ${lay.top}px, 0) scale(${P.cameraScale.toFixed(4)}) rotateX(${totalRotX.toFixed(3)}deg) rotateY(${totalRotY.toFixed(3)}deg) rotateZ(${totalRotZ.toFixed(3)}deg)`;
+      shell.style.transformStyle = 'preserve-3d';
+      shell.style.willChange = 'transform';
+    }
 
     shell.style.setProperty('--kw-lx', `${(50 + s.tx * 42).toFixed(1)}%`);
     shell.style.setProperty('--kw-ly', `${(38 + s.ty * 34).toFixed(1)}%`);
@@ -210,6 +220,8 @@ export function ContactPage() {
       if (isSettledOpen) {
         turnEl.style.left = `${-lay.pageW}px`;
         turnEl.style.transform = 'none';
+        turnEl.style.transformStyle = 'flat';
+        turnEl.style.willChange = 'auto';
         turnEl.style.zIndex = '8';
         turnEl.style.pointerEvents = 'auto';
         backFaceEl.style.transform = 'none';
@@ -217,6 +229,8 @@ export function ContactPage() {
       } else {
         turnEl.style.left = '0px';
         turnEl.style.transform = `rotateY(${(-P.pageAngle).toFixed(2)}deg)`;
+        turnEl.style.transformStyle = 'preserve-3d';
+        turnEl.style.willChange = 'transform';
         turnEl.style.zIndex = P.pageShowingMap ? '11' : '14';
         turnEl.style.pointerEvents = P.pageAngle > 170 && s.open ? 'auto' : 'none';
         backFaceEl.style.transform = 'rotateY(180deg)';
