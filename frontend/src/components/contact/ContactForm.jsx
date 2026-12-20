@@ -73,6 +73,7 @@ export default function ContactForm({
   const [captchaState, setCaptchaState] = useState('idle');
   const [captchaError, setCaptchaError] = useState(false);
   const [phoneError, setPhoneError] = useState('');
+  const [messageError, setMessageError] = useState('');
   const [shakeCount, setShakeCount] = useState(0);
 
   const isValidNepalMobile = (raw) => {
@@ -139,6 +140,12 @@ export default function ContactForm({
       return;
     }
     setPhoneError('');
+    if (form.message.trim().length < 10) {
+      setMessageError('Please enter at least 10 characters in your message.');
+      setShakeCount((c) => c + 1);
+      return;
+    }
+    setMessageError('');
 
     if (captchaState !== 'verified') {
       setCaptchaError(true);
@@ -545,13 +552,23 @@ export default function ContactForm({
                   name="message"
                   rows={2}
                   required
+                  minLength={10}
+                  maxLength={1500}
                   value={form.message}
                   onFocus={() => setFocusedField('message')}
                   onBlur={() => setFocusedField(null)}
-                  onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                  placeholder="Message"
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, message: e.target.value }));
+                    if (messageError) setMessageError('');
+                  }}
+                  placeholder="Message (min. 10 characters)"
                   className="mt-1 w-full resize-none rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:border-[#22409A] focus:outline-none focus:ring-2 focus:ring-[#22409A]/20 sm:px-3.5"
                 />
+                {messageError && (
+                  <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                    {messageError}
+                  </p>
+                )}
               </motion.div>
 
               <motion.div

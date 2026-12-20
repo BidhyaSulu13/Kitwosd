@@ -350,6 +350,11 @@ export function CourseInquiryModal({ course, onClose }) {
       setError('Please enter a valid NTC or Ncell WhatsApp number (e.g. +977 98XXXXXXXX).');
       return;
     }
+    if (message.length < 10) {
+      setBusy(false);
+      setError('Please enter at least 10 characters in your message.');
+      return;
+    }
 
     const formattedPhone = phone.startsWith('+977') ? phone : `+977 ${phone.replace(/^977/, '')}`;
 
@@ -477,6 +482,8 @@ export function CourseInquiryModal({ course, onClose }) {
             <textarea
               className={`${fieldClassName} min-h-24 resize-y`}
               name="message"
+              minLength={10}
+              maxLength={1500}
               placeholder={`I’m interested in the ${course.label} course. Please share the upcoming schedule and enrollment details.`}
               required
             />
