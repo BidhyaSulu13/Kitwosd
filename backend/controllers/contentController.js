@@ -28,7 +28,16 @@ export async function replaceCollection(request, collection, body) {
   if (!requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
   if (await readCollection(collection) === undefined) return { status: 404, body: { error: 'Content collection was not found.' } };
   if (body === null || typeof body !== 'object') return { status: 400, body: { error: 'A JSON object or list is required.' } };
-  const saved = await saveCollection(collection, body);
+  let payload = body;
+  if (collection === 'subscribers' && Array.isArray(body)) {
+    const current = await readCollection(collection);
+    const currentById = new Map(current.map((item) => [String(item.id), item]));
+    payload = body.map((item) => {
+      const previous = currentById.get(String(item.id));
+      return previous ? { ...item, email: previous.email } : item;
+    });
+  }
+  const saved = await saveCollection(collection, payload);
   return { status: 200, body: saved };
 }
 
@@ -58,7 +67,9 @@ export async function updateItem(request, collection, itemId, body) {
   const index = items.findIndex((item) => String(item.id) === slug(itemId));
   if (index < 0) return { status: 404, body: { error: 'Content item was not found.' } };
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, body: { error: 'A JSON content item is required.' } };
-  const itemToSave = body.id ? body : { id: itemId, ...body };
+  const itemToSave = collection === 'subscribers'
+    ? { ...items[index], ...body, id: items[index].id, email: items[index].email }
+    : body.id ? body : { id: itemId, ...body };
   const next = items.map((item, itemIndex) => itemIndex === index ? itemToSave : item);
   const savedItems = await saveCollection(collection, next);
   if (collection === 'events') {
