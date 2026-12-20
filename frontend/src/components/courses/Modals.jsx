@@ -340,6 +340,19 @@ export function CourseInquiryModal({ course, onClose }) {
     const phone = String(formData.get('phone') || '').trim();
     const message = String(formData.get('message') || '').trim();
 
+    const phoneDigits = phone.replace(/\D/g, '');
+    const nepalLocalDigits =
+      (phone.startsWith('+977') || (phoneDigits.startsWith('977') && phoneDigits.length === 13))
+        ? phoneDigits.slice(3)
+        : phoneDigits;
+    if (!/^\+?[\d\s\-()]+$/.test(phone) || !/^(98[012456]|97[0456])\d{7}$/.test(nepalLocalDigits)) {
+      setBusy(false);
+      setError('Please enter a valid NTC or Ncell WhatsApp number (e.g. +977 98XXXXXXXX).');
+      return;
+    }
+
+    const formattedPhone = phone.startsWith('+977') ? phone : `+977 ${phone.replace(/^977/, '')}`;
+
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
@@ -347,7 +360,7 @@ export function CourseInquiryModal({ course, onClose }) {
         body: JSON.stringify({
           name,
           email,
-          phone,
+          phone: formattedPhone,
           service: `Course enquiry: ${course.label}`,
           course: course.label,
           message,
@@ -440,13 +453,24 @@ export function CourseInquiryModal({ course, onClose }) {
             />
           </label>
           <label className="block font-display text-xs font-semibold text-[#334155]">
-            Phone number <span className="font-normal text-[#94A3B8]">(optional)</span>
-            <input
-              className={fieldClassName}
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-            />
+            WhatsApp Number
+            <div className="relative mt-1.5 flex items-center">
+              <span className="pointer-events-none absolute left-3 inline-flex items-center gap-1.5 border-r border-slate-200 pr-2 text-sm font-semibold text-[#0F172A]">
+                <svg viewBox="0 0 32 32" className="h-4 w-4 text-[#25D366]" fill="currentColor" aria-hidden="true">
+                  <path d="M16.02 3.2A12.72 12.72 0 0 0 5.1 22.44L3.4 28.7l6.42-1.68A12.73 12.73 0 1 0 16.02 3.2Zm0 23.15c-1.97 0-3.9-.53-5.58-1.55l-.4-.24-3.81 1 1.02-3.72-.26-.41a10.39 10.39 0 1 1 9.03 4.92Zm5.7-7.78c-.31-.16-1.85-.91-2.13-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-.99 1.23-.18.21-.36.24-.67.08-.31-.16-1.31-.48-2.49-1.53-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.54.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.71-.97-2.34-.25-.61-.51-.52-.71-.53h-.6c-.21 0-.55.08-.83.39-.29.31-1.09 1.06-1.09 2.59s1.12 3 1.28 3.21c.16.21 2.2 3.36 5.33 4.71.74.32 1.32.51 1.77.65.74.24 1.41.2 1.94.12.59-.09 1.85-.76 2.11-1.5.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37Z" />
+                </svg>
+                <span>+977</span>
+              </span>
+              <input
+                className={`${fieldClassName} mt-0 pl-[5.5rem]`}
+                name="phone"
+                type="tel"
+                required
+                maxLength={14}
+                placeholder="98XXXXXXXX"
+                autoComplete="tel-national"
+              />
+            </div>
           </label>
           <label className="block font-display text-xs font-semibold text-[#334155]">
             What would you like to know?

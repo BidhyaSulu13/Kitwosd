@@ -90,7 +90,7 @@ export async function login(request, body, secure) {
   const token = createSession(creds.email);
   return {
     status: 200,
-    headers: { 'Set-Cookie': cookie(token, 12 * 60 * 60, secure) },
+    headers: { 'Set-Cookie': cookie(token, 8 * 60 * 60, secure) },
     body: { authenticated: true, email: creds.email },
   };
 }
@@ -151,7 +151,7 @@ export async function updateCredentials(request, body, secure) {
   const nextToken = createSession(nextEmail);
   return {
     status: 200,
-    headers: { 'Set-Cookie': cookie(nextToken, 12 * 60 * 60, secure) },
+    headers: { 'Set-Cookie': cookie(nextToken, 8 * 60 * 60, secure) },
     body: { updated: true, email: nextEmail },
   };
 }

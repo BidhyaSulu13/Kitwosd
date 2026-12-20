@@ -369,6 +369,9 @@ export function AdminLoginPage() {
   const [password, setPassword] = useState(CREDENTIALS.password);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sessionEndedNotice] = useState(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('expired') === '1'
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -405,6 +408,11 @@ export function AdminLoginPage() {
         <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#2449A3]">Team Sign In</p>
         <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight">Welcome back</h1>
         <p className="mt-2 text-sm leading-6 opacity-75">Sign in to update your website, review admissions, and reply to messages.</p>
+        {sessionEndedNotice && (
+          <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800">
+            Your admin session has ended. Please sign in again to continue.
+          </p>
+        )}
         <label className="mt-7 block text-sm font-semibold">
           Email address
           <input
@@ -789,7 +797,12 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {Object.entries(value)
-          .filter(([key]) => !hiddenKeys.includes(key) && key !== 'storyCards' && !(path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')))
+          .filter(([key]) => {
+            if (hiddenKeys.includes(key) || key === 'storyCards') return false;
+            if (path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')) return false;
+            if (key.endsWith('Alt') && Object.prototype.hasOwnProperty.call(value, key.slice(0, -3))) return false;
+            return true;
+          })
           .map(([key, entry]) => (
           <label
             key={key}
@@ -808,42 +821,59 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                   onChange={(next) => onChange(setAtPath(value, [key], next), path)}
                 />
               </div>
-            ) : /(image|img|cover|src|avatar|photo|banner|logo|thumbnail|bg)/i.test(key) ||
+            ) : (!key.endsWith('Alt') &&
+                /(image|img|cover|src|avatar|photo|banner|logo|thumbnail|bg)/i.test(key)) ||
               (typeof entry === 'string' && /^(data:image\/|https?:\/\/.*\.(png|jpe?g|webp|gif|svg))/i.test(entry)) ? (
-              <div className="flex items-center gap-2">
-                {entry && (
-                  <img
-                    src={entry}
-                    alt={key}
-                    className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover"
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  {entry && (
+                    <img
+                      src={entry}
+                      alt={value[`${key}Alt`] || key}
+                      className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover text-[10px] text-slate-400"
+                    />
+                  )}
+                  <input
+                    type="text"
+                    value={entry ?? ''}
+                    placeholder="https://... or upload an image"
+                    onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
+                    className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
                   />
-                )}
+                  <label className="shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                      className="hidden"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            onChange(setAtPath(value, [key], reader.result), path);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
-                  value={entry ?? ''}
-                  placeholder="https://... or upload an image"
-                  onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
-                  className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                  value={
+                    value[`${key}Alt`] ??
+                    ([value.name, value.title, value.role, value.badge]
+                      .filter((v) => typeof v === 'string' && v.trim())
+                      .slice(0, 2)
+                      .join(' — ') ||
+                      humanize(key))
+                  }
+                  placeholder="Alt text (shown if image fails to load)"
+                  onChange={(event) => onChange(setAtPath(value, [`${key}Alt`], event.target.value), path)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-700 outline-none transition focus:border-[#2449A3] focus:bg-white focus:ring-2 focus:ring-blue-100"
                 />
-                <label className="shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50">
-                  Upload
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                    className="hidden"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (!file) return;
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        if (typeof reader.result === 'string') {
-                          onChange(setAtPath(value, [key], reader.result), path);
-                        }
-                      };
-                      reader.readAsDataURL(file);
-                    }}
-                  />
-                </label>
               </div>
             ) : isEvent && key === 'status' ? (
               <PrettySelect
@@ -2138,6 +2168,7 @@ export function AdminDashboard() {
   const [initialPdfItem, setInitialPdfItem] = useState(null);
   const [initialViewItem, setInitialViewItem] = useState(null);
   const [authenticated, setAuthenticated] = useState(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [apiError, setApiError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -2287,6 +2318,41 @@ export function AdminDashboard() {
         navigate('/admin/login', { replace: true });
       });
   }, [navigate]);
+
+  useEffect(() => {
+    if (!authenticated) return undefined;
+
+    const triggerExpiry = () => {
+      setSessionExpired(true);
+      api.logout().catch(() => {});
+    };
+
+    const verifySession = () => {
+      api.session().catch(() => triggerExpiry());
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') verifySession();
+    };
+
+    window.addEventListener('kitwosd:session-expired', triggerExpiry);
+    document.addEventListener('visibilitychange', onVisibility);
+    const intervalId = window.setInterval(verifySession, 60_000);
+
+    return () => {
+      window.removeEventListener('kitwosd:session-expired', triggerExpiry);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(intervalId);
+    };
+  }, [authenticated]);
+
+  useEffect(() => {
+    if (!sessionExpired) return undefined;
+    const timer = window.setTimeout(() => {
+      navigate('/admin/login?expired=1', { replace: true });
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [sessionExpired, navigate]);
 
   const logout = async () => {
     try {
@@ -2578,6 +2644,30 @@ export function AdminDashboard() {
           )}
         </main>
       </div>
+
+      {sessionExpired && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center text-slate-900 shadow-2xl">
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-amber-100 text-amber-700">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h2 className="mt-4 text-lg font-extrabold text-slate-900">Session Ended</h2>
+            <p className="mt-1.5 text-xs leading-5 text-slate-600">
+              Your admin session has expired and you have been logged out. Please sign in again to continue.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/login?expired=1', { replace: true })}
+              className="mt-5 w-full rounded-xl bg-[#22409A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
+            >
+              Sign in again
+            </button>
+          </div>
+        </div>
+      )}
 
       {accountOpen && (
         <AdminAccountModal

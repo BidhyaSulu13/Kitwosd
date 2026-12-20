@@ -11,6 +11,14 @@ async function request(path, options = {}) {
     },
   });
   const data = await response.json().catch(() => ({}));
+  if (
+    response.status === 401 &&
+    path !== '/auth/login' &&
+    path !== '/auth/logout' &&
+    typeof window !== 'undefined'
+  ) {
+    window.dispatchEvent(new CustomEvent('kitwosd:session-expired'));
+  }
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
   return data;
 }

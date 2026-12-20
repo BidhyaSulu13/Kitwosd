@@ -30,12 +30,15 @@ async function submitContactRequest(form) {
     throw new Error('offline');
   }
 
+  const formattedPhone = form.phone.trim().startsWith('+977')
+    ? form.phone.trim()
+    : `+977 ${form.phone.trim().replace(/^977/, '')}`;
   const endpoint = import.meta.env?.VITE_CONTACT_ENDPOINT;
   if (endpoint) {
     const body = new FormData();
     body.append('name', form.name);
     body.append('email', form.email);
-    body.append('phone_number', form.phone);
+    body.append('phone_number', formattedPhone);
     body.append('service_id', form.service);
     body.append('message', form.message);
     if (form.file) body.append('subject', form.file);
@@ -47,7 +50,7 @@ async function submitContactRequest(form) {
   await addContactInquiry({
     name: form.name,
     email: form.email,
-    phone: form.phone,
+    phone: formattedPhone,
     service: form.service,
     message: form.message,
     attachmentName: form.file?.name || '',
@@ -69,7 +72,18 @@ export default function ContactForm({
   // 'idle' | 'checking' | 'verified'
   const [captchaState, setCaptchaState] = useState('idle');
   const [captchaError, setCaptchaError] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
   const [shakeCount, setShakeCount] = useState(0);
+
+  const isValidNepalMobile = (raw) => {
+    const clean = String(raw || '').trim();
+    const digits = clean.replace(/\D/g, '');
+    const local =
+      (clean.startsWith('+977') || (digits.startsWith('977') && digits.length === 13))
+        ? digits.slice(3)
+        : digits;
+    return /^\+?[\d\s\-()]+$/.test(clean) && /^(98[012456]|97[0456])\d{7}$/.test(local);
+  };
   const fileInputRef = useRef(null);
   const sheetRef = useRef(null);
   const stopPlaneRef = useRef(null);
@@ -119,6 +133,12 @@ export default function ContactForm({
       setShakeCount((c) => c + 1);
       return;
     }
+    if (!isValidNepalMobile(form.phone)) {
+      setPhoneError('Please enter a valid NTC or Ncell WhatsApp number (e.g. +977 98XXXXXXXX).');
+      setShakeCount((c) => c + 1);
+      return;
+    }
+    setPhoneError('');
 
     if (captchaState !== 'verified') {
       setCaptchaError(true);
@@ -400,22 +420,38 @@ export default function ContactForm({
                       focusedField === 'phone' ? 'text-[#22409A]' : 'text-[#334155]'
                     }`}
                   >
-                    Contact Number
+                    WhatsApp Number
                   </label>
-                  <input
-                    id="contact-phone"
-                    name="phone_number"
-                    type="tel"
-                    required
-                    pattern="[0-9]{10}"
-                    title="Please enter a 10-digit phone number"
-                    value={form.phone}
-                    onFocus={() => setFocusedField('phone')}
-                    onBlur={() => setFocusedField(null)}
-                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                    placeholder="Contact number"
-                    className="mt-1 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:border-[#22409A] focus:outline-none focus:ring-2 focus:ring-[#22409A]/20 sm:px-3.5 sm:py-2"
-                  />
+                  <div className="relative mt-1 flex items-center">
+                    <span className="pointer-events-none absolute left-3 inline-flex items-center gap-1.5 border-r border-slate-200 pr-2 text-xs font-semibold text-[#0F172A] sm:text-sm">
+                      <svg viewBox="0 0 32 32" className="h-4 w-4 text-[#25D366]" fill="currentColor" aria-hidden="true">
+                        <path d="M16.02 3.2A12.72 12.72 0 0 0 5.1 22.44L3.4 28.7l6.42-1.68A12.73 12.73 0 1 0 16.02 3.2Zm0 23.15c-1.97 0-3.9-.53-5.58-1.55l-.4-.24-3.81 1 1.02-3.72-.26-.41a10.39 10.39 0 1 1 9.03 4.92Zm5.7-7.78c-.31-.16-1.85-.91-2.13-1.02-.29-.1-.5-.16-.71.16-.21.31-.81 1.02-.99 1.23-.18.21-.36.24-.67.08-.31-.16-1.31-.48-2.49-1.53-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.54.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.71-.97-2.34-.25-.61-.51-.52-.71-.53h-.6c-.21 0-.55.08-.83.39-.29.31-1.09 1.06-1.09 2.59s1.12 3 1.28 3.21c.16.21 2.2 3.36 5.33 4.71.74.32 1.32.51 1.77.65.74.24 1.41.2 1.94.12.59-.09 1.85-.76 2.11-1.5.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37Z" />
+                      </svg>
+                      <span>+977</span>
+                    </span>
+                    <input
+                      id="contact-phone"
+                      name="phone_number"
+                      type="tel"
+                      required
+                      maxLength={14}
+                      title="Enter a valid 10-digit NTC or Ncell WhatsApp number (e.g. 98XXXXXXXX)"
+                      value={form.phone}
+                      onFocus={() => setFocusedField('phone')}
+                      onBlur={() => setFocusedField(null)}
+                      onChange={(e) => {
+                        setForm((f) => ({ ...f, phone: e.target.value }));
+                        if (phoneError) setPhoneError('');
+                      }}
+                      placeholder="98XXXXXXXX"
+                      className="w-full rounded-xl border border-[#CBD5E1] bg-white py-1.5 pl-[5.5rem] pr-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-all focus:border-[#22409A] focus:outline-none focus:ring-2 focus:ring-[#22409A]/20 sm:py-2 sm:pr-3.5"
+                    />
+                  </div>
+                  {phoneError && (
+                    <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      {phoneError}
+                    </p>
+                  )}
                 </motion.div>
 
                 <motion.div
