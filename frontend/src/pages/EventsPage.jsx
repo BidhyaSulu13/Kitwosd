@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { EVENTS, EVENT_GALLERIES, EVENT_PHOTOS } from '../data/events';
+import EventRegistrationModal from './EventRegistrationPage';
 
 const EVENT_STATUSES = [
   { id: 'upcoming', label: 'Upcoming', detail: 'Upcoming events' },
@@ -112,7 +113,7 @@ function CalendarIcon() {
   );
 }
 
-function EventCard({ event, index, onShowHighlights }) {
+function EventCard({ event, index, onShowHighlights, onRegisterInterest }) {
   const isLive = event.status === 'ongoing';
   const isWorkshop = event.format === 'Workshop';
   const eventDates = getEventDateRange(event);
@@ -214,7 +215,14 @@ function EventCard({ event, index, onShowHighlights }) {
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EEF2F7] pt-4">
           <span className="text-xs font-medium text-[#64748B]">{event.location}</span>
-          <Link
+          {event.status === 'upcoming' ? <button
+            type="button"
+            onClick={() => onRegisterInterest(event)}
+            className="group/register inline-flex items-center gap-2 rounded-full border border-transparent px-3 py-2 text-xs font-bold text-[#22409A] transition-all duration-300 hover:gap-3 hover:border-[#C9D8FA] hover:bg-[#EAF1FE] hover:text-[#172B5A] hover:shadow-[0_8px_20px_-14px_rgba(34,64,154,0.7)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22409A]"
+          >
+            {getEventActionLabel(event.status)}
+            <ArrowIcon className="h-3.5 w-3.5" />
+          </button> : <Link
             to={event.href}
             onClick={(clickEvent) => {
               if (['completed', 'past'].includes(event.status) && (EVENT_GALLERIES[event.id] || []).length && onShowHighlights) {
@@ -226,7 +234,7 @@ function EventCard({ event, index, onShowHighlights }) {
           >
             {getEventActionLabel(event.status)}
             <ArrowIcon className="h-3.5 w-3.5" />
-          </Link>
+          </Link>}
         </div>
       </div>
     </motion.article>
@@ -241,6 +249,7 @@ export default function EventsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
+  const [registrationEvent, setRegistrationEvent] = useState(null);
   const [showNextEvent, setShowNextEvent] = useState(false);
   const [nextEventPinned, setNextEventPinned] = useState(false);
   const closePhotoRef = useRef(null);
@@ -658,7 +667,7 @@ export default function EventsPage() {
                     className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
                   >
                     {visibleEvents.map((event, index) => (
-                      <EventCard key={event.id} event={event} index={index} onShowHighlights={showWorkshopHighlights} />
+                      <EventCard key={event.id} event={event} index={index} onShowHighlights={showWorkshopHighlights} onRegisterInterest={setRegistrationEvent} />
                     ))}
                   </motion.div>
                 ) : (
@@ -716,6 +725,7 @@ export default function EventsPage() {
           </div>
         </div>
       </section>
+      {registrationEvent && <EventRegistrationModal event={registrationEvent} onClose={() => setRegistrationEvent(null)} />}
 
       <section
         id="event-gallery"

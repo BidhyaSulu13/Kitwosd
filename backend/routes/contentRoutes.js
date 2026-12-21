@@ -1,6 +1,7 @@
 import {
   createContactInquiry,
   createAdmissionApplication,
+  createEventParticipant,
   createItem,
   deleteItem,
   getCollection,
@@ -16,6 +17,7 @@ export async function handleContentRoute(request, url, body) {
   if (url.pathname === '/api/content' && method === 'GET') return getPublicContent();
   if (url.pathname === '/api/contact' && method === 'POST') return createContactInquiry(body);
   if (url.pathname === '/api/admissions' && method === 'POST') return createAdmissionApplication(body);
+  if (url.pathname === '/api/event-participants' && method === 'POST') return createEventParticipant(body);
   if (url.pathname === '/api/newsletter/subscribe' && method === 'POST') return subscribeToNewsletter(body);
   if (url.pathname === '/api/newsletter/unsubscribe' && method === 'GET') return unsubscribeFromNewsletter(url.searchParams.get('token'));
   const parts = url.pathname.split('/').filter(Boolean);
