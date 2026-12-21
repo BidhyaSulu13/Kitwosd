@@ -44,6 +44,7 @@ export const DEFAULT_CONTENT = {
   admission: clone(ADMISSION_CONTENT),
   admissions: [],
   subscribers: [],
+  eventParticipants: [],
 
   inbox: [],
 };
