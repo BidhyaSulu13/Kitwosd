@@ -1,12 +1,27 @@
 import nodemailer from 'nodemailer';
+import { fileURLToPath } from 'node:url';
 
 let cachedTransport;
+let localEnvLoaded = false;
+
+function loadLocalEnv() {
+  if (localEnvLoaded) return;
+  localEnvLoaded = true;
+  try {
+    process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)));
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+}
 
 function getTransport() {
+  loadLocalEnv();
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 465);
   const user = process.env.SMTP_USER;
-  const password = process.env.SMTP_PASSWORD;
+  // Google displays app passwords in groups separated by spaces; SMTP expects
+  // the same 16 characters without those display separators.
+  const password = String(process.env.SMTP_PASSWORD || '').replace(/\s+/g, '');
   if (!host || !user || !password) return null;
   if (!cachedTransport) {
     cachedTransport = nodemailer.createTransport({
@@ -173,4 +188,30 @@ export async function sendAdminNotificationEmail({ subject, heading, rows = [] }
     html,
   });
   return true;
+}
+
+export async function sendParticipantDecisionEmail(participant) {
+  const transport = getTransport();
+  if (!transport) throw new Error('SMTP is not configured.');
+  const accepted = participant.status === 'accepted';
+  const heading = accepted ? 'Your event request is accepted' : 'Update on your event request';
+  const message = accepted
+    ? `Hello ${participant.name}, your request to attend ${participant.eventTitle} has been accepted. We look forward to welcoming you and your group of ${participant.participantCount} participant${participant.participantCount === 1 ? '' : 's'}. Please come to attend the event${participant.eventDate ? ` on ${participant.eventDate}` : ''}${participant.eventTime ? ` at ${participant.eventTime}` : ''}.`
+    : `Hello ${participant.name}, we are sorry, but we cannot accept your request to attend ${participant.eventTitle} at this time.`;
+  const sender = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const siteUrl = (process.env.PUBLIC_SITE_URL || process.env.FRONTEND_ORIGIN || 'http://localhost:5173').replace(/\/$/, '');
+  try {
+    await transport.sendMail({
+      from: sender,
+      to: participant.email,
+      subject: `${participant.status === 'accepted' ? 'Accepted' : 'Not accepted'}: ${participant.eventTitle}`,
+      text: `${heading}\n\n${message}\n\nKitwosd IT Support Center & Edu-Kit Hub`,
+      html: renderEmailShell({ badge: 'Kitwosd Events', heading, bodyHtml: `<p style="margin:0;color:#334155;font-size:15px;line-height:1.7">${escapeHtml(message)}</p>`, ctaLabel: 'View Events', ctaHref: `${siteUrl}/events` }),
+    });
+  } catch (error) {
+    if (error?.code === 'EAUTH' || error?.responseCode === 535) {
+      throw Object.assign(new Error('Gmail rejected the SMTP login. Set SMTP_USER to the Gmail account and SMTP_PASSWORD to its current Google App Password in backend/.env, then restart the backend.'), { status: 503 });
+    }
+    throw error;
+  }
 }

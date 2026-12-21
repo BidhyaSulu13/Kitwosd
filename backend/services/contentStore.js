@@ -3,7 +3,7 @@ import pool from '../config/database.js';
 import { DEFAULT_CONTENT, CONTENT_COLLECTIONS } from '../data/defaults.js';
 import { persistUploadedImages } from './imageStorage.js';
 
-const PRIVATE_COLLECTIONS = new Set(['inbox', 'admissions', 'subscribers']);
+const PRIVATE_COLLECTIONS = new Set(['inbox', 'admissions', 'subscribers', 'eventParticipants']);
 const SITE_CONTENT_COLLECTIONS = [...CONTENT_COLLECTIONS].filter((name) => !PRIVATE_COLLECTIONS.has(name));
 const clone = (value) => structuredClone(value);
 const withoutEyebrows = (value) => {
@@ -90,6 +90,10 @@ function mapSubscriberRow(row) {
   };
 }
 
+function mapEventParticipantRow(row) {
+  return { id: row.id, name: row.name, email: row.email, phone: row.phone || '', eventId: row.event_id, eventTitle: row.event_title, eventDate: row.event_date || '', eventTime: row.event_time || '', participantCount: Number(row.participant_count), message: row.message || '', submittedAt: apiDate(row.submitted_at), status: row.status };
+}
+
 async function readInbox(executor = pool) {
   const [rows] = await executor.query('SELECT id, name, email, phone, service, message, attachment_name, created_at, status FROM inbox ORDER BY created_at DESC, id DESC');
   return rows.map(mapInboxRow);
@@ -107,6 +111,11 @@ async function readSubscribers(executor = pool, activeOnly = false) {
   return rows.map(mapSubscriberRow);
 }
 
+async function readEventParticipants(executor = pool) {
+  const [rows] = await executor.query('SELECT id, name, email, phone, event_id, event_title, event_date, event_time, participant_count, message, submitted_at, status FROM event_participants ORDER BY submitted_at DESC, id DESC');
+  return rows.map(mapEventParticipantRow);
+}
+
 async function insertInbox(executor, item) {
   await executor.execute(
     `INSERT INTO inbox (id, name, email, phone, service, message, attachment_name, created_at, status)
@@ -122,6 +131,15 @@ async function insertAdmission(executor, item) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE name=VALUES(name), phone=VALUES(phone), email=VALUES(email), courses=VALUES(courses), shift=VALUES(shift), mode=VALUES(mode), receipt_format=VALUES(receipt_format), receipt_file_name=VALUES(receipt_file_name), receipt_file_size=VALUES(receipt_file_size), receipt_image=VALUES(receipt_image), submitted_at=VALUES(submitted_at), status=VALUES(status)`,
     [String(item.id), item.name || '', item.phone || '', item.email || null, JSON.stringify(Array.isArray(item.courses) ? item.courses : []), item.shift || '', item.mode || '', item.receiptFormat || null, item.receiptFileName || null, Number(item.receiptFileSize || 0), item.receiptImage || null, sqlDate(item.submittedAt), item.status || 'pending'],
+  );
+}
+
+async function insertEventParticipant(executor, item) {
+  await executor.execute(
+    `INSERT INTO event_participants (id, name, email, phone, event_id, event_title, event_date, event_time, participant_count, message, submitted_at, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE name=VALUES(name), email=VALUES(email), phone=VALUES(phone), event_id=VALUES(event_id), event_title=VALUES(event_title), event_date=VALUES(event_date), event_time=VALUES(event_time), participant_count=VALUES(participant_count), message=VALUES(message), submitted_at=VALUES(submitted_at), status=VALUES(status)`,
+    [String(item.id), item.name || '', item.email || '', item.phone || null, item.eventId || '', item.eventTitle || '', item.eventDate || null, item.eventTime || null, Number(item.participantCount || 1), item.message || null, sqlDate(item.submittedAt), item.status || 'pending'],
   );
 }
 
@@ -145,12 +163,14 @@ async function replacePrivateCollection(collection, items) {
       for (const item of items) await insertInbox(connection, item);
     } else if (collection === 'subscribers') {
       for (const item of items) await insertSubscriber(connection, item);
+    } else if (collection === 'eventParticipants') {
+      for (const item of items) await insertEventParticipant(connection, item);
     } else {
       for (const item of items) await insertAdmission(connection, item);
     }
 
     const ids = items.map((item) => String(item.id));
-    const table = collection === 'subscribers' ? 'newsletter_subscribers' : collection;
+    const table = collection === 'subscribers' ? 'newsletter_subscribers' : collection === 'eventParticipants' ? 'event_participants' : collection;
     if (ids.length) {
       await connection.execute(`DELETE FROM ${table} WHERE id NOT IN (${ids.map(() => '?').join(', ')})`, ids);
     } else {
@@ -193,6 +213,31 @@ export async function initializeContentStore() {
     sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (subscriber_id, event_id, notification_type)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS event_participants (
+    id VARCHAR(96) NOT NULL PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    email VARCHAR(320) NOT NULL,
+    phone VARCHAR(64) NULL,
+    event_id VARCHAR(128) NOT NULL,
+    event_title VARCHAR(255) NOT NULL,
+    event_date VARCHAR(128) NULL,
+    event_time VARCHAR(128) NULL,
+    participant_count INT UNSIGNED NOT NULL DEFAULT 1,
+    message TEXT NULL,
+    submitted_at DATETIME NOT NULL,
+    status VARCHAR(24) NOT NULL DEFAULT 'pending',
+    INDEX idx_event_participants_status_date (status, submitted_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  for (const column of [
+    ['event_date', 'VARCHAR(128) NULL'],
+    ['event_time', 'VARCHAR(128) NULL'],
+  ]) {
+    try {
+      await pool.query(`ALTER TABLE event_participants ADD COLUMN ${column[0]} ${column[1]}`);
+    } catch (error) {
+      if (error?.errno !== 1060 && error?.code !== 'ER_DUP_FIELDNAME') throw error;
+    }
+  }
 
   // Seed only missing public content keys. Existing admin edits are never overwritten.
   for (const collection of SITE_CONTENT_COLLECTIONS) {
@@ -227,6 +272,7 @@ export async function readCollection(collection) {
   if (collection === 'inbox') return readInbox();
   if (collection === 'admissions') return readAdmissions();
   if (collection === 'subscribers') return readSubscribers();
+  if (collection === 'eventParticipants') return readEventParticipants();
   const [rows] = await pool.execute('SELECT content FROM site_content WHERE collection_key = ? LIMIT 1', [collection]);
   return rows.length ? parseJson(rows[0].content, clone(DEFAULT_CONTENT[collection])) : clone(DEFAULT_CONTENT[collection]);
 }
@@ -250,10 +296,11 @@ export async function writeContent(content) {
         for (const item of rows) {
           if (collection === 'inbox') await insertInbox(connection, item);
           else if (collection === 'admissions') await insertAdmission(connection, item);
-          else await insertSubscriber(connection, item);
+          else if (collection === 'subscribers') await insertSubscriber(connection, item);
+          else await insertEventParticipant(connection, item);
         }
         const ids = rows.map((item) => String(item.id));
-        const table = collection === 'subscribers' ? 'newsletter_subscribers' : collection;
+        const table = collection === 'subscribers' ? 'newsletter_subscribers' : collection === 'eventParticipants' ? 'event_participants' : collection;
         if (ids.length) await connection.execute(`DELETE FROM ${table} WHERE id NOT IN (${ids.map(() => '?').join(', ')})`, ids);
         else await connection.execute(`DELETE FROM ${table}`);
       }
@@ -304,6 +351,12 @@ export async function appendAdmission(application) {
     status: persisted.status || 'pending',
   };
   await insertAdmission(pool, item);
+  return item;
+}
+
+export async function appendEventParticipant(participant) {
+  const item = { ...participant, id: participant.id || makeId('event-participant'), submittedAt: participant.submittedAt || new Date().toISOString(), status: 'pending' };
+  await insertEventParticipant(pool, item);
   return item;
 }
 
