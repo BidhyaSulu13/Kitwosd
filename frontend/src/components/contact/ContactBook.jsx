@@ -414,16 +414,16 @@ export function ContactPage() {
   const pcH = bookH * 0.135;
 
   return (
-    <main className="h-[100svh] overflow-hidden bg-[#ECEFF4] pt-[var(--header-h)] text-[#0F172A]">
+    <main className="min-h-[100svh] bg-[#ECEFF4] pt-[var(--header-h)] text-[#0F172A] lg:h-[100svh] lg:overflow-hidden">
       <style>{BOOK_CSS}</style>
 
-      {/* Mobile / Tablet: stacked card layout */}
-      <section className="mx-auto flex h-full max-w-[660px] items-center px-4 py-4 sm:px-6 sm:py-6 lg:hidden">
+      {/* Mobile / Tablet: stacked scrollable card layout */}
+      <section className="mx-auto max-w-[660px] px-4 pb-28 pt-5 sm:px-6 sm:pb-24 sm:pt-7 lg:hidden">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="grid h-full max-h-[660px] w-full grid-rows-[auto_1fr] overflow-hidden rounded-2xl border-2 border-[#1E3A8A]/80 bg-white shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]"
+          className="flex w-full flex-col overflow-hidden rounded-2xl border-2 border-[#1E3A8A]/80 bg-white shadow-[0_24px_60px_-28px_rgba(15,23,42,0.28)]"
         >
           <StudioPanel
             isFormEngaged={isEngaged}

@@ -359,8 +359,8 @@ function AnimatedSelect({ id, value, placeholder, options, onChange, triggerClas
                       setOpen(false);
                     }}
                     className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${selected
-                        ? 'bg-[#22409A] font-semibold text-white'
-                        : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                      ? 'bg-[#22409A] font-semibold text-white'
+                      : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                       }`}
                   >
                     <span>{opt}</span>
@@ -872,7 +872,7 @@ export default function AdmissionPage() {
                       )}
                     </div>
 
-                    {/* Email (optional) */}
+                    {/* Email */}
                     <div>
                       <label
                         htmlFor="adm-email"
@@ -887,6 +887,7 @@ export default function AdmissionPage() {
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Your email address"
                         autoComplete="email"
+                        required
                         className={inputClass}
                       />
                     </div>

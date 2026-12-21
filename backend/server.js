@@ -1,5 +1,8 @@
 import { createServer } from 'node:http';
 import { handleAuthRoute } from './routes/authRoutes.js';
+import { handleContactRoute } from './routes/contactRoutes.js';
+import { handleAdmissionRoute } from './routes/admissionRoutes.js';
+import { handleNewsletterRoute } from './routes/newsletterRoutes.js';
 import { handleContentRoute } from './routes/contentRoutes.js';
 import {
   SECURITY_HEADERS,
@@ -107,6 +110,9 @@ const server = createServer(async (request, response) => {
 
     const body = ['POST', 'PUT', 'PATCH'].includes(request.method) ? await readBody(request) : {};
     const result = await handleAuthRoute(request, url, body, secureCookies)
+      || await handleContactRoute(request, url, body)
+      || await handleAdmissionRoute(request, url, body)
+      || await handleNewsletterRoute(request, url, body)
       || await handleContentRoute(request, url, body);
     send(response, result || { status: 404, body: { error: 'API route was not found.' } });
   } catch (error) {

@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html, body, #root {
+    min-height: 100%;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #131720;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2b3344;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3d485f;
+  }
+}
+
+.paper-surface {
+  background-color: #fbf8f1;
+  background-image:
+    radial-gradient(rgba(120, 98, 66, 0.05) 1px, transparent 0),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.09) 1px, transparent 1px);
+  background-size: 16px 16px, 100% 34px;
+}
+
+.paper-surface-blank {
+  background-color: #fcfaf4;
+  background-image: radial-gradient(rgba(120, 98, 66, 0.045) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+.paper-surface-grid {
+  background-color: #fbf9f3;
+  background-image:
+    linear-gradient(to right, rgba(71, 85, 105, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(71, 85, 105, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

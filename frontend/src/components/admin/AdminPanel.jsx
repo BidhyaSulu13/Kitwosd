@@ -12,6 +12,11 @@ import {
 
 const CREDENTIALS = { email: 'kitwosditcenter@gmail.com', password: 'kitwosd@12345itcenter' };
 
+const isCourseEnquiryItem = (item) =>
+  Boolean(item?.course) ||
+  item?.type === 'enquiry' ||
+  /^course\s*enquiry\b/i.test(String(item?.service || item?.subject || ''));
+
 const sections = [
   { id: 'overview', label: 'Dashboard', badge: 'Overview' },
   { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media', 'about', 'clients', 'team'] },
@@ -537,7 +542,7 @@ function Overview({ content, onSelect, onReviewApplicant, onOpenInquiry }) {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-slate-900">{item.fullName || item.name || 'Applicant'}</p>
                   <p className="mt-0.5 truncate text-xs text-slate-500">
-                    {[Array.isArray(item.courses) ? item.courses.join(', ') : item.course, item.shift, item.mode]
+                    {[Array.isArray(item.courses) ? item.courses.join(', ') : item.course, item.shift, item.mode, item.phone]
                       .filter(Boolean)
                       .join(' · ') || 'Details pending'}
                   </p>
@@ -602,9 +607,22 @@ function Overview({ content, onSelect, onReviewApplicant, onOpenInquiry }) {
               {recentInbox.map((item, idx) => (
                 <div key={item.id || idx} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-slate-900">{item.name || item.email || 'Visitor'}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-xs font-bold text-slate-900">{item.name || item.email || 'Visitor'}</p>
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          isCourseEnquiryItem(item)
+                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                            : 'border-sky-200 bg-sky-50 text-sky-700'
+                        }`}
+                      >
+                        {isCourseEnquiryItem(item) ? 'Enquiry' : 'Contact'}
+                      </span>
+                    </div>
                     <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                      {item.service || item.subject || item.message || 'Contact inquiry'}
+                      {[item.service || item.subject || item.course, item.email, item.phone]
+                        .filter(Boolean)
+                        .join(' · ') || item.message || 'Contact inquiry'}
                     </p>
                   </div>
                   <button
@@ -1601,6 +1619,17 @@ function CollectionEditor({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : getLabel(item)}</p>
+                  {name === 'inbox' && (
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                        isCourseEnquiryItem(item)
+                          ? 'border-amber-200 bg-amber-50 text-amber-800'
+                          : 'border-sky-200 bg-sky-50 text-sky-700'
+                      }`}
+                    >
+                      {isCourseEnquiryItem(item) ? 'Enquiry' : 'Contact'}
+                    </span>
+                  )}
                   {['admissions', 'inbox'].includes(name) && (
                     <span className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider opacity-75">
                       {(item.status || (name === 'inbox' ? 'new' : 'pending')).replace('-', ' ')}
@@ -1615,10 +1644,19 @@ function CollectionEditor({
                           Array.isArray(item.courses) ? item.courses.join(', ') : item.course,
                           item.shift,
                           item.mode,
+                          item.phone,
                         ]
                           .filter(Boolean)
-                          .join(' · ') || item.phone || item.email
-                      : item.id || item.email || item.course || `Record ${idx + 1}`}
+                          .join(' · ') || item.email
+                      : name === 'inbox'
+                        ? [
+                            item.service || item.subject || item.course,
+                            item.email,
+                            item.phone,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || item.message || 'Contact inquiry'
+                        : item.id || item.email || item.course || `Record ${idx + 1}`}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

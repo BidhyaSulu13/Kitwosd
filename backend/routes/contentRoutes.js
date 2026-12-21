@@ -1,23 +1,15 @@
 import {
-  createContactInquiry,
-  createAdmissionApplication,
   createItem,
   deleteItem,
   getCollection,
   getPublicContent,
   replaceCollection,
-  subscribeToNewsletter,
-  unsubscribeFromNewsletter,
   updateItem,
 } from '../controllers/contentController.js';
 
 export async function handleContentRoute(request, url, body) {
   const { method } = request;
   if (url.pathname === '/api/content' && method === 'GET') return getPublicContent();
-  if (url.pathname === '/api/contact' && method === 'POST') return createContactInquiry(body);
-  if (url.pathname === '/api/admissions' && method === 'POST') return createAdmissionApplication(body);
-  if (url.pathname === '/api/newsletter/subscribe' && method === 'POST') return subscribeToNewsletter(body);
-  if (url.pathname === '/api/newsletter/unsubscribe' && method === 'GET') return unsubscribeFromNewsletter(url.searchParams.get('token'));
   const parts = url.pathname.split('/').filter(Boolean);
   if (parts[0] !== 'api' || parts[1] !== 'content' || !parts[2]) return null;
   const collection = decodeURIComponent(parts[2]);

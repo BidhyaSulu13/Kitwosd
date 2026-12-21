@@ -4,11 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch server.js",
-    "start": "node --env-file-if-exists=.env server.js",
-    "migrate:json": "node --env-file-if-exists=.env scripts/migrate-json-to-mysql.js"
+    "start": "node --env-file-if-exists=.env server.js"
   },
   "dependencies": {
-    "mongoose": "^9.13.5",
     "mysql2": "^3.26.6",
     "nodemailer": "^10.6.7"
   },
