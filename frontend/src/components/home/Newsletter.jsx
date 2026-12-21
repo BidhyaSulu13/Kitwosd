@@ -407,7 +407,7 @@ export default function Newsletter({
             noValidate
             aria-label={title}
             className="relative overflow-hidden rounded-3xl bg-[#22409A] px-6 py-10 text-white shadow-[0_24px_60px_-24px_rgba(34,64,154,0.45)] sm:px-10 sm:py-12 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:px-14"
-            style={{ '--mx': '50%', '--my': '0%', transformStyle: 'preserve-3d' }}
+            style={{ '--mx': '50%', '--my': '0%' }}
           >
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
               <div className="es-blob-a absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#38BDF8]/25 blur-3xl" />
@@ -425,7 +425,7 @@ export default function Newsletter({
               className="es-flash pointer-events-none absolute left-1/2 top-1/2 size-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#ffffff_0%,#7dd3fc_25%,transparent_65%)] opacity-0 mix-blend-plus-lighter"
             />
 
-            <div className="relative max-w-xl" style={{ transform: 'translateZ(20px)' }}>
+            <div className="relative z-10 max-w-xl">
               <div className="flex items-center gap-2.5">
                 <span className="h-[1.5px] w-6 bg-[#38BDF8]" aria-hidden="true" />
                 <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-[#BAE6FD]">
@@ -444,7 +444,7 @@ export default function Newsletter({
               </p>
             </div>
 
-            <div className="relative mt-7 w-full max-w-md lg:mt-0" style={{ transform: 'translateZ(24px)' }}>
+            <div className="relative z-10 mt-7 w-full max-w-md lg:mt-0">
               <div className="es-field">
                 <label htmlFor={`${uid}-e`} className="sr-only">
                   Email address

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { AnimatePresence, motion } from 'motion/react';
 
@@ -47,6 +48,7 @@ export default function EventIndex({
   onSearchChange,
   onOpenGallery,
   onOpenEventAlbum,
+  onRegisterEvent,
   onSelectEvent,
   registerCard,
   onHoverCard,
@@ -191,9 +193,42 @@ export default function EventIndex({
                       e.stopPropagation();
                       onOpenEventAlbum(event.id);
                     }}
-                    className="shrink-0 text-xs font-bold text-[#22409A] transition hover:text-[#1B347F]"
+                    className="shrink-0 rounded-full bg-[#22409A] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#1B347F]"
                   >
                     View album →
+                  </button>
+                )}
+                {event.status === 'completed' && !albumIds?.has(event.id) && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectEvent(event);
+                    }}
+                    className="shrink-0 rounded-full bg-[#22409A] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#1B347F]"
+                  >
+                    View details →
+                  </button>
+                )}
+                {event.status === 'ongoing' && (
+                  <Link
+                    to={event.href || '/courses'}
+                    onClick={(e) => e.stopPropagation()}
+                    className="shrink-0 rounded-full bg-[#22409A] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#1B347F]"
+                  >
+                    Explore courses →
+                  </Link>
+                )}
+                {event.status === 'upcoming' && onRegisterEvent && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRegisterEvent(event);
+                    }}
+                    className="shrink-0 rounded-full bg-[#22409A] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#1B347F]"
+                  >
+                    Register →
                   </button>
                 )}
               </div>

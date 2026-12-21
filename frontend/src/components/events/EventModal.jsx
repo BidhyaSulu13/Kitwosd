@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
-export default function EventModal({ event, dateLabel, actionLabel, hasAlbum, onViewAlbum, onClose }) {
+export default function EventModal({ event, dateLabel, actionLabel, hasAlbum, onViewAlbum, onRegister, onClose }) {
   return (
     <AnimatePresence>
       {event && (
@@ -60,6 +60,14 @@ export default function EventModal({ event, dateLabel, actionLabel, hasAlbum, on
                     className="rounded-full bg-[#22409A] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
                   >
                     View album →
+                  </button>
+                ) : event.status === 'upcoming' && onRegister ? (
+                  <button
+                    type="button"
+                    onClick={() => onRegister(event)}
+                    className="rounded-full bg-[#22409A] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
+                  >
+                    {actionLabel} →
                   </button>
                 ) : (
                   <Link
