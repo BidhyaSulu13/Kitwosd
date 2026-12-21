@@ -39,11 +39,14 @@ function useScrambleText(text, active) {
 export default function EventIndex({
   active,
   events,
+  albumIds,
   statusFilter,
   searchQuery,
   formatDate,
   onStatusChange,
   onSearchChange,
+  onOpenGallery,
+  onOpenEventAlbum,
   onSelectEvent,
   registerCard,
   onHoverCard,
@@ -55,9 +58,6 @@ export default function EventIndex({
   return (
     <section className="mx-auto max-w-[1320px] px-4 pb-20 pt-12 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#22409A]">
-          Kitwosd Events
-        </p>
         <h1 className="font-display mt-3 text-2xl font-bold tracking-[-0.03em] text-[#0F172A] sm:text-4xl">
           {scrambledLead}
           <span className="font-serif font-normal italic text-[#22409A]">{scrambledSub}</span>
@@ -105,7 +105,29 @@ export default function EventIndex({
             placeholder="Search sessions..."
             className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#22409A] focus:bg-white sm:w-56"
           />
-
+          <button
+            type="button"
+            onClick={onOpenGallery}
+            aria-label="Open event photo albums"
+            title="Event Photo Albums"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#22409A] shadow-2xs transition hover:border-[#22409A]/40 hover:bg-[#EEF3FB]"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+              <circle cx="7" cy="8" r="1.4" />
+              <path d="m17.5 13-4.2-4.2-6.8 6.7" />
+            </svg>
+            <span>Gallery</span>
+          </button>
         </div>
       </div>
 
@@ -158,9 +180,23 @@ export default function EventIndex({
                   {formatDate(event)}
                 </span>
               </div>
-              <p className="mt-1 text-xs font-medium text-slate-500">
-                {event.location || 'Lalitpur · Kitwosd'}
-              </p>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <p className="truncate text-xs font-medium text-slate-500">
+                  {event.location || 'Lalitpur · Kitwosd'}
+                </p>
+                {event.status === 'completed' && albumIds?.has(event.id) && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenEventAlbum(event.id);
+                    }}
+                    className="shrink-0 text-xs font-bold text-[#22409A] transition hover:text-[#1B347F]"
+                  >
+                    View album →
+                  </button>
+                )}
+              </div>
             </motion.article>
           ))}
         </AnimatePresence>

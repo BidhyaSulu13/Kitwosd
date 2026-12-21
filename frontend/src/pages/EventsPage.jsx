@@ -6,7 +6,7 @@ import { OpenCursorRing } from '../components/services/CursorRing';
 import { useCardTilt } from '../utils/pageTransitions';
 import SphereIntro from '../components/events/SphereIntro';
 import EventIndex from '../components/events/EventIndex';
-import { PastEventsGallery, PhotoLightbox } from '../components/events/Gallery';
+import { GalleryAlbumModal } from '../components/events/Gallery';
 import EventModal from '../components/events/EventModal';
 
 const EVENT_DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
@@ -61,7 +61,7 @@ function getEventStatus(event, today) {
 }
 
 function getEventActionLabel(status) {
-  if (status === 'completed' || status === 'past') return 'View highlights';
+  if (status === 'completed' || status === 'past') return 'View album';
   if (status === 'ongoing') return 'Explore courses';
   return 'Register interest';
 }
@@ -78,8 +78,7 @@ export default function EventsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(-1);
-  const [galleryEventFilter, setGalleryEventFilter] = useState('all');
+  const [albumModal, setAlbumModal] = useState({ open: false, albumId: null });
 
   const cursorRef = useRef(null);
   const { registerCard, handleHoverCard, handleLeaveCard, resetCursor } = useCardTilt({
@@ -90,6 +89,16 @@ export default function EventsPage() {
     const t = window.setInterval(() => setToday(getLocalDateKey()), 60_000);
     return () => window.clearInterval(t);
   }, []);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && selectedEvent) {
+        setSelectedEvent(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedEvent]);
 
   const datedEvents = useMemo(
     () => EVENTS.map((event) => ({ ...event, status: getEventStatus(event, today) })),
@@ -107,70 +116,60 @@ export default function EventsPage() {
     });
   }, [datedEvents, statusFilter, searchQuery]);
 
-  const completedEvents = useMemo(
-    () => datedEvents.filter((e) => e.status === 'completed'),
-    [datedEvents]
-  );
-
-  const pastGalleryPhotos = useMemo(() => {
+  // Build album list from completed events + their gallery photos
+  const albums = useMemo(() => {
     const byId = new Map(EVENT_PHOTOS.map((p) => [p.id, p]));
-    const items = [];
-    const seen = new Set();
+    const usedIds = new Set();
+    const list = [];
 
-    completedEvents.forEach((ev) => {
-      (EVENT_GALLERIES[ev.id] || []).forEach((pid) => {
-        const photo = byId.get(pid);
-        if (photo && !seen.has(photo.id)) {
-          seen.add(photo.id);
-          items.push({ ...photo, eventId: ev.id, eventTitle: ev.title });
+    datedEvents
+      .filter((e) => e.status === 'completed')
+      .forEach((ev) => {
+        const photos = (EVENT_GALLERIES[ev.id] || [])
+          .map((pid) => byId.get(pid))
+          .filter(Boolean);
+        if (photos.length > 0) {
+          photos.forEach((p) => usedIds.add(p.id));
+          list.push({
+            id: ev.id,
+            title: ev.title,
+            subtitle: `${getEventDateLabel(ev)} · ${ev.location || 'Lalitpur'}`,
+            photos,
+          });
         }
       });
-    });
 
-    EVENT_PHOTOS.forEach((photo) => {
-      if (!seen.has(photo.id)) {
-        seen.add(photo.id);
-        items.push({ ...photo, eventId: 'general', eventTitle: photo.category || 'Past Event' });
-      }
-    });
+    const extraPhotos = EVENT_PHOTOS.filter((p) => !usedIds.has(p.id));
+    if (extraPhotos.length > 0) {
+      list.push({
+        id: 'community-highlights',
+        title: 'Community Highlights',
+        subtitle: 'Workshops & moments at Kitwosd',
+        photos: extraPhotos,
+      });
+    }
 
-    return items;
-  }, [completedEvents]);
+    return list;
+  }, [datedEvents]);
 
-  const visibleGalleryPhotos =
-    galleryEventFilter === 'all'
-      ? pastGalleryPhotos
-      : pastGalleryPhotos.filter((p) => p.eventId === galleryEventFilter);
-
-  const selectedPhoto =
-    selectedPhotoIndex >= 0 ? visibleGalleryPhotos[selectedPhotoIndex] || null : null;
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setSelectedEvent(null);
-        setSelectedPhotoIndex(-1);
-      } else if (selectedPhotoIndex >= 0 && e.key === 'ArrowRight') {
-        setSelectedPhotoIndex((i) => (i + 1) % Math.max(1, visibleGalleryPhotos.length));
-      } else if (selectedPhotoIndex >= 0 && e.key === 'ArrowLeft') {
-        setSelectedPhotoIndex((i) => (i - 1 + visibleGalleryPhotos.length) % Math.max(1, visibleGalleryPhotos.length));
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedPhotoIndex, visibleGalleryPhotos.length]);
+  const albumIds = useMemo(() => new Set(albums.map((a) => a.id)), [albums]);
 
   const finishIntro = useCallback(() => setStage('index'), []);
+
+  const openAlbum = useCallback(
+    (albumId = null) => {
+      resetCursor();
+      setSelectedEvent(null);
+      setAlbumModal({ open: true, albumId });
+    },
+    [resetCursor]
+  );
 
   return (
     <main className="relative min-h-screen bg-[#F8FAFC] pt-[var(--header-h)] text-[#0F172A]">
       <AnimatePresence mode="wait">
         {stage === 'intro' ? (
-          <SphereIntro
-            key="intro"
-            items={datedEvents}
-            onComplete={finishIntro}
-          />
+          <SphereIntro key="intro" items={datedEvents} onComplete={finishIntro} />
         ) : (
           <motion.div
             key="index"
@@ -181,11 +180,14 @@ export default function EventsPage() {
             <EventIndex
               active={stage === 'index'}
               events={filteredEvents}
+              albumIds={albumIds}
               statusFilter={statusFilter}
               searchQuery={searchQuery}
               formatDate={getEventDateLabel}
               onStatusChange={setStatusFilter}
               onSearchChange={setSearchQuery}
+              onOpenGallery={() => openAlbum(null)}
+              onOpenEventAlbum={(eventId) => openAlbum(eventId)}
               onSelectEvent={(ev) => {
                 resetCursor();
                 setSelectedEvent(ev);
@@ -194,23 +196,11 @@ export default function EventsPage() {
               onHoverCard={handleHoverCard}
               onLeaveCard={handleLeaveCard}
             />
-
-            <PastEventsGallery
-              completedEvents={completedEvents}
-              eventGalleries={EVENT_GALLERIES}
-              galleryEventFilter={galleryEventFilter}
-              visibleGalleryPhotos={visibleGalleryPhotos}
-              onFilterChange={(next) => {
-                setGalleryEventFilter(next);
-                setSelectedPhotoIndex(-1);
-              }}
-              onSelectPhoto={setSelectedPhotoIndex}
-            />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {stage === 'index' && !selectedEvent && !selectedPhoto && (
+      {stage === 'index' && !selectedEvent && !albumModal.open && (
         <OpenCursorRing cursorRef={cursorRef} />
       )}
 
@@ -218,20 +208,26 @@ export default function EventsPage() {
         event={selectedEvent}
         dateLabel={selectedEvent ? getEventDateLabel(selectedEvent) : ''}
         actionLabel={selectedEvent ? getEventActionLabel(selectedEvent.status) : ''}
+        hasAlbum={Boolean(
+          selectedEvent &&
+            selectedEvent.status === 'completed' &&
+            albumIds.has(selectedEvent.id)
+        )}
+        onViewAlbum={(eventId) => openAlbum(eventId)}
         onClose={() => setSelectedEvent(null)}
       />
 
-      <PhotoLightbox
-        photo={selectedPhoto}
-        total={visibleGalleryPhotos.length}
-        onClose={() => setSelectedPhotoIndex(-1)}
-        onPrev={() =>
-          setSelectedPhotoIndex((i) => (i - 1 + visibleGalleryPhotos.length) % visibleGalleryPhotos.length)
-        }
-        onNext={() =>
-          setSelectedPhotoIndex((i) => (i + 1) % visibleGalleryPhotos.length)
-        }
-      />
+      <AnimatePresence>
+        {albumModal.open && (
+          <GalleryAlbumModal
+            key={albumModal.albumId || 'all-albums'}
+            open={albumModal.open}
+            initialAlbumId={albumModal.albumId}
+            albums={albums}
+            onClose={() => setAlbumModal({ open: false, albumId: null })}
+          />
+        )}
+      </AnimatePresence>
     </main>
   );
 }

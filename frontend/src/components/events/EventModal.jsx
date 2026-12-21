@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
-export default function EventModal({ event, dateLabel, actionLabel, onClose }) {
+export default function EventModal({ event, dateLabel, actionLabel, hasAlbum, onViewAlbum, onClose }) {
   return (
     <AnimatePresence>
       {event && (
@@ -53,13 +53,23 @@ export default function EventModal({ event, dateLabel, actionLabel, onClose }) {
                 <span className="text-xs font-medium text-slate-500">
                   {[event.location, event.time].filter(Boolean).join(' · ')}
                 </span>
-                <Link
-                  to={event.href || '/contact'}
-                  onClick={onClose}
-                  className="rounded-full bg-[#22409A] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
-                >
-                  {actionLabel} →
-                </Link>
+                {hasAlbum && onViewAlbum ? (
+                  <button
+                    type="button"
+                    onClick={() => onViewAlbum(event.id)}
+                    className="rounded-full bg-[#22409A] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
+                  >
+                    View album →
+                  </button>
+                ) : (
+                  <Link
+                    to={event.href || '/contact'}
+                    onClick={onClose}
+                    className="rounded-full bg-[#22409A] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1B347F]"
+                  >
+                    {actionLabel} →
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>
