@@ -1,15 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Link } from 'react-router-dom';
 import { EVENTS, EVENT_GALLERIES, EVENT_PHOTOS } from '../data/events';
-<<<<<<< HEAD
-import { useContentSnapshot } from '../admin/contentStore';
-import { OpenCursorRing } from '../components/services/CursorRing';
-import { useCardTilt } from '../utils/pageTransitions';
-import SphereIntro from '../components/events/SphereIntro';
-import EventIndex from '../components/events/EventIndex';
-import { GalleryAlbumModal } from '../components/events/Gallery';
-import EventModal from '../components/events/EventModal';
-=======
 import EventRegistrationModal from './EventRegistrationPage';
 
 const EVENT_STATUSES = [
@@ -17,7 +9,6 @@ const EVENT_STATUSES = [
   { id: 'ongoing', label: 'Ongoing', detail: 'Ongoing events' },
   { id: 'completed', label: 'Completed', detail: 'Past events' },
 ];
->>>>>>> bidhya
 
 const EVENT_DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -46,41 +37,38 @@ function isDateKey(value) {
 function getEventDateRange(event) {
   let startDate = isDateKey(event.startDate) ? event.startDate : '';
   let endDate = isDateKey(event.endDate) ? event.endDate : '';
+
   if (!startDate && event.date) {
-    const m = event.date.match(/(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s+([a-z]+)\s+(\d{4})/i);
-    if (m) {
-      const [, firstDay, lastDay, monthName, year] = m;
+    const dateRange = event.date.match(/(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s+([a-z]+)\s+(\d{4})/i);
+    if (dateRange) {
+      const [, firstDay, lastDay, monthName, year] = dateRange;
       const month = new Date(`${monthName} 1, ${year}`).getMonth();
       if (!Number.isNaN(month)) {
-        const mk = String(month + 1).padStart(2, '0');
-        startDate = `${year}-${mk}-${firstDay.padStart(2, '0')}`;
-        endDate = `${year}-${mk}-${(lastDay || firstDay).padStart(2, '0')}`;
+        const monthKey = String(month + 1).padStart(2, '0');
+        startDate = `${year}-${monthKey}-${firstDay.padStart(2, '0')}`;
+        endDate = `${year}-${monthKey}-${(lastDay || firstDay).padStart(2, '0')}`;
       }
     }
   }
+
   if (!startDate) return null;
   return { startDate, endDate: endDate || startDate };
 }
 
 function getEventStatus(event, today) {
-  const range = getEventDateRange(event);
-  if (!range) return event.status || 'upcoming';
-  if (today < range.startDate) return 'upcoming';
-  if (today > range.endDate) return 'completed';
+  const dateRange = getEventDateRange(event);
+  if (!dateRange) return event.status;
+  if (today < dateRange.startDate) return 'upcoming';
+  if (today > dateRange.endDate) return 'completed';
   return 'ongoing';
 }
 
 function getEventActionLabel(status) {
-  if (status === 'completed' || status === 'past') return 'View album';
+  if (status === 'completed' || status === 'past') return 'See photo highlights';
   if (status === 'ongoing') return 'Explore courses';
   return 'Register interest';
 }
 
-<<<<<<< HEAD
-function getEventDateLabel(event) {
-  const range = getEventDateRange(event);
-  return range ? formatEventDate(range.startDate) : event.date || 'TBA';
-=======
 function getWorkshopDuration(startDate, endDate) {
   const millisecondsPerDay = 24 * 60 * 60 * 1000;
   const start = Date.parse(`${startDate}T00:00:00Z`);
@@ -251,165 +239,182 @@ function EventCard({ event, index, onShowHighlights, onRegisterInterest }) {
       </div>
     </motion.article>
   );
->>>>>>> bidhya
 }
 
 export default function EventsPage() {
-  useContentSnapshot();
   const [today, setToday] = useState(() => getLocalDateKey());
-  const [stage, setStage] = useState('intro');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [activeStatus, setActiveStatus] = useState('upcoming');
+  const [activeFormat, setActiveFormat] = useState('All formats');
+  const [formatMenuOpen, setFormatMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-<<<<<<< HEAD
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  const [albumModal, setAlbumModal] = useState({ open: false, albumId: null });
-
-  const cursorRef = useRef(null);
-  const { registerCard, handleHoverCard, handleLeaveCard, resetCursor } = useCardTilt({
-    cursorRef,
-  });
-=======
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
   const [registrationEvent, setRegistrationEvent] = useState(null);
   const [showNextEvent, setShowNextEvent] = useState(false);
   const [nextEventPinned, setNextEventPinned] = useState(false);
   const closePhotoRef = useRef(null);
->>>>>>> bidhya
 
   useEffect(() => {
-    const t = window.setInterval(() => setToday(getLocalDateKey()), 60_000);
-    return () => window.clearInterval(t);
+    const dateRefresh = window.setInterval(() => setToday(getLocalDateKey()), 60_000);
+    return () => window.clearInterval(dateRefresh);
   }, []);
 
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape' && selectedEvent) {
-        setSelectedEvent(null);
-      }
+    let closeTimer;
+    const openTimer = window.setInterval(() => {
+      setShowNextEvent(true);
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => setShowNextEvent(false), 4200);
+    }, 10000);
+    return () => {
+      window.clearInterval(openTimer);
+      window.clearTimeout(closeTimer);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedEvent]);
+  }, []);
 
-  const datedEvents = useMemo(
-    () => EVENTS.map((event) => ({ ...event, status: getEventStatus(event, today) })),
-    [today]
-  );
+  useEffect(() => {
+    if (!selectedPhoto) return undefined;
 
-  const filteredEvents = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return datedEvents.filter((event) => {
-      if (statusFilter !== 'all' && event.status !== statusFilter) return false;
-      if (!q) return true;
-      return [event.title, event.description, event.summary, event.format, event.location]
-        .filter(Boolean)
-        .some((v) => String(v).toLowerCase().includes(q));
-    });
-  }, [datedEvents, statusFilter, searchQuery]);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closePhotoRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setSelectedPhoto(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
 
-  // Build album list from completed events + their gallery photos
-  const albums = useMemo(() => {
-    const byId = new Map(EVENT_PHOTOS.map((p) => [p.id, p]));
-    const usedIds = new Set();
-    const list = [];
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedPhoto]);
 
+  const datedEvents = EVENTS.map((event) => ({ ...event, status: getEventStatus(event, today) }));
+  const completedMomentIds = new Set(
     datedEvents
-      .filter((e) => e.status === 'completed')
-      .forEach((ev) => {
-        const photos = (EVENT_GALLERIES[ev.id] || [])
-          .map((pid) => byId.get(pid))
-          .filter(Boolean);
-        if (photos.length > 0) {
-          photos.forEach((p) => usedIds.add(p.id));
-          list.push({
-            id: ev.id,
-            title: ev.title,
-            subtitle: `${getEventDateLabel(ev)} · ${ev.location || 'Lalitpur'}`,
-            photos,
-          });
-        }
-      });
-
-    const extraPhotos = EVENT_PHOTOS.filter((p) => !usedIds.has(p.id));
-    if (extraPhotos.length > 0) {
-      list.push({
-        id: 'community-highlights',
-        title: 'Community Highlights',
-        subtitle: 'Workshops & moments at Kitwosd',
-        photos: extraPhotos,
-      });
-    }
-
-    return list;
-  }, [datedEvents]);
-
-  const albumIds = useMemo(() => new Set(albums.map((a) => a.id)), [albums]);
-
-  const finishIntro = useCallback(() => setStage('index'), []);
-
-  const openAlbum = useCallback(
-    (albumId = null) => {
-      resetCursor();
-      setSelectedEvent(null);
-      setAlbumModal({ open: true, albumId });
-    },
-    [resetCursor]
+      .filter((event) => event.status === 'completed')
+      .flatMap((event) => EVENT_GALLERIES[event.id] || [])
   );
+  const communityPhotos = EVENT_PHOTOS.filter((photo) => completedMomentIds.has(photo.id));
+  const nextEvent = datedEvents
+    .filter((event) => event.status === 'upcoming')
+    .sort((first, second) => (
+      getEventDateRange(first)?.startDate || '9999-12-31'
+    ).localeCompare(getEventDateRange(second)?.startDate || '9999-12-31'))[0];
+  const formats = ['All formats', ...new Set(datedEvents.map((event) => event.format))];
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const visibleEvents = datedEvents.filter(
+    (event) => {
+      const matchesQuery =
+        !normalizedSearch ||
+        [
+          event.title,
+          event.description,
+          event.format,
+          event.date,
+          event.startDate,
+          event.endDate,
+          event.location,
+        ]
+          .filter(Boolean)
+          .some((value) => value.toLowerCase().includes(normalizedSearch));
+
+      return (
+        event.status === activeStatus &&
+        (activeFormat === 'All formats' || event.format === activeFormat) &&
+        matchesQuery
+      );
+    }
+  );
+  const showWorkshopHighlights = (event) => {
+    setSelectedWorkshop(event);
+    window.setTimeout(() => {
+      document.getElementById('event-results')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 30);
+  };
 
   return (
-    <main className="relative min-h-screen bg-[#F8FAFC] pt-[var(--header-h)] text-[#0F172A]">
-      <AnimatePresence mode="wait">
-        {stage === 'intro' ? (
-          <SphereIntro key="intro" items={datedEvents} onComplete={finishIntro} />
-        ) : (
-          <motion.div
-            key="index"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <EventIndex
-              active={stage === 'index'}
-              events={filteredEvents}
-              albumIds={albumIds}
-              statusFilter={statusFilter}
-              searchQuery={searchQuery}
-              formatDate={getEventDateLabel}
-              onStatusChange={setStatusFilter}
-              onSearchChange={setSearchQuery}
-              onOpenGallery={() => openAlbum(null)}
-              onOpenEventAlbum={(eventId) => openAlbum(eventId)}
-              onSelectEvent={(ev) => {
-                resetCursor();
-                setSelectedEvent(ev);
-              }}
-              registerCard={registerCard}
-              onHoverCard={handleHoverCard}
-              onLeaveCard={handleLeaveCard}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {stage === 'index' && !selectedEvent && !albumModal.open && (
-        <OpenCursorRing cursorRef={cursorRef} />
+    <main className="overflow-hidden bg-[#F8FAFC] pt-[var(--header-h)] text-[#0F172A]">
+      <style>{`
+        @keyframes kw-event-photo-drift {
+          from { transform: scale(1.04) translateX(-1%); }
+          to { transform: scale(1.1) translateX(1%); }
+        }
+        .kw-event-photo-image {
+          animation: kw-event-photo-drift 12s ease-in-out infinite alternate;
+        }
+        @keyframes kw-event-gallery-marquee {
+          to { transform: translateX(-50%); }
+        }
+        .kw-event-gallery-track {
+          animation: kw-event-gallery-marquee 36s linear infinite;
+        }
+        .kw-event-gallery-track:hover,
+        .kw-event-gallery-track:focus-within {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .kw-event-photo-image { animation: none; }
+          .kw-event-gallery-track { animation: none; }
+        }
+      `}</style>
+      {nextEvent && (
+      <div className="fixed bottom-20 right-4 z-[60] flex flex-col items-end gap-3 lg:bottom-6 lg:right-6">
+        <AnimatePresence>
+          {(showNextEvent || nextEventPinned) && (
+            <motion.div role="status" aria-live="polite" aria-label="Upcoming event information"
+              initial={{ opacity: 0, x: 24, scale: 0.94 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: 16, scale: 0.96 }}
+              transition={{ duration: 0.28, ease: 'easeOut' }}
+              className="relative flex w-[min(290px,calc(100vw-5.5rem))] items-center gap-3 overflow-hidden rounded-2xl border border-[#D8E3F5] bg-white p-3.5 shadow-[0_18px_42px_-20px_rgba(34,64,154,0.45)]">
+              <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#72A1FF] via-[#22409A] to-[#60D6A3]" />
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF1FE] text-[#22409A]"><CalendarIcon /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#22409A]">Next upcoming event</span>
+                <span className="mt-1 block truncate font-display text-sm font-bold text-[#172B5A]">{nextEvent.title}</span>
+                <span className="mt-0.5 block truncate text-[10px] font-medium text-[#718096]">
+                  {formatEventDate(getEventDateRange(nextEvent).startDate)} · {nextEvent.location}
+                </span>
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <button type="button" aria-label={nextEventPinned ? 'Hide upcoming event reminder' : 'Show upcoming event reminder'}
+          aria-expanded={nextEventPinned || showNextEvent} onClick={() => setNextEventPinned((pinned) => !pinned)}
+          className="grid h-12 w-12 place-items-center rounded-full border border-white bg-[#22409A] text-white shadow-[0_12px_30px_-10px_rgba(34,64,154,0.65)] transition duration-300 hover:scale-110 hover:bg-[#172B5A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5279D0]/30">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4M7 8h10M7 11h6" /></svg>
+        </button>
+      </div>
       )}
+      <section
+        id="event-list"
+        className="scroll-mt-24 px-4 pb-16 pt-3 sm:px-8 sm:pb-20 sm:pt-4 lg:px-10"
+      >
+        <div className="mx-auto max-w-[1240px]">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
 
-<<<<<<< HEAD
-      <EventModal
-        event={selectedEvent}
-        dateLabel={selectedEvent ? getEventDateLabel(selectedEvent) : ''}
-        actionLabel={selectedEvent ? getEventActionLabel(selectedEvent.status) : ''}
-        hasAlbum={Boolean(
-          selectedEvent &&
-            selectedEvent.status === 'completed' &&
-            albumIds.has(selectedEvent.id)
-        )}
-        onViewAlbum={(eventId) => openAlbum(eventId)}
-        onClose={() => setSelectedEvent(null)}
-      />
-=======
+              <h1 className="mt-1 max-w-[620px] font-display text-2xl font-semibold leading-tight tracking-[-0.045em] text-[#111827] sm:text-3xl lg:text-4xl">
+                Find your next learning moment.
+              </h1>
+              <p className="mt-2 max-w-[600px] text-xs leading-5 text-[#64748B] sm:text-sm sm:leading-6">
+                Browse what’s coming up, what’s in progress, and what the community
+                has explored together.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center sm:pb-1">
+              <Link
+                to="/contact"
+                className="inline-flex w-fit items-center gap-2 text-sm font-bold text-[#22409A] transition-all hover:gap-3"
+              >
+                Ask about an event
+                <ArrowIcon />
+              </Link>
+            </div>
+          </div>
+
           <div className="mt-4 rounded-[22px] border border-[#E2E8F0] bg-white p-3 shadow-[0_24px_70px_-52px_rgba(15,23,42,0.4)] sm:mt-5 sm:rounded-[26px] sm:p-4">
             <div className="flex flex-col gap-2.5 border-b border-[#E2E8F0] pb-3 lg:flex-row lg:items-center lg:justify-between">
               <div
@@ -809,17 +814,58 @@ export default function EventsPage() {
           </div>
         </div>
       </section>
->>>>>>> bidhya
 
       <AnimatePresence>
-        {albumModal.open && (
-          <GalleryAlbumModal
-            key={albumModal.albumId || 'all-albums'}
-            open={albumModal.open}
-            initialAlbumId={albumModal.albumId}
-            albums={albums}
-            onClose={() => setAlbumModal({ open: false, albumId: null })}
-          />
+        {selectedPhoto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setSelectedPhoto(null);
+            }}
+            className="fixed inset-0 z-[100] grid place-items-center bg-[#071126]/90 p-4 backdrop-blur-sm sm:p-8"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedPhoto.title}
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              className="relative w-full max-w-[1000px] overflow-hidden rounded-[24px] border border-white/20 bg-[#101C39] shadow-2xl"
+            >
+              <div className="relative max-h-[75svh] overflow-hidden bg-black">
+                <img
+                  src={selectedPhoto.image}
+                  alt={selectedPhoto.imageAlt}
+                  className="mx-auto max-h-[75svh] w-full object-contain"
+                />
+                <button
+                  ref={closePhotoRef}
+                  type="button"
+                  onClick={() => setSelectedPhoto(null)}
+                  aria-label="Close photo"
+                  className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/35 bg-[#0F172A]/70 text-white backdrop-blur transition hover:bg-white hover:text-[#172B5A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                    <path d="m5 5 10 10M15 5 5 15" />
+                  </svg>
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-4 px-5 py-4 text-white sm:px-7">
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#BFD2FF]">
+                    {selectedPhoto.category}
+                  </p>
+                  <p className="mt-1 font-display text-lg font-semibold">{selectedPhoto.title}</p>
+                </div>
+                <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/55">
+                  Sample image
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
     </main>
