@@ -19,7 +19,7 @@ const isCourseEnquiryItem = (item) =>
 
 const sections = [
   { id: 'overview', label: 'Dashboard', badge: 'Overview' },
-  { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'media', 'about', 'clients', 'team'] },
+  { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'about', 'clients', 'team'] },
   { id: 'services', label: 'Services', collections: ['services'] },
   { id: 'courses', label: 'Courses Page', collections: ['courses'] },
   { id: 'blog', label: 'Blog Page', collections: ['blog'] },
@@ -45,7 +45,6 @@ const collectionLabels = {
   about: 'About us content',
   aboutPage: 'About Us page content',
   homeRibbon: 'Homepage showcase',
-  media: 'Media URLs',
   inbox: 'Contact inbox',
   admissions: 'Admission applications',
   subscribers: 'Newsletter subscribers',

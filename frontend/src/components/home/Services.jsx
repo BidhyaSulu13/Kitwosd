@@ -186,7 +186,10 @@ function SqueezeCarousel({
   const rootRef = useRef(null);
   const seed = useRef(visible);
   const strip = useRef(null);
-  const swipeRef = useRef({ active: false, x: 0 });
+  const swipeRef = useRef({ active: false, pointerId: null, x: 0, moved: false });
+  const suppressClickRef = useRef(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
 
   useEffect(() => {
@@ -214,8 +217,16 @@ function SqueezeCarousel({
 
   const open = cards[-column]?.slide ?? defaultIndex;
   const timers = useRef([]);
+  const rafs = useRef([]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const clearScheduled = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    rafs.current.forEach(cancelAnimationFrame);
+    rafs.current = [];
+  }, []);
+
+  useEffect(() => clearScheduled, [clearScheduled]);
 
   const settle = useCallback(() => {
     setCards((current) =>
@@ -237,37 +248,54 @@ function SqueezeCarousel({
     (by) => {
       if (count < 2 || by === 0) return;
 
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
-      forward.current = by > 0;
+      clearScheduled();
 
       if (by > 0) {
-        setCards((current) => [
-          ...current,
-          ...Array.from({ length: by }, (_, k) => ({
-            key: seed.current++,
-            slide: wrap(current[current.length - 1].slide + 1 + k),
-          })),
-        ]);
-        columnRef.current -= by;
-        setColumn(columnRef.current);
-        setSlid((s) => s - by);
+        forward.current = true;
+        setCards((current) => {
+          const base = columnRef.current < 0 ? current.slice(-visible) : current;
+          return [
+            ...base,
+            ...Array.from({ length: by }, (_, k) => ({
+              key: seed.current++,
+              slide: wrap(base[base.length - 1].slide + 1 + k),
+            })),
+          ];
+        });
+        columnRef.current = -by;
+        setColumn(-by);
+        setSlid(-by);
+        timers.current.push(window.setTimeout(settle, ms + 20));
       } else {
-        setCards((current) => [
-          ...Array.from({ length: -by }, (_, k) => ({
-            key: seed.current++,
-            slide: wrap(current[0].slide - (-by - k)),
-          })),
-          ...current,
-        ]);
-        setSlid((s) => s + by);
+        const steps = -by;
+        forward.current = false;
+        setCards((current) => {
+          const base = columnRef.current < 0 ? current.slice(-visible) : current.slice(0, visible);
+          return [
+            ...Array.from({ length: steps }, (_, k) => ({
+              key: seed.current++,
+              slide: wrap(base[0].slide - (steps - k)),
+            })),
+            ...base,
+          ];
+        });
+        columnRef.current = 0;
+        setColumn(0);
+        setSlid(-steps);
         setStill(true);
-        timers.current.push(window.setTimeout(() => setSlid(0), 0));
-      }
 
-      timers.current.push(window.setTimeout(settle, ms + 20));
+        const raf1 = requestAnimationFrame(() => {
+          const raf2 = requestAnimationFrame(() => {
+            setStill(false);
+            setSlid(0);
+          });
+          rafs.current.push(raf2);
+        });
+        rafs.current.push(raf1);
+        timers.current.push(window.setTimeout(settle, ms + 40));
+      }
     },
-    [count, ms, settle, wrap]
+    [clearScheduled, count, ms, settle, visible, wrap]
   );
 
   useEffect(() => {
@@ -324,7 +352,29 @@ function SqueezeCarousel({
     '--sq-room': `max(0px, calc(100cqi - var(--sq-hero) - ${activeSlats} * var(--sq-slat-gap) - ${activeCols - 1} * var(--sq-gap) - ${activeSlats} * ${slat}))`,
   };
 
-  const move = `translateX(calc(${slid} * (${slat} + var(--sq-gap))))`;
+  const move = `translate3d(calc(${slid} * (${slat} + var(--sq-gap)) + ${dragOffset}px), 0, 0)`;
+
+  const finishDrag = (e, cancelled = false) => {
+    const swipe = swipeRef.current;
+    if (!swipe.active) return;
+    if (e.currentTarget.hasPointerCapture?.(swipe.pointerId)) {
+      e.currentTarget.releasePointerCapture(swipe.pointerId);
+    }
+    const dx = cancelled ? 0 : e.clientX - swipe.x;
+    const didMove = swipe.moved;
+    swipeRef.current = { active: false, pointerId: null, x: 0, moved: false };
+    setIsDragging(false);
+    setDragOffset(0);
+    if (didMove) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 80);
+    }
+    if (!cancelled && Math.abs(dx) > 32) {
+      step(dx < 0 ? 1 : -1);
+    }
+  };
 
   return (
     <div
@@ -352,20 +402,25 @@ function SqueezeCarousel({
       )}
 
       <div
-        className="w-full overflow-hidden"
+        className="w-full cursor-grab select-none overflow-hidden active:cursor-grabbing"
         style={{ height: 'var(--sq-h)', touchAction: 'pan-y' }}
         onPointerDown={(e) => {
-          swipeRef.current = { active: true, x: e.clientX };
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          setHover(-1);
+          setPaused(true);
+          setIsDragging(true);
+          swipeRef.current = { active: true, pointerId: e.pointerId, x: e.clientX, moved: false };
         }}
-        onPointerUp={(e) => {
-          if (!swipeRef.current.active) return;
-          swipeRef.current.active = false;
-          const dx = e.clientX - swipeRef.current.x;
-          if (Math.abs(dx) > 36) step(dx < 0 ? 1 : -1);
+        onPointerMove={(e) => {
+          const swipe = swipeRef.current;
+          if (!swipe.active) return;
+          const dx = e.clientX - swipe.x;
+          if (Math.abs(dx) > 6) swipe.moved = true;
+          setDragOffset(clamp(dx * 0.42, -120, 120));
         }}
-        onPointerCancel={() => {
-          swipeRef.current.active = false;
-        }}
+        onPointerUp={(e) => finishDrag(e, false)}
+        onPointerCancel={(e) => finishDrag(e, true)}
       >
         <div
           ref={strip}
@@ -373,10 +428,10 @@ function SqueezeCarousel({
           aria-label={label}
           aria-orientation="horizontal"
           onKeyDown={onKeyDown}
-          className="flex h-full w-max"
+          className="flex h-full w-max will-change-transform"
           style={{
             transform: move,
-            transition: still ? 'none' : 'transform var(--sq-ms) var(--sq-ease)',
+            transition: still || isDragging ? 'none' : 'transform var(--sq-ms) var(--sq-ease)',
           }}
         >
           {cards.map((card, place) => {
@@ -394,8 +449,8 @@ function SqueezeCarousel({
                 aria-controls={`${ids}-panel`}
                 aria-label={slide.title}
                 tabIndex={front ? 0 : -1}
-                onMouseMove={() => hoverGrow && !isCompact && setHover(col)}
-                onClick={() => col > 0 && step(col)}
+                onMouseMove={() => !isDragging && hoverGrow && !isCompact && setHover(col)}
+                onClick={() => !suppressClickRef.current && col > 0 && step(col)}
                 className={cn(
                   'group/sq-panel relative isolate h-full shrink-0 cursor-pointer overflow-hidden bg-[#EFF6FF] p-0',
                   'outline-none focus-visible:ring-2 focus-visible:ring-[var(--sq-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-white',
@@ -522,7 +577,7 @@ export default function Services() {
             label="Services we provide"
             height="clamp(220px, 32cqi, 380px)"
             radius={12}
-            duration={1100}
+            duration={750}
             controls={false}
             autoplay
             interval={4200}
