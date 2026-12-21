@@ -25,8 +25,8 @@ export default function EventRegistrationModal({ event, onClose }) {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!/^(97|98)\d{8}$/.test(form.phone)) {
-      setError('Enter a 10-digit Nepal mobile number starting with 97 or 98.');
+    if (!/^(98[012456]|97[0456])\d{7}$/.test(form.phone)) {
+      setError('Enter a valid 10-digit NTC or Ncell WhatsApp number.');
       return;
     }
     setBusy(true);
@@ -66,9 +66,17 @@ export default function EventRegistrationModal({ event, onClose }) {
       {submitted ? <div role="status" className="mt-5 rounded-xl bg-emerald-50 p-4 text-center"><p className="text-sm font-bold text-emerald-900">Request submitted</p><p className="mt-1 text-xs text-emerald-700">We’ll email you after the team reviews your request.</p></div> : <form onSubmit={submit} className="mt-5 space-y-4">
         <label className="block text-xs font-semibold text-[#334155]">Your name<input className={fieldClass} name="name" required maxLength={160} autoComplete="name" value={form.name} onChange={update('name')} /></label>
         <label className="block text-xs font-semibold text-[#334155]">Email address<input className={fieldClass} name="email" type="email" required autoComplete="email" value={form.email} onChange={update('email')} /></label>
-        <label className="block text-xs font-semibold text-[#334155]">Phone number
-          <div className="relative mt-1.5 flex items-center"><span className="absolute left-3 border-r border-slate-200 pr-2 text-sm font-semibold text-[#0F172A]">+977</span><input className={`${fieldClass} mt-0 pl-16`} name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required minLength={10} maxLength={10} pattern="(97|98)[0-9]{8}" placeholder="98XXXXXXXX" value={form.phone} onChange={(e) => setForm((current) => ({ ...current, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} /></div>
-          <span className="mt-1 block font-normal text-slate-500">Enter 10 digits starting with 97 or 98.</span>
+        <label className="block text-xs font-semibold text-[#334155]">WhatsApp number
+          <div className="relative mt-1.5 flex items-center">
+            <span className="pointer-events-none absolute left-3 inline-flex items-center gap-1.5 border-r border-slate-200 pr-2.5 text-sm font-semibold text-[#0F172A]">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#25D366]" fill="currentColor" aria-hidden="true">
+                <path d="M12.03 2C6.5 2 2 6.49 2 12.02c0 1.77.46 3.5 1.34 5.02L2 22l5.1-1.34a9.98 9.98 0 0 0 4.93 1.29h.01c5.52 0 10.02-4.49 10.02-10.02C22.06 6.49 17.56 2 12.03 2Zm5.82 14.17c-.24.68-1.42 1.3-1.97 1.38-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.4Z" />
+              </svg>
+              +977
+            </span>
+            <input className={`${fieldClass} mt-0 pl-[5.5rem]`} name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required minLength={10} maxLength={10} pattern="(98[012456]|97[0456])[0-9]{7}" placeholder="98XXXXXXXX" value={form.phone} onChange={(e) => setForm((current) => ({ ...current, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} />
+          </div>
+          <span className="mt-1 block font-normal text-slate-500">Enter a 10-digit NTC or Ncell WhatsApp number.</span>
         </label>
         <label className="block text-xs font-semibold text-[#334155]">Message (optional)<textarea className={`${fieldClass} min-h-24 resize-y`} name="message" maxLength={3000} value={form.message} onChange={update('message')} placeholder="Anything we should know about your participation?" /></label>
         {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{error}</p>}

@@ -16,8 +16,8 @@ export async function createAdmissionApplication(body) {
     submittedAt: String(body?.submittedAt || new Date().toISOString()),
   };
 
-  if (!application.name || !application.phone || !application.courses.length || !application.shift || !application.mode) {
-    return { status: 400, body: { error: 'Name, phone, course, shift, and mode are required.' } };
+  if (!application.name || !application.phone || !application.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(application.email) || !application.courses.length || !application.shift || !application.mode) {
+    return { status: 400, body: { error: 'Name, valid email, phone, course, shift, and mode are required.' } };
   }
 
   const saved = await appendAdmission(application);

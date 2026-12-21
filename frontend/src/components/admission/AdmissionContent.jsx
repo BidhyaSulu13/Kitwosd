@@ -489,6 +489,13 @@ export default function AdmissionPage() {
       nextErrors.phone = 'Please enter a valid NTC or Ncell WhatsApp number (e.g. +977 98XXXXXXXX).';
     }
 
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      nextErrors.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+
     const resolvedCourse =
       course === 'Other' ? (otherCourseText.trim() ? `Other: ${otherCourseText.trim()}` : '') : course;
     const coursesList = resolvedCourse ? [resolvedCourse] : [];
@@ -878,18 +885,24 @@ export default function AdmissionPage() {
                         htmlFor="adm-email"
                         className="font-display block text-sm font-bold text-[#0F172A]"
                       >
-                        Email
+                        Email <span className="text-red-600">*</span>
                       </label>
                       <input
                         id="adm-email"
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                        }}
                         placeholder="Your email address"
                         autoComplete="email"
                         required
                         className={inputClass}
                       />
+                      {errors.email && (
+                        <p className="mt-1.5 text-xs font-medium text-red-600">{errors.email}</p>
+                      )}
                     </div>
                   </div>
                 </div>
