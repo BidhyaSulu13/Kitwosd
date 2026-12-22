@@ -12,6 +12,7 @@ import {
 import { initializeContentStore } from './services/contentStore.js';
 import { startEventReminderScheduler } from './services/newsletterService.js';
 import { readUploadedImage, uploadedImageType } from './services/imageStorage.js';
+import { requireAdmin } from './middleware/requireAdmin.js';
 
 const PORT = Number(process.env.PORT || 4000);
 const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
@@ -92,6 +93,37 @@ const server = createServer(async (request, response) => {
   }
   if (url.pathname === '/api/health') {
     send(response, { status: 200, body: { ok: true, service: 'kitwosd-backend' } });
+    return;
+  }
+  if (request.method === 'GET' && url.pathname === '/api/image-proxy') {
+    if (!requireAdmin(request)) {
+      send(response, { status: 401, body: { error: 'Administrator login required.' } });
+      return;
+    }
+    const target = url.searchParams.get('url') || '';
+    try {
+      const parsed = new URL(target);
+      if (!['http:', 'https:'].includes(parsed.protocol)) {
+        send(response, { status: 400, body: { error: 'Invalid image URL.' } });
+        return;
+      }
+      const upstream = await fetch(parsed.toString(), { signal: AbortSignal.timeout(8000) });
+      if (!upstream.ok) {
+        send(response, { status: 502, body: { error: 'Could not fetch upstream image.' } });
+        return;
+      }
+      const contentType = upstream.headers.get('content-type') || 'image/png';
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+      response.writeHead(200, {
+        ...SECURITY_HEADERS,
+        'Content-Type': contentType,
+        'Content-Length': String(buffer.length),
+        'Cache-Control': 'private, max-age=300',
+      });
+      response.end(buffer);
+    } catch {
+      send(response, { status: 502, body: { error: 'Could not proxy image.' } });
+    }
     return;
   }
 

@@ -46,7 +46,7 @@ function rgbToHsl(r, g, b) {
   return [h, Math.round(s * 100), Math.round(l * 100)];
 }
 
-function extractBrandPaletteFromLogo(src) {
+function extractBrandPaletteFromLogo(src, allowProxy = true) {
   return new Promise((resolve, reject) => {
     if (!src) return reject(new Error('Upload or enter a logo URL first.'));
     const img = new Image();
@@ -61,17 +61,26 @@ function extractBrandPaletteFromLogo(src) {
         ctx.drawImage(img, 0, 0, size, size);
         const { data } = ctx.getImageData(0, 0, size, size);
         const buckets = new Map();
+        let colorfulWeight = 0;
+        let neutralWeight = 0;
+        let darkWeight = 0;
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
           const g = data[i + 1];
           const b = data[i + 2];
           const a = data[i + 3];
           if (a < 120) continue;
-          if (r > 235 && g > 235 && b > 235) continue;
-          if (r < 20 && g < 20 && b < 20) continue;
-          const [h, s] = rgbToHsl(r, g, b);
-          const hueBin = Math.round(h / 15) * 15;
-          const weight = 1 + (s / 100) * 3;
+          if (r > 240 && g > 240 && b > 240) continue;
+          const [h, s, l] = rgbToHsl(r, g, b);
+          if (l < 24) darkWeight += 1;
+          if (s < 14 || l < 10 || l > 92) {
+            neutralWeight += 1;
+            continue;
+          }
+          const hueBin = Math.round(h / 12) * 12;
+          const midToneBoost = 1 - Math.abs(l - 50) / 55;
+          const weight = (s / 100) * (s / 100) * Math.max(0.25, midToneBoost) * 4;
+          colorfulWeight += weight;
           const prev = buckets.get(hueBin) || { r: 0, g: 0, b: 0, w: 0 };
           prev.r += r * weight;
           prev.g += g * weight;
@@ -83,23 +92,39 @@ function extractBrandPaletteFromLogo(src) {
         for (const entry of buckets.values()) {
           if (!best || entry.w > best.w) best = entry;
         }
-        if (!best || !best.w) {
-          return resolve({ bg: '#E6ECF5', glow: '#94A3B8', ink: '#1E293B' });
+        const total = colorfulWeight + neutralWeight;
+        const isDarkDominant = total > 0 && darkWeight / total > 0.45;
+        // Pure monochrome logos (e.g. GitHub) -> smoked slate when dark, airy silver otherwise
+        if (!best || !best.w || colorfulWeight < neutralWeight * 0.025) {
+          return resolve(
+            isDarkDominant
+              ? { bg: '#E2E6EE', glow: '#64748B', ink: '#0F172A' }
+              : { bg: '#ECEEF2', glow: '#94A3B8', ink: '#1E293B' }
+          );
         }
         const [h, s] = rgbToHsl(best.r / best.w, best.g / best.w, best.b / best.w);
-        const bgS = Math.max(30, Math.min(62, s || 35));
-        const glowS = Math.max(50, Math.min(82, s || 55));
-        const inkS = Math.max(48, Math.min(80, s || 52));
+        const bgS = Math.max(24, Math.min(54, s));
+        const glowS = Math.max(46, Math.min(82, s));
+        const inkS = Math.max(44, Math.min(78, s));
+        // Dark-heavy logos with a brand accent (e.g. Lamborghini black + gold) get a richer smoked tint without going pitch black
         resolve({
-          bg: hslToHex(h, bgS, 92),
-          glow: hslToHex(h, glowS, 64),
-          ink: hslToHex(h, inkS, 24),
+          bg: hslToHex(h, isDarkDominant ? Math.max(18, bgS * 0.72) : bgS, isDarkDominant ? 86 : 92),
+          glow: hslToHex(h, glowS, isDarkDominant ? 54 : 64),
+          ink: hslToHex(h, inkS, isDarkDominant ? 18 : 24),
         });
       } catch {
         reject(new Error('This external logo blocks color sampling — upload the logo or pick a color below.'));
       }
     };
-    img.onerror = () => reject(new Error('Could not load logo for color sampling.'));
+    img.onerror = () => {
+      if (allowProxy && /^https?:\/\//i.test(src)) {
+        extractBrandPaletteFromLogo(`/api/image-proxy?url=${encodeURIComponent(src)}`, false)
+          .then(resolve)
+          .catch(reject);
+      } else {
+        reject(new Error('Could not load logo for color sampling.'));
+      }
+    };
     img.src = src;
   });
 }
@@ -421,8 +446,10 @@ function NavIcon({ id }) {
     case 'about':
       return (
         <svg {...props}>
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 16v-4M12 8h.01" />
+          <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+          <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+          <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+          <path d="M10 6h4M10 10h4M10 14h4M10 18h4" />
         </svg>
       );
     case 'home':
@@ -775,6 +802,198 @@ function normalizeEventTime(value) {
   const minute = Number(match[2]);
   if (hour < 1 || hour > 12 || minute > 59) return '';
   return `${String(hour).padStart(2, '0')}:${match[2]} ${match[3].toUpperCase()}`;
+}
+
+function ClientThemeGrading({ value, path, onChange, presets }) {
+  const [notice, setNotice] = useState(null);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const t = window.setTimeout(() => setNotice(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [notice]);
+
+  return (
+    <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Client Theme &amp; Color Grading</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">Auto-sample from the client logo or fine-tune background, glow, and text colors.</p>
+        </div>
+        <button
+          type="button"
+          disabled={!value.logo}
+          onClick={async () => {
+            try {
+              const palette = await extractBrandPaletteFromLogo(value.logo);
+              onChange({ ...value, ...palette }, path);
+              setNotice({ tone: 'success', text: 'Matched theme colors from logo.' });
+            } catch (err) {
+              setNotice({ tone: 'error', text: err.message || 'Could not sample colors from logo.' });
+            }
+          }}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#22409A] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:bg-[#1B347F] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Auto-match from logo
+        </button>
+      </div>
+      {notice &&
+        createPortal(
+          <div className="fixed bottom-6 right-6 z-[9999] flex max-w-sm items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 text-slate-900 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.28)] backdrop-blur-xl">
+            <span
+              className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                notice.tone === 'error'
+                  ? 'bg-rose-100 text-rose-700'
+                  : 'bg-emerald-100 text-emerald-700'
+              }`}
+            >
+              {notice.tone === 'error' ? '!' : '✓'}
+            </span>
+            <p className="text-xs font-semibold leading-5 text-slate-700">{notice.text}</p>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="ml-1 shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              Close
+            </button>
+          </div>,
+          document.body
+        )}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {presets.map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            onClick={() => onChange({ ...value, bg: preset.bg, glow: preset.glow, ink: preset.ink }, path)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:shadow-2xs"
+            title={`Apply ${preset.label} palette`}
+          >
+            <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: preset.glow }} />
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="relative mt-3.5 overflow-hidden rounded-xl border border-black/10 p-4 transition-colors"
+        style={{
+          background: value.bg || '#DCE8FA',
+          color: value.ink || '#003B8E',
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-60 blur-2xl"
+          style={{ background: value.glow || '#7BA8F0' }}
+        />
+        <div className="relative flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-75">
+              {value.sector || value.category || 'Client Partner'}
+            </p>
+            <p className="mt-0.5 text-base font-bold">
+              {value.displayName || value.name || 'Client Preview'}
+            </p>
+          </div>
+          {value.logo && (
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black/10 bg-gradient-to-b from-[#fafafa] to-[#eef1f6] shadow-sm">
+              <img
+                src={value.logo}
+                alt={value.name || 'Client logo'}
+                className={`rounded-lg object-contain ${
+                  value.logoBlend === 'normal' ? '' : 'mix-blend-multiply'
+                }`}
+                style={{
+                  maxWidth: `${Number(value.logoScale) || 72}%`,
+                  maxHeight: `${Math.round((Number(value.logoScale) || 72) * 0.88)}%`,
+                }}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
+        {[
+          { key: 'bg', label: 'Background', fallback: '#DCE8FA' },
+          { key: 'glow', label: 'Radial Glow', fallback: '#7BA8F0' },
+          { key: 'ink', label: 'Text & Accent', fallback: '#003B8E' },
+        ].map((colorField) => {
+          const currentColor = value[colorField.key] || colorField.fallback;
+          const pickerVal = /^#[0-9a-fA-F]{6}$/.test(currentColor) ? currentColor : colorField.fallback;
+          return (
+            <div key={colorField.key} className="rounded-xl border border-slate-200 bg-white p-2.5">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                {colorField.label}
+              </span>
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="color"
+                  value={pickerVal}
+                  onChange={(event) => onChange(setAtPath(value, [colorField.key], event.target.value), path)}
+                  className="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 bg-transparent p-0.5"
+                />
+                <input
+                  type="text"
+                  value={currentColor}
+                  onChange={(event) => onChange(setAtPath(value, [colorField.key], event.target.value), path)}
+                  placeholder={colorField.fallback}
+                  className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-[#2449A3] focus:bg-white"
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-2.5">
+          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            <span>Logo Scale</span>
+            <span className="font-mono text-slate-800">{Number(value.logoScale) || 72}%</span>
+          </div>
+          <input
+            type="range"
+            min={45}
+            max={95}
+            step={1}
+            value={Number(value.logoScale) || 72}
+            onChange={(event) => onChange(setAtPath(value, ['logoScale'], Number(event.target.value)), path)}
+            className="mt-2 w-full accent-[#22409A]"
+          />
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-2.5">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            Logo Background
+          </span>
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {[
+              { id: 'multiply', label: 'Remove white bg' },
+              { id: 'normal', label: 'Keep original' },
+            ].map((opt) => {
+              const active = (value.logoBlend || 'multiply') === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onChange(setAtPath(value, ['logoBlend'], opt.id), path)}
+                  className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                    active
+                      ? 'bg-[#22409A] text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
@@ -1132,161 +1351,12 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
           </label>
         ))}
         {isClient && (
-          <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Client Theme &amp; Color Grading</p>
-                <p className="mt-0.5 text-[11px] text-slate-500">Auto-sample from the client logo or fine-tune background, glow, and text colors.</p>
-              </div>
-              <button
-                type="button"
-                disabled={!value.logo}
-                onClick={async () => {
-                  try {
-                    const palette = await extractBrandPaletteFromLogo(value.logo);
-                    onChange({ ...value, ...palette }, path);
-                  } catch (err) {
-                    window.alert(err.message);
-                  }
-                }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#22409A] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:bg-[#1B347F] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Auto-match from logo
-              </button>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {CLIENT_THEME_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => onChange({ ...value, bg: preset.bg, glow: preset.glow, ink: preset.ink }, path)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:shadow-2xs"
-                  title={`Apply ${preset.label} palette`}
-                >
-                  <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: preset.glow }} />
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-
-            <div
-              className="relative mt-3.5 overflow-hidden rounded-xl border border-black/10 p-4 transition-colors"
-              style={{
-                background: value.bg || '#DCE8FA',
-                color: value.ink || '#003B8E',
-              }}
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-60 blur-2xl"
-                style={{ background: value.glow || '#7BA8F0' }}
-              />
-              <div className="relative flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-75">
-                    {value.sector || value.category || 'Client Partner'}
-                  </p>
-                  <p className="mt-0.5 text-base font-bold">
-                    {value.displayName || value.name || 'Client Preview'}
-                  </p>
-                </div>
-                {value.logo && (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black/10 bg-gradient-to-b from-[#fafafa] to-[#eef1f6] shadow-sm">
-                    <img
-                      src={value.logo}
-                      alt={value.name || 'Client logo'}
-                      className={`rounded-lg object-contain ${
-                        value.logoBlend === 'normal' ? '' : 'mix-blend-multiply'
-                      }`}
-                      style={{
-                        maxWidth: `${Number(value.logoScale) || 72}%`,
-                        maxHeight: `${Math.round((Number(value.logoScale) || 72) * 0.88)}%`,
-                      }}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
-              {[
-                { key: 'bg', label: 'Background', fallback: '#DCE8FA' },
-                { key: 'glow', label: 'Radial Glow', fallback: '#7BA8F0' },
-                { key: 'ink', label: 'Text & Accent', fallback: '#003B8E' },
-              ].map((colorField) => {
-                const currentColor = value[colorField.key] || colorField.fallback;
-                const pickerVal = /^#[0-9a-fA-F]{6}$/.test(currentColor) ? currentColor : colorField.fallback;
-                return (
-                  <div key={colorField.key} className="rounded-xl border border-slate-200 bg-white p-2.5">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                      {colorField.label}
-                    </span>
-                    <div className="mt-2 flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={pickerVal}
-                        onChange={(event) => onChange(setAtPath(value, [colorField.key], event.target.value), path)}
-                        className="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 bg-transparent p-0.5"
-                      />
-                      <input
-                        type="text"
-                        value={currentColor}
-                        onChange={(event) => onChange(setAtPath(value, [colorField.key], event.target.value), path)}
-                        placeholder={colorField.fallback}
-                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-[#2449A3] focus:bg-white"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
-                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  <span>Logo Scale</span>
-                  <span className="font-mono text-slate-800">{Number(value.logoScale) || 72}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={45}
-                  max={95}
-                  step={1}
-                  value={Number(value.logoScale) || 72}
-                  onChange={(event) => onChange(setAtPath(value, ['logoScale'], Number(event.target.value)), path)}
-                  className="mt-2 w-full accent-[#22409A]"
-                />
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  Logo Background
-                </span>
-                <div className="mt-2 grid grid-cols-2 gap-1.5">
-                  {[
-                    { id: 'multiply', label: 'Remove white bg' },
-                    { id: 'normal', label: 'Keep original' },
-                  ].map((opt) => {
-                    const active = (value.logoBlend || 'multiply') === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => onChange(setAtPath(value, ['logoBlend'], opt.id), path)}
-                        className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
-                          active
-                            ? 'bg-[#22409A] text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
+          <ClientThemeGrading
+            value={value}
+            path={path}
+            onChange={onChange}
+            presets={CLIENT_THEME_PRESETS}
+          />
         )}
       </div>
     );
@@ -1552,32 +1622,97 @@ function StatusDropdown({ value = 'pending', disabled, onChange }) {
   );
 }
 
-function EventParticipantPanel({ participants, eventItem, busy, onStatusChange }) {
+function EventParticipantModal({ participants, eventItem, busy, onStatusChange, onClose }) {
   const requests = (participants || []).filter((participant) => String(participant.eventId) === String(eventItem.id));
   const totalParticipants = requests.reduce((total, participant) => total + Number(participant.participantCount || 1), 0);
-  return (
-    <div className="mt-3 w-full rounded-2xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-3">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900">Participation requests</h3>
-          <p className="mt-0.5 text-xs text-slate-600">
-            {requests.length} request{requests.length === 1 ? '' : 's'} · {totalParticipants} participant{totalParticipants === 1 ? '' : 's'}
-          </p>
+  const pendingCount = requests.filter((item) => !item.status || item.status === 'pending').length;
+  const acceptedCount = requests.filter((item) => item.status === 'accepted').length;
+  const rejectedCount = requests.filter((item) => item.status === 'rejected').length;
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const downloadCsv = () => {
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      ['Event', eventItem.title || 'Event'],
+      ['Summary', `Total Requests: ${requests.length} | Pending: ${pendingCount} | Accepted: ${acceptedCount} | Rejected: ${rejectedCount}`],
+      [],
+      ['Name', 'Email', 'Phone', 'Participants', 'Status', 'Message', 'Submitted At'],
+      ...requests.map((p) => [
+        p.name || '',
+        p.email || '',
+        p.phone || '',
+        Number(p.participantCount || 1),
+        (p.status || 'pending').toUpperCase(),
+        p.message || '',
+        p.submittedAt || '',
+      ]),
+    ];
+    const csv = rows.map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const slugName = String(eventItem.title || eventItem.id || 'event')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    a.href = url;
+    a.download = `${slugName || 'event'}-participants.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return createPortal(
+    <div
+      className="kw-no-scroll fixed inset-0 z-[70] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Participants for ${eventItem.title}`}
+        className="flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] text-[#1e2430] shadow-2xl"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-4">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#22409A]">Participation requests</p>
+            <h3 className="truncate text-lg font-bold text-slate-900">{eventItem.title}</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {requests.length} request{requests.length === 1 ? '' : 's'} · {totalParticipants} participant{totalParticipants === 1 ? '' : 's'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!requests.length}
+              onClick={downloadCsv}
+              className="rounded-full bg-[#22409A] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#1B347F] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              Download CSV
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+            >
+              Close
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2 text-[10px] font-bold">
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">
-            {requests.filter((item) => !item.status || item.status === 'pending').length} pending
-          </span>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">
-            {requests.filter((item) => item.status === 'accepted').length} accepted
-          </span>
-          <span className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-800">
-            {requests.filter((item) => item.status === 'rejected').length} rejected
-          </span>
+
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 bg-slate-50 px-6 py-2.5 text-[11px] font-bold">
+          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">{pendingCount} pending</span>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">{acceptedCount} accepted</span>
+          <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-800">{rejectedCount} rejected</span>
         </div>
-      </div>
-      {requests.length ? (
-        <div className="mt-3 space-y-2">
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+          {requests.length ? (
+            <div className="space-y-2.5">
           {requests.map((participant) => (
             <div key={participant.id} className="flex flex-col gap-3 rounded-xl border border-blue-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -1611,9 +1746,12 @@ function EventParticipantPanel({ participants, eventItem, busy, onStatusChange }
           ))}
         </div>
       ) : (
-        <p className="py-4 text-sm text-slate-500">No participation requests for this event yet.</p>
+        <p className="py-10 text-center text-sm text-slate-500">No participation requests for this event yet.</p>
       )}
-    </div>
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 }
 
@@ -1987,7 +2125,14 @@ function CollectionEditor({
           {visibleItems.map(({ item, idx }) => (
             <div
               key={item.id || idx}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3"
+              onClick={(event) => {
+                if (name !== 'events') return;
+                if (event.target.closest('button, a, input, select, textarea, label, [data-participant-panel]')) return;
+                setExpandedEventId((curr) => (curr === String(item.id) ? '' : String(item.id)));
+              }}
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3 ${
+                name === 'events' ? 'cursor-pointer transition hover:border-[#2449A3]/35' : ''
+              }`}
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -2063,12 +2208,10 @@ function CollectionEditor({
                 {name === 'events' && (
                   <button
                     type="button"
-                    onClick={() => setExpandedEventId((curr) => (curr === String(item.id) ? '' : String(item.id)))}
+                    onClick={() => setExpandedEventId(String(item.id))}
                     className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20"
                   >
-                    {expandedEventId === String(item.id)
-                      ? 'Hide participants'
-                      : `Participants (${(content.eventParticipants || []).filter((p) => String(p.eventId) === String(item.id)).length})`}
+                    Participants ({(content.eventParticipants || []).filter((p) => String(p.eventId) === String(item.id)).length})
                   </button>
                 )}
                 {name === 'events' && ['past', 'completed'].includes(getEventStatusFromDates(item)) && (
@@ -2091,11 +2234,12 @@ function CollectionEditor({
                 </button>
               </div>
               {name === 'events' && expandedEventId === String(item.id) && (
-                <EventParticipantPanel
+                <EventParticipantModal
                   participants={content.eventParticipants || []}
                   eventItem={item}
                   busy={busy}
                   onStatusChange={updateEventParticipantStatus}
+                  onClose={() => setExpandedEventId('')}
                 />
               )}
             </div>
@@ -2729,24 +2873,39 @@ export function AdminDashboard() {
   const section = useMemo(() => sections.find((item) => item.id === active) || sections[0], [active]);
 
   const notifications = useMemo(() => {
+    const toTime = (item) => {
+      const ts = Date.parse(item?.submittedAt || item?.createdAt || '');
+      return Number.isFinite(ts) ? ts : 0;
+    };
     const adm = (Array.isArray(content.admissions) ? content.admissions : []).map((item, idx) => ({
       id: `adm-${item.id || idx}`,
       target: 'admissions',
       name: item.fullName || item.name || item.email || 'New applicant',
       text: `submitted an admission form${item.course ? ` for ${item.course}` : ''}.`,
-      meta: item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Admission',
+      meta: item.submittedAt || item.createdAt ? new Date(item.submittedAt || item.createdAt).toLocaleDateString() : 'Admission',
+      time: toTime(item),
       type: 'admission',
+    }));
+    const evt = (Array.isArray(content.eventParticipants) ? content.eventParticipants : []).map((item, idx) => ({
+      id: `evt-${item.id || idx}`,
+      target: 'events',
+      name: item.name || item.email || 'Event participant',
+      text: `requested to join ${item.eventTitle || 'an event'}${Number(item.participantCount || 1) > 1 ? ` (${item.participantCount} participants)` : ''}.`,
+      meta: item.submittedAt || item.createdAt ? new Date(item.submittedAt || item.createdAt).toLocaleDateString() : 'Event',
+      time: toTime(item),
+      type: 'event',
     }));
     const msg = (Array.isArray(content.inbox) ? content.inbox : []).map((item, idx) => ({
       id: `msg-${item.id || idx}`,
       target: 'inbox',
       name: item.name || item.email || 'Visitor',
       text: item.subject ? `sent a message: "${item.subject}"` : 'sent a contact inquiry.',
-      meta: item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Contact',
+      meta: item.submittedAt || item.createdAt ? new Date(item.submittedAt || item.createdAt).toLocaleDateString() : 'Contact',
+      time: toTime(item),
       type: 'inbox',
     }));
-    return [...adm, ...msg];
-  }, [content.admissions, content.inbox]);
+    return [...evt, ...adm, ...msg].sort((a, b) => b.time - a.time);
+  }, [content.admissions, content.eventParticipants, content.inbox]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !readNotifs[n.id]).length,
@@ -3022,10 +3181,14 @@ export function AdminDashboard() {
                           {n.name.charAt(0).toUpperCase()}
                           <span
                             className={`absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full text-[9px] text-white ring-2 ring-white ${
-                              n.type === 'admission' ? 'bg-[#2449A3]' : 'bg-emerald-600'
+                              n.type === 'admission'
+                                ? 'bg-[#2449A3]'
+                                : n.type === 'event'
+                                  ? 'bg-violet-600'
+                                  : 'bg-emerald-600'
                             }`}
                           >
-                            {n.type === 'admission' ? 'A' : 'M'}
+                            {n.type === 'admission' ? 'A' : n.type === 'event' ? 'E' : 'M'}
                           </span>
                         </div>
                         <div className="min-w-0 flex-1">
