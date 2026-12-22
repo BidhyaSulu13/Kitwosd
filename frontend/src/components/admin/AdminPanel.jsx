@@ -1638,6 +1638,7 @@ function CollectionEditor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [eventStatusFilter, setEventStatusFilter] = useState('upcoming');
   const [studentQuery, setStudentQuery] = useState('');
   const [expandedEventId, setExpandedEventId] = useState('');
   const isSubmission = ['inbox', 'admissions'].includes(name);
@@ -1679,6 +1680,12 @@ function CollectionEditor({
   );
 
   const visibleItems = useMemo(() => {
+    if (name === 'events') {
+      return items.filter(({ item }) => {
+        const status = getEventStatusFromDates(item);
+        return (status === 'completed' ? 'past' : status) === eventStatusFilter;
+      });
+    }
     if (name !== 'admissions') return items;
     const q = studentQuery.trim().toLowerCase();
     return items.filter(({ item }) => {
@@ -1698,7 +1705,7 @@ function CollectionEditor({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [items, name, statusFilter, studentQuery]);
+  }, [items, name, statusFilter, studentQuery, eventStatusFilter]);
 
   const edit = (i = null) => {
     const sample =
@@ -1903,6 +1910,32 @@ function CollectionEditor({
 
       {isArray ? (
         <div className="space-y-2.5">
+          {name === 'events' && (
+            <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-[var(--kw-line)] pb-4">
+              {[
+                { value: 'upcoming', label: 'Upcoming' },
+                { value: 'ongoing', label: 'Ongoing' },
+                { value: 'past', label: 'Past' },
+              ].map((tab) => {
+                const count = items.filter(({ item }) => {
+                  const status = getEventStatusFromDates(item);
+                  return (status === 'completed' ? 'past' : status) === tab.value;
+                }).length;
+                const active = eventStatusFilter === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => { setEventStatusFilter(tab.value); setExpandedEventId(''); }}
+                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition ${active ? 'border-[#2449A3] bg-[#2449A3] text-white shadow-sm' : 'border-[var(--kw-line)] bg-[var(--kw-raised)] text-slate-700 hover:border-[#2449A3]/40 hover:text-[#2449A3]'}`}
+                  >
+                    {tab.label}
+                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {name === 'admissions' && (
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap gap-1.5">
@@ -1944,6 +1977,11 @@ function CollectionEditor({
           {name === 'admissions' && visibleItems.length === 0 && (
             <div className="rounded-2xl border border-dashed border-[var(--kw-line)] px-4 py-8 text-center text-xs font-medium text-slate-500">
               No matching students found.
+            </div>
+          )}
+          {name === 'events' && visibleItems.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-[var(--kw-line)] px-4 py-8 text-center text-xs font-medium text-slate-500">
+              No {eventStatusFilter} events.
             </div>
           )}
           {visibleItems.map(({ item, idx }) => (
