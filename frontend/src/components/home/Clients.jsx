@@ -34,6 +34,8 @@ function buildClientThemes(list) {
       bg: client.bg || palette.bg,
       glow: client.glow || palette.glow,
       ink: client.ink || palette.ink,
+      logoScale: Number(client.logoScale) || 72,
+      logoBlend: client.logoBlend || 'multiply',
     };
   });
 }
@@ -43,7 +45,7 @@ export default function Clients() {
   const content = useContentSnapshot();
   const CLIENT_THEMES = useMemo(() => buildClientThemes(content.clients), [content.clients]);
   const N = Math.max(1, CLIENT_THEMES.length);
-  const STEP = 360 / N;
+  const STEP = 60;
 
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
@@ -304,10 +306,14 @@ export default function Clients() {
           const angleRad = ((90 - diff * STEP) * Math.PI) / 180;
           const x = m.cx + m.R * Math.cos(angleRad);
           const y = m.cy + m.R * Math.sin(angleRad);
-          const scale =
-            ad <= 1 ? 1 + (m.small / m.big - 1) * ad : m.small / m.big - (ad - 1) * 0.08;
+          const scale = Math.max(
+            0.42,
+            ad <= 1 ? 1 + (m.small / m.big - 1) * ad : m.small / m.big - (ad - 1) * 0.08
+          );
           const zIdx = 4 + Math.round(100 - ad * 20);
-          const hidden = y < -m.big * 0.6;
+          const edgeFade = ad <= 2.1 ? 1 : Math.max(0, 1 - (ad - 2.1) / 0.5);
+          const hidden = y < -m.big * 0.6 || edgeFade <= 0.01;
+          const opacityStr = hidden ? '0' : edgeFade.toFixed(3);
 
           const bowlEl = bowlRefs.current[i];
           const shEl = shadowRefs.current[i];
@@ -317,7 +323,8 @@ export default function Clients() {
             bowlEl.style.width = `${size.toFixed(1)}px`;
             bowlEl.style.height = `${size.toFixed(1)}px`;
             bowlEl.style.zIndex = String(zIdx);
-            bowlEl.style.opacity = hidden ? '0' : '1';
+            bowlEl.style.opacity = opacityStr;
+            bowlEl.style.pointerEvents = hidden ? 'none' : 'auto';
             bowlEl.style.transform =
               ad < 0.002
                 ? `translate3d(${Math.round(x * m.u - size / 2)}px, ${Math.round(y * m.u - size / 2)}px, 0)`
@@ -329,7 +336,7 @@ export default function Clients() {
             shEl.style.width = `${shSize.toFixed(1)}px`;
             shEl.style.height = `${shSize.toFixed(1)}px`;
             shEl.style.zIndex = String(zIdx - 1);
-            shEl.style.opacity = hidden ? '0' : '1';
+            shEl.style.opacity = opacityStr;
             shEl.style.transform = `translate3d(${(x * m.u - shSize / 2).toFixed(2)}px, ${(y * m.u - shSize / 2 + 0.06 * m.big * scale * m.u).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           }
         }
@@ -491,7 +498,13 @@ export default function Clients() {
                   src={client.logo}
                   alt={client.name}
                   draggable="false"
-                  className="relative z-10 max-h-[70%] max-w-[76%] object-contain drop-shadow-[0_2px_6px_rgba(15,23,42,0.08)] transition-transform duration-300 group-hover:scale-105"
+                  className={`relative z-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105 ${
+                    client.logoBlend === 'normal' ? '' : 'mix-blend-multiply'
+                  }`}
+                  style={{
+                    maxWidth: `${client.logoScale}%`,
+                    maxHeight: `${Math.round(client.logoScale * 0.88)}%`,
+                  }}
                 />
               </span>
             </button>
