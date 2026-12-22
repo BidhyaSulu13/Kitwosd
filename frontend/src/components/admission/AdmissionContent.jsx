@@ -551,7 +551,10 @@ export default function AdmissionPage() {
     };
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     let receiptImage = '';
-    if (paymentFile?.type?.startsWith('image/')) {
+    const isPdfFile =
+      paymentFile?.type === 'application/pdf' ||
+      paymentFile?.name?.toLowerCase().endsWith('.pdf');
+    if (paymentFile?.type?.startsWith('image/') || isPdfFile) {
       receiptImage = await new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');

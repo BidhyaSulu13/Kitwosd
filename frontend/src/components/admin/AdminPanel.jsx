@@ -2189,13 +2189,15 @@ function CollectionEditor({
                         View
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => setPdfItem(item)}
-                      className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20"
-                    >
-                      {name === 'admissions' ? 'View Receipt & PDF' : 'View PDF'}
-                    </button>
+                    {name === 'admissions' && (
+                      <button
+                        type="button"
+                        onClick={() => setPdfItem(item)}
+                        className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20"
+                      >
+                        View Receipt & PDF
+                      </button>
+                    )}
                     {name === 'admissions' && (
                       <StatusDropdown
                         value={item.status || 'pending'}
@@ -2335,7 +2337,10 @@ function CollectionEditor({
       )}
 
       {pdfItem && createPortal(
-        <div className="kw-no-scroll fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm">
+        <div
+          className="kw-no-scroll fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setPdfItem(null); }}
+        >
           <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/60 bg-white text-[#1e2430] shadow-2xl">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-6 py-4">
               <h3 className="text-base font-bold">
@@ -2407,18 +2412,51 @@ function CollectionEditor({
                     })}
                   </tbody>
                 </table>
-                {pdfItem.receiptImage && (
-                  <div className="mt-6">
-                    <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#2449A3]">
-                      Payment Receipt:
-                    </p>
-                    <img
-                      src={pdfItem.receiptImage}
-                      alt="Payment Receipt"
-                      className="max-h-[420px] w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
-                    />
-                  </div>
-                )}
+                {pdfItem.receiptImage && (() => {
+                  const isPdfReceipt =
+                    /^data:application\/pdf/i.test(pdfItem.receiptImage) ||
+                    /\.pdf(\?.*)?$/i.test(pdfItem.receiptImage) ||
+                    /pdf/i.test(String(pdfItem.receiptFormat || ''));
+                  return (
+                    <div className="mt-6">
+                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#2449A3]">
+                          Payment Receipt {pdfItem.receiptFileName ? `(${pdfItem.receiptFileName})` : ''}
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <a
+                            href={pdfItem.receiptImage}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-bold text-slate-700 transition hover:border-[#2449A3]/40 hover:text-[#2449A3]"
+                          >
+                            Open full size
+                          </a>
+                          <a
+                            href={pdfItem.receiptImage}
+                            download={pdfItem.receiptFileName || (isPdfReceipt ? 'receipt.pdf' : 'receipt.png')}
+                            className="rounded-full bg-[#2449A3] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#1b3d8e]"
+                          >
+                            Download receipt
+                          </a>
+                        </div>
+                      </div>
+                      {isPdfReceipt ? (
+                        <iframe
+                          src={pdfItem.receiptImage}
+                          title="Payment Receipt PDF"
+                          className="h-[460px] w-full rounded-xl border border-slate-200 bg-white"
+                        />
+                      ) : (
+                        <img
+                          src={pdfItem.receiptImage}
+                          alt="Payment Receipt"
+                          className="max-h-[420px] w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
+                        />
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </div>

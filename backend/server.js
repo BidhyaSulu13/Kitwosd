@@ -80,6 +80,8 @@ const server = createServer(async (request, response) => {
       }
       response.writeHead(200, {
         ...SECURITY_HEADERS,
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Content-Security-Policy': "frame-ancestors 'self'",
         'Content-Type': uploadedImageType(uploadedImagePath[1]),
         'Content-Length': String(image.length),
         'Cache-Control': 'public, max-age=31536000, immutable',

@@ -12,14 +12,15 @@ const IMAGE_TYPES = new Map([
   ['image/webp', 'webp'],
   ['image/gif', 'gif'],
   ['image/avif', 'avif'],
+  ['application/pdf', 'pdf'],
 ]);
 
 async function saveDataImage(value) {
-  const match = value.match(/^data:(image\/[a-z0-9.+-]+);base64,([a-z0-9+/=\r\n]+)$/i);
-  if (!match) throw Object.assign(new Error('The uploaded image format is invalid.'), { status: 415 });
+  const match = value.match(/^data:((?:image\/[a-z0-9.+-]+)|application\/pdf);base64,([a-z0-9+/=\r\n]+)$/i);
+  if (!match) throw Object.assign(new Error('The uploaded file format is invalid.'), { status: 415 });
   const [, mimeType, encoded] = match;
   const extension = IMAGE_TYPES.get(mimeType.toLowerCase());
-  if (!extension) throw Object.assign(new Error('Use a PNG, JPG, WebP, GIF, or AVIF image.'), { status: 415 });
+  if (!extension) throw Object.assign(new Error('Use a PNG, JPG, WebP, GIF, AVIF, or PDF file.'), { status: 415 });
 
   const image = Buffer.from(encoded, 'base64');
   if (!image.length || image.length > MAX_IMAGE_BYTES) {
@@ -34,7 +35,7 @@ async function saveDataImage(value) {
 
 export async function persistUploadedImages(value) {
   if (typeof value === 'string') {
-    if (!value.startsWith('data:image/')) return value;
+    if (!value.startsWith('data:image/') && !value.startsWith('data:application/pdf')) return value;
     return saveDataImage(value);
   }
   if (Array.isArray(value)) {
@@ -49,7 +50,7 @@ export async function persistUploadedImages(value) {
 }
 
 export async function readUploadedImage(filename) {
-  if (!/^\d+-[a-f0-9]{24}\.(png|jpg|webp|gif|avif)$/.test(filename)) return null;
+  if (!/^\d+-[a-f0-9]{24}\.(png|jpg|webp|gif|avif|pdf)$/.test(filename)) return null;
   try {
     return await readFile(path.join(UPLOADS_DIR, filename));
   } catch (error) {
@@ -60,5 +61,5 @@ export async function readUploadedImage(filename) {
 
 export function uploadedImageType(filename) {
   const extension = path.extname(filename).slice(1);
-  return ({ png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' })[extension] || 'application/octet-stream';
+  return ({ png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', pdf: 'application/pdf' })[extension] || 'application/octet-stream';
 }
