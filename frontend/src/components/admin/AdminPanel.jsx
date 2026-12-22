@@ -17,6 +17,93 @@ const isCourseEnquiryItem = (item) =>
   item?.type === 'enquiry' ||
   /^course\s*enquiry\b/i.test(String(item?.service || item?.subject || ''));
 
+function hslToHex(h, s, l) {
+  const sNorm = s / 100;
+  const lNorm = l / 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = sNorm * Math.min(lNorm, 1 - lNorm);
+  const f = (n) => Math.round(255 * (lNorm - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
+  return `#${[f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+function rgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d) % 6;
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    h = Math.round(h * 60);
+    if (h < 0) h += 360;
+  }
+  const l = (max + min) / 2;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  return [h, Math.round(s * 100), Math.round(l * 100)];
+}
+
+function extractBrandPaletteFromLogo(src) {
+  return new Promise((resolve, reject) => {
+    if (!src) return reject(new Error('Upload or enter a logo URL first.'));
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const size = 48;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        const { data } = ctx.getImageData(0, 0, size, size);
+        const buckets = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+          if (a < 120) continue;
+          if (r > 235 && g > 235 && b > 235) continue;
+          if (r < 20 && g < 20 && b < 20) continue;
+          const [h, s] = rgbToHsl(r, g, b);
+          const hueBin = Math.round(h / 15) * 15;
+          const weight = 1 + (s / 100) * 3;
+          const prev = buckets.get(hueBin) || { r: 0, g: 0, b: 0, w: 0 };
+          prev.r += r * weight;
+          prev.g += g * weight;
+          prev.b += b * weight;
+          prev.w += weight;
+          buckets.set(hueBin, prev);
+        }
+        let best = null;
+        for (const entry of buckets.values()) {
+          if (!best || entry.w > best.w) best = entry;
+        }
+        if (!best || !best.w) {
+          return resolve({ bg: '#E6ECF5', glow: '#94A3B8', ink: '#1E293B' });
+        }
+        const [h, s] = rgbToHsl(best.r / best.w, best.g / best.w, best.b / best.w);
+        const bgS = Math.max(30, Math.min(62, s || 35));
+        const glowS = Math.max(50, Math.min(82, s || 55));
+        const inkS = Math.max(48, Math.min(80, s || 52));
+        resolve({
+          bg: hslToHex(h, bgS, 92),
+          glow: hslToHex(h, glowS, 64),
+          ink: hslToHex(h, inkS, 24),
+        });
+      } catch {
+        reject(new Error('This external logo blocks color sampling — upload the logo or pick a color below.'));
+      }
+    };
+    img.onerror = () => reject(new Error('Could not load logo for color sampling.'));
+    img.src = src;
+  });
+}
+
 const sections = [
   { id: 'overview', label: 'Dashboard', badge: 'Overview' },
   { id: 'home', label: 'Home Page', collections: ['homeRibbon', 'about', 'clients', 'team'] },
@@ -27,7 +114,6 @@ const sections = [
   { id: 'about', label: 'About Us Page', collections: ['aboutPage'], aboutSections: ['hero', 'story', 'purpose', 'divisions', 'contact'] },
   { id: 'admissionPage', label: 'Admission Page', collections: ['admission'] },
   { id: 'admissions', label: 'Incoming Applicants', collections: ['admissions'] },
-  { id: 'eventParticipants', label: 'Events Participants', collections: ['eventParticipants'] },
   { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
   { id: 'subscribers', label: 'Subscribed Users', collections: ['subscribers'] },
   { id: 'settings', label: 'Site Settings', collections: ['settings'] },
@@ -801,6 +887,17 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
     const isEvent = path[0] === 'events' || ('startDate' in value && 'endDate' in value && 'date' in value);
     const isSubscriber = path[0] === 'subscribers';
     const isInbox = path[0] === 'inbox';
+    const isClient = path[0] === 'clients';
+    const CLIENT_THEME_PRESETS = [
+      { label: 'Blue', bg: '#DCE8FA', glow: '#7BA8F0', ink: '#0F3A8A' },
+      { label: 'Emerald', bg: '#DCF5EA', glow: '#52C79A', ink: '#0A5C3E' },
+      { label: 'Teal', bg: '#DDF3F5', glow: '#4FB8C4', ink: '#0E525B' },
+      { label: 'Gold', bg: '#FAF0D4', glow: '#F2CB66', ink: '#7A5200' },
+      { label: 'Coral', bg: '#FBE8DC', glow: '#F49D6E', ink: '#6B2A0F' },
+      { label: 'Rose', bg: '#F8E2E8', glow: '#EE8CA4', ink: '#8F1133' },
+      { label: 'Violet', bg: '#ECE4FA', glow: '#A78BFA', ink: '#4C1D95' },
+      { label: 'Slate', bg: '#E6ECF5', glow: '#94A3B8', ink: '#1E293B' },
+    ];
     const getEventDays = () => {
       if (!value.startDate || !value.endDate) return 1;
       const start = Date.parse(`${value.startDate}T00:00:00Z`);
@@ -820,6 +917,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
         {Object.entries(value)
           .filter(([key]) => {
             if (hiddenKeys.includes(key) || key === 'storyCards') return false;
+            if (isClient && ['bg', 'glow', 'ink', 'logoScale', 'logoBlend'].includes(key)) return false;
             if (path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')) return false;
             if (key.endsWith('Alt') && Object.prototype.hasOwnProperty.call(value, key.slice(0, -3))) return false;
             return true;
@@ -1033,6 +1131,163 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
             )}
           </label>
         ))}
+        {isClient && (
+          <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Client Theme &amp; Color Grading</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">Auto-sample from the client logo or fine-tune background, glow, and text colors.</p>
+              </div>
+              <button
+                type="button"
+                disabled={!value.logo}
+                onClick={async () => {
+                  try {
+                    const palette = await extractBrandPaletteFromLogo(value.logo);
+                    onChange({ ...value, ...palette }, path);
+                  } catch (err) {
+                    window.alert(err.message);
+                  }
+                }}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#22409A] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:bg-[#1B347F] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Auto-match from logo
+              </button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {CLIENT_THEME_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => onChange({ ...value, bg: preset.bg, glow: preset.glow, ink: preset.ink }, path)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:shadow-2xs"
+                  title={`Apply ${preset.label} palette`}
+                >
+                  <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: preset.glow }} />
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="relative mt-3.5 overflow-hidden rounded-xl border border-black/10 p-4 transition-colors"
+              style={{
+                background: value.bg || '#DCE8FA',
+                color: value.ink || '#003B8E',
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-60 blur-2xl"
+                style={{ background: value.glow || '#7BA8F0' }}
+              />
+              <div className="relative flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] opacity-75">
+                    {value.sector || value.category || 'Client Partner'}
+                  </p>
+                  <p className="mt-0.5 text-base font-bold">
+                    {value.displayName || value.name || 'Client Preview'}
+                  </p>
+                </div>
+                {value.logo && (
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black/10 bg-gradient-to-b from-[#fafafa] to-[#eef1f6] shadow-sm">
+                    <img
+                      src={value.logo}
+                      alt={value.name || 'Client logo'}
+                      className={`rounded-lg object-contain ${
+                        value.logoBlend === 'normal' ? '' : 'mix-blend-multiply'
+                      }`}
+                      style={{
+                        maxWidth: `${Number(value.logoScale) || 72}%`,
+                        maxHeight: `${Math.round((Number(value.logoScale) || 72) * 0.88)}%`,
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
+              {[
+                { key: 'bg', label: 'Background', fallback: '#DCE8FA' },
+                { key: 'glow', label: 'Radial Glow', fallback: '#7BA8F0' },
+                { key: 'ink', label: 'Text & Accent', fallback: '#003B8E' },
+              ].map((colorField) => {
+                const currentColor = value[colorField.key] || colorField.fallback;
+                const pickerVal = /^#[0-9a-fA-F]{6}$/.test(currentColor) ? currentColor : colorField.fallback;
+                return (
+                  <div key={colorField.key} className="rounded-xl border border-slate-200 bg-white p-2.5">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      {colorField.label}
+                    </span>
+                    <div className="mt-2 flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={pickerVal}
+                        onChange={(event) => onChange(setAtPath(value, [colorField.key], event.target.value), path)}
+                        className="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 bg-transparent p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={currentColor}
+                        onChange={(event) => onChange(setAtPath(value, [colorField.key], event.target.value), path)}
+                        placeholder={colorField.fallback}
+                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-[#2449A3] focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <span>Logo Scale</span>
+                  <span className="font-mono text-slate-800">{Number(value.logoScale) || 72}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={45}
+                  max={95}
+                  step={1}
+                  value={Number(value.logoScale) || 72}
+                  onChange={(event) => onChange(setAtPath(value, ['logoScale'], Number(event.target.value)), path)}
+                  className="mt-2 w-full accent-[#22409A]"
+                />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  Logo Background
+                </span>
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  {[
+                    { id: 'multiply', label: 'Remove white bg' },
+                    { id: 'normal', label: 'Keep original' },
+                  ].map((opt) => {
+                    const active = (value.logoBlend || 'multiply') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onChange(setAtPath(value, ['logoBlend'], opt.id), path)}
+                        className={`rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
+                          active
+                            ? 'bg-[#22409A] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -1297,6 +1552,71 @@ function StatusDropdown({ value = 'pending', disabled, onChange }) {
   );
 }
 
+function EventParticipantPanel({ participants, eventItem, busy, onStatusChange }) {
+  const requests = (participants || []).filter((participant) => String(participant.eventId) === String(eventItem.id));
+  const totalParticipants = requests.reduce((total, participant) => total + Number(participant.participantCount || 1), 0);
+  return (
+    <div className="mt-3 w-full rounded-2xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-3">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900">Participation requests</h3>
+          <p className="mt-0.5 text-xs text-slate-600">
+            {requests.length} request{requests.length === 1 ? '' : 's'} · {totalParticipants} participant{totalParticipants === 1 ? '' : 's'}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-[10px] font-bold">
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">
+            {requests.filter((item) => !item.status || item.status === 'pending').length} pending
+          </span>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">
+            {requests.filter((item) => item.status === 'accepted').length} accepted
+          </span>
+          <span className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-800">
+            {requests.filter((item) => item.status === 'rejected').length} rejected
+          </span>
+        </div>
+      </div>
+      {requests.length ? (
+        <div className="mt-3 space-y-2">
+          {requests.map((participant) => (
+            <div key={participant.id} className="flex flex-col gap-3 rounded-xl border border-blue-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900">{participant.name}</p>
+                <p className="mt-1 break-words text-xs text-slate-600">
+                  {participant.email}
+                  {participant.phone ? ` · ${participant.phone}` : ''}
+                  {' · '}
+                  {Number(participant.participantCount || 1)} participant{Number(participant.participantCount || 1) === 1 ? '' : 's'}
+                </p>
+                {participant.message && (
+                  <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-slate-700">{participant.message}</p>
+                )}
+              </div>
+              <label className="flex shrink-0 items-center gap-2 text-xs font-bold text-slate-700">
+                <select
+                  aria-label={`Decision for ${participant.name}`}
+                  value={participant.status || 'pending'}
+                  disabled={busy}
+                  onChange={(event) => onStatusChange(participant, event.target.value.replace(/-resend$/, ''))}
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="accepted">Accept</option>
+                  <option value="rejected">Reject</option>
+                  {participant.status === 'accepted' && <option value="accepted-resend">Resend acceptance email</option>}
+                  {participant.status === 'rejected' && <option value="rejected-resend">Resend rejection email</option>}
+                </select>
+              </label>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="py-4 text-sm text-slate-500">No participation requests for this event yet.</p>
+      )}
+    </div>
+  );
+}
+
 function CollectionEditor({
   name,
   value,
@@ -1319,7 +1639,21 @@ function CollectionEditor({
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [studentQuery, setStudentQuery] = useState('');
+  const [expandedEventId, setExpandedEventId] = useState('');
   const isSubmission = ['inbox', 'admissions'].includes(name);
+
+  const updateEventParticipantStatus = async (participant, nextStatus) => {
+    setBusy(true);
+    setError('');
+    try {
+      await api.updateItem('eventParticipants', participant.id, { status: nextStatus });
+      await refresh();
+    } catch (err) {
+      setError(err.message || 'Could not update participant status.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (name === 'admissions' && initialPdfItem) {
@@ -1688,6 +2022,17 @@ function CollectionEditor({
                     )}
                   </>
                 )}
+                {name === 'events' && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandedEventId((curr) => (curr === String(item.id) ? '' : String(item.id)))}
+                    className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20"
+                  >
+                    {expandedEventId === String(item.id)
+                      ? 'Hide participants'
+                      : `Participants (${(content.eventParticipants || []).filter((p) => String(p.eventId) === String(item.id)).length})`}
+                  </button>
+                )}
                 {name === 'events' && ['past', 'completed'].includes(getEventStatusFromDates(item)) && (
                   <EventMomentsButton eventItem={item} content={content} refresh={refresh} />
                 )}
@@ -1707,6 +2052,14 @@ function CollectionEditor({
                   Delete
                 </button>
               </div>
+              {name === 'events' && expandedEventId === String(item.id) && (
+                <EventParticipantPanel
+                  participants={content.eventParticipants || []}
+                  eventItem={item}
+                  busy={busy}
+                  onStatusChange={updateEventParticipantStatus}
+                />
+              )}
             </div>
           ))}
           {!items.length && <p className="py-8 text-center text-sm opacity-65">Nothing found here yet.</p>}
