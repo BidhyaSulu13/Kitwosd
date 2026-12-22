@@ -22,7 +22,6 @@ const sections = [
   { id: 'about', label: 'About Us Page', collections: ['aboutPage'], aboutSections: ['hero', 'story', 'purpose', 'divisions', 'contact'] },
   { id: 'admissionPage', label: 'Admission Page', collections: ['admission'] },
   { id: 'admissions', label: 'Incoming Applicants', collections: ['admissions'] },
-  { id: 'eventParticipants', label: 'Events Participants', collections: ['eventParticipants'] },
   { id: 'inbox', label: 'Contact Page', collections: ['inbox'] },
   { id: 'subscribers', label: 'Subscribed Users', collections: ['subscribers'] },
   { id: 'settings', label: 'Site Settings', collections: ['settings'] },
@@ -44,7 +43,6 @@ const collectionLabels = {
   media: 'Media URLs',
   inbox: 'Contact inbox',
   admissions: 'Admission applications',
-  eventParticipants: 'Events Participants',
   subscribers: 'Newsletter subscribers',
   admission: 'Admission form settings',
   settings: 'Site settings',
@@ -1250,98 +1248,53 @@ function StatusDropdown({ value = 'pending', disabled, onChange }) {
   );
 }
 
-function EventParticipantsBoard({ items, events, busy, onStatusChange }) {
-  const [selectedUpcomingEvent, setSelectedUpcomingEvent] = useState('all');
-  const eventById = new Map((events || []).map((event) => [String(event.id), event]));
-  const groups = new Map();
-  items.forEach(({ item, idx }) => {
-    const key = String(item.eventId || item.eventTitle || 'unknown');
-    if (!groups.has(key)) {
-      const event = eventById.get(String(item.eventId)) || null;
-      groups.set(key, { event, title: item.eventTitle || event?.title || 'Event', participants: [], upcoming: event ? getEventStatusFromDates(event) === 'upcoming' : false });
-    }
-    groups.get(key).participants.push({ item, idx });
-  });
-  (events || []).forEach((event) => {
-    const key = String(event.id || event.title);
-    if (getEventStatusFromDates(event) === 'upcoming' && !groups.has(key)) {
-      groups.set(key, { event, title: event.title || 'Upcoming event', participants: [], upcoming: true });
-    }
-  });
-  const eventGroups = [...groups.entries()].map(([key, group]) => ({ key, ...group }));
-  const upcoming = eventGroups.filter((group) => group.upcoming);
-  const activeUpcomingEvent = upcoming.some((group) => group.key === selectedUpcomingEvent)
-    ? selectedUpcomingEvent
-    : upcoming[0]?.key || '';
-  const visibleUpcoming = upcoming.filter((group) => group.key === activeUpcomingEvent);
-  const other = eventGroups.filter((group) => !group.upcoming);
-  const renderGroup = (group) => {
-    const participantTotal = getEventParticipantTotal(group);
-    const pending = group.participants.filter(({ item }) => !item.status || item.status === 'pending').length;
-    const accepted = group.participants.filter(({ item }) => item.status === 'accepted').length;
-    const rejected = group.participants.filter(({ item }) => item.status === 'rejected').length;
-    return (
-      <section id={`event-participants-${group.key}`} key={group.key} className="overflow-hidden rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] shadow-sm">
-        <header className="flex flex-col gap-4 border-b border-[var(--kw-line)] bg-[var(--kw-raised)] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-slate-900">{group.title}</h3>
-            <p className="mt-1 text-xs font-medium text-slate-600">{[group.event?.date || group.participants[0]?.item.eventDate, group.event?.time || group.participants[0]?.item.eventTime, group.event?.location].filter(Boolean).join(' · ') || 'Event details unavailable'}</p>
-          </div>
-          <div className="flex flex-wrap gap-2 text-[11px] font-bold">
-            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-blue-800">{participantTotal} participant{participantTotal === 1 ? '' : 's'}</span>
-            <span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-800">{pending} pending</span>
-            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-800">{accepted} accepted</span>
-            <span className="rounded-full bg-rose-50 px-3 py-1.5 text-rose-800">{rejected} rejected</span>
-          </div>
-        </header>
-        <div className="divide-y divide-[var(--kw-line)]">
-          {group.participants.length ? group.participants.map(({ item, idx }) => (
-            <article key={item.id || idx} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5">
+function EventParticipantPanel({ participants, eventItem, busy, onStatusChange }) {
+  const requests = participants.filter((participant) => String(participant.eventId) === String(eventItem.id));
+  const totalParticipants = requests.reduce((total, participant) => total + Number(participant.participantCount || 1), 0);
+  return (
+    <div className="mt-2 rounded-2xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-3">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900">Participation requests</h3>
+          <p className="mt-0.5 text-xs text-slate-600">{requests.length} request{requests.length === 1 ? '' : 's'} · {totalParticipants} participant{totalParticipants === 1 ? '' : 's'}</p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-[10px] font-bold">
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">{requests.filter((item) => !item.status || item.status === 'pending').length} pending</span>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">{requests.filter((item) => item.status === 'accepted').length} accepted</span>
+          <span className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-800">{requests.filter((item) => item.status === 'rejected').length} rejected</span>
+        </div>
+      </div>
+      {requests.length ? (
+        <div className="mt-3 space-y-2">
+          {requests.map((participant) => (
+            <div key={participant.id} className="flex flex-col gap-3 rounded-xl border border-blue-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="text-sm font-bold text-slate-900">{item.name}</h4>
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${item.status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : item.status === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}`}>
-                    {item.status || 'pending'}
-                  </span>
-                </div>
-                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                  <a className="font-medium hover:text-[#2449A3]" href={`mailto:${item.email}`}>{item.email}</a>
-                  {item.phone && <a className="font-medium hover:text-[#2449A3]" href={`tel:${item.phone}`}>{item.phone}</a>}
-                  <span>{Number(item.participantCount || 1)} participant{Number(item.participantCount || 1) === 1 ? '' : 's'}</span>
-                  {item.submittedAt && <time dateTime={item.submittedAt}>Requested {new Date(item.submittedAt).toLocaleDateString()}</time>}
-                </div>
-                {item.message && <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-5 text-slate-700">{item.message}</p>}
+                <p className="text-sm font-bold text-slate-900">{participant.name}</p>
+                <p className="mt-1 break-words text-xs text-slate-600">{participant.email}{participant.phone ? ` · ${participant.phone}` : ''} · {Number(participant.participantCount || 1)} participant{Number(participant.participantCount || 1) === 1 ? '' : 's'}</p>
+                {participant.message && <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-slate-700">{participant.message}</p>}
               </div>
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
+              <label className="flex shrink-0 items-center gap-2 text-xs font-bold text-slate-700">
                 <span>Decision</span>
                 <select
-                  aria-label={`Decision for ${item.name}`}
-                  value={item.status || 'pending'}
+                  aria-label={`Decision for ${participant.name}`}
+                  value={participant.status || 'pending'}
                   disabled={busy}
-                  onChange={(event) => onStatusChange(item, idx, event.target.value.replace(/-resend$/, ''))}
-                  className="min-w-36 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 shadow-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
+                  onChange={(event) => onStatusChange(participant, event.target.value.replace(/-resend$/, ''))}
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
                 >
-                  <option value="pending">Pending review</option>
-                  <option value="accepted">Accept participant</option>
-                  <option value="rejected">Reject participant</option>
-                  {item.status === 'accepted' && <option value="accepted-resend">Resend acceptance email</option>}
-                  {item.status === 'rejected' && <option value="rejected-resend">Resend rejection email</option>}
+                  <option value="pending">Pending</option>
+                  <option value="accepted">Accept</option>
+                  <option value="rejected">Reject</option>
+                  {participant.status === 'accepted' && <option value="accepted-resend">Resend acceptance email</option>}
+                  {participant.status === 'rejected' && <option value="rejected-resend">Resend rejection email</option>}
                 </select>
               </label>
-            </article>
-          )) : <p className="px-5 py-6 text-sm text-slate-500">No participation requests for this event yet.</p>}
+            </div>
+          ))}
         </div>
-      </section>
-    );
-  };
-
-  const getEventParticipantTotal = (group) => group.participants.reduce((total, { item }) => total + Number(item.participantCount || 1), 0);
-
-  if (!eventGroups.length) return <div className="rounded-2xl border border-dashed border-[var(--kw-line)] px-5 py-12 text-center"><p className="text-sm font-bold text-slate-800">No event participation requests yet</p><p className="mt-1 text-xs text-slate-500">New registrations will be grouped here by event.</p></div>;
-  return (
-    <div className="space-y-7">
-      {upcoming.length > 0 && <section className="space-y-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><h3 className="text-sm font-bold uppercase tracking-wider text-[#2449A3]">Upcoming events</h3><label className="flex items-center gap-2 text-xs font-bold text-slate-600">Select event<select value={activeUpcomingEvent} onChange={(event) => setSelectedUpcomingEvent(event.target.value)} className="min-w-56 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100">{upcoming.map((group) => { const count = getEventParticipantTotal(group); return <option key={group.key} value={group.key}>{group.title} · {count} participant{count === 1 ? '' : 's'}</option>; })}</select></label></div><div className="space-y-3">{visibleUpcoming.map(renderGroup)}</div></section>}
-      {other.length > 0 && <section className="space-y-3"><div><h3 className="text-sm font-bold uppercase tracking-wider text-slate-600">Past or unavailable events</h3><p className="mt-1 text-xs text-slate-500">Previous requests remain available for reference.</p></div>{other.map(renderGroup)}</section>}
+      ) : (
+        <p className="py-4 text-sm text-slate-500">No participation requests for this event yet.</p>
+      )}
     </div>
   );
 }
@@ -1367,8 +1320,10 @@ function CollectionEditor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [eventStatusFilter, setEventStatusFilter] = useState('upcoming');
+  const [expandedEventId, setExpandedEventId] = useState('');
   const [studentQuery, setStudentQuery] = useState('');
-  const isSubmission = ['inbox', 'admissions', 'eventParticipants'].includes(name);
+  const isSubmission = ['inbox', 'admissions'].includes(name);
 
   useEffect(() => {
     if (name === 'admissions' && initialPdfItem) {
@@ -1394,6 +1349,13 @@ function CollectionEditor({
   );
 
   const visibleItems = useMemo(() => {
+    if (name === 'events') {
+      return items.filter(({ item }) => {
+        const status = getEventStatusFromDates(item);
+        const normalizedStatus = status === 'completed' ? 'past' : status;
+        return normalizedStatus === eventStatusFilter;
+      });
+    }
     if (name !== 'admissions') return items;
     const q = studentQuery.trim().toLowerCase();
     return items.filter(({ item }) => {
@@ -1413,29 +1375,12 @@ function CollectionEditor({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [items, name, statusFilter, studentQuery]);
+  }, [items, name, statusFilter, studentQuery, eventStatusFilter]);
 
   const edit = (i = null) => {
     const sample =
       value?.[0] || { id: '', title: '', description: '', image: '' };
     let next = i === null ? emptyLike(sample) : structuredClone(value[i]);
-    if (name === 'eventParticipants' && i === null) {
-      const firstUpcoming = (content?.events || []).find((event) => getEventStatusFromDates(event) === 'upcoming');
-      next = {
-        id: `event-participant-${Date.now()}`,
-        name: '',
-        email: '',
-        phone: '',
-        eventId: firstUpcoming?.id || '',
-        eventTitle: firstUpcoming?.title || '',
-        eventDate: firstUpcoming?.date || firstUpcoming?.startDate || '',
-        eventTime: firstUpcoming?.time || '',
-        participantCount: 1,
-        message: '',
-        submittedAt: new Date().toISOString(),
-        status: 'pending',
-      };
-    }
     if (name === 'events' && next && typeof next === 'object') {
       next.startDate ??= '';
       next.endDate ??= next.startDate;
@@ -1559,10 +1504,11 @@ function CollectionEditor({
     }
   };
 
-  const updateEventParticipantStatus = async (item, idx, nextStatus) => {
+  const updateEventParticipantStatus = async (participant, nextStatus) => {
     setBusy(true);
+    setError('');
     try {
-      await saveArrayItem('eventParticipants', idx, { ...item, status: nextStatus });
+      await api.updateItem('eventParticipants', participant.id, { status: nextStatus });
       await refresh();
     } catch (e) {
       setError(e.message);
@@ -1630,10 +1576,10 @@ function CollectionEditor({
           {isArray && !['inbox', 'admissions', 'subscribers'].includes(name) && (
             <button
               onClick={() => edit()}
-              disabled={(name === 'homeRibbon' && (value?.length || 0) >= 12) || (name === 'eventParticipants' && !(content?.events || []).some((event) => getEventStatusFromDates(event) === 'upcoming'))}
+              disabled={name === 'homeRibbon' && (value?.length || 0) >= 12}
               className="rounded-full bg-[var(--kw-primary)] px-4 py-2 text-xs font-bold text-[var(--kw-primary-ink)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {name === 'homeRibbon' && (value?.length || 0) >= 12 ? 'Max 12 items' : name === 'eventParticipants' && !(content?.events || []).some((event) => getEventStatusFromDates(event) === 'upcoming') ? 'No upcoming events' : '+ Add item'}
+              {name === 'homeRibbon' && (value?.length || 0) >= 12 ? 'Max 12 items' : '+ Add item'}
             </button>
           )}
         </div>
@@ -1645,38 +1591,33 @@ function CollectionEditor({
         </p>
       )}
 
-      {isArray && name === 'eventParticipants' ? (
-        <EventParticipantsBoard
-          items={items}
-          events={content?.events || []}
-          busy={busy}
-          onStatusChange={updateEventParticipantStatus}
-        />
-      ) : isArray ? (
+      {isArray ? (
         <div className="space-y-2.5">
-          {name === 'eventParticipants' && (() => {
-            const totals = items.reduce((result, { item }) => {
-              const key = item.eventId || item.eventTitle || 'unknown';
-              if (!result[key]) result[key] = { title: item.eventTitle || 'Event', count: 0, requests: 0 };
-              result[key].count += Number(item.participantCount || 1);
-              result[key].requests += 1;
-              return result;
-            }, {});
-            const eventTotals = Object.entries(totals);
-            return eventTotals.length ? (
-              <div className="mb-4 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider opacity-70">Participant totals by event</h3>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {eventTotals.map(([eventId, total]) => (
-                    <div key={eventId} className="flex items-center justify-between gap-3 rounded-xl bg-[var(--kw-raised)] px-3.5 py-3">
-                      <span className="truncate text-sm font-semibold">{total.title}</span>
-                      <span className="shrink-0 text-xs font-bold text-[#2449A3]">{total.count} participant{total.count === 1 ? '' : 's'} · {total.requests} request{total.requests === 1 ? '' : 's'}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null;
-          })()}
+          {name === 'events' && (
+            <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-[var(--kw-line)] pb-4">
+              {[
+                { value: 'upcoming', label: 'Upcoming' },
+                { value: 'ongoing', label: 'Ongoing' },
+                { value: 'past', label: 'Past' },
+              ].map((tab) => {
+                const count = items.filter(({ item }) => {
+                  const status = getEventStatusFromDates(item);
+                  return (status === 'completed' ? 'past' : status) === tab.value;
+                }).length;
+                const active = eventStatusFilter === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => { setEventStatusFilter(tab.value); setExpandedEventId(''); }}
+                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition ${active ? 'border-[#2449A3] bg-[#2449A3] text-white shadow-sm' : 'border-[var(--kw-line)] bg-[var(--kw-raised)] text-slate-700 hover:border-[#2449A3]/40 hover:text-[#2449A3]'}`}
+                  >
+                    {tab.label}<span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {name === 'admissions' && (
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap gap-1.5">
@@ -1720,96 +1661,63 @@ function CollectionEditor({
               No matching students found.
             </div>
           )}
+          {name === 'events' && visibleItems.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-[var(--kw-line)] px-4 py-8 text-center text-xs font-medium text-slate-500">
+              No {eventStatusFilter} events.
+            </div>
+          )}
           {visibleItems.map(({ item, idx }) => (
-            <div
-              key={item.id || idx}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : name === 'eventParticipants' ? item.name : getLabel(item)}</p>
-                  {['admissions', 'inbox', 'eventParticipants'].includes(name) && (
-                    <span className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider opacity-75">
-                      {(item.status || (name === 'inbox' ? 'new' : 'pending')).replace('-', ' ')}
-                    </span>
-                  )}
+            <div key={item.id || idx} className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : getLabel(item)}</p>
+                    {name === 'events' && (
+                      <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-800">
+                        {getEventStatusFromDates(item) === 'completed' ? 'Past' : getEventStatusFromDates(item)}
+                      </span>
+                    )}
+                    {['admissions', 'inbox'].includes(name) && (
+                      <span className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider opacity-75">
+                        {(item.status || (name === 'inbox' ? 'new' : 'pending')).replace('-', ' ')}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 truncate text-xs font-medium text-slate-600">
+                    {name === 'subscribers'
+                      ? `Subscribed ${item.subscribedAt ? new Date(item.subscribedAt).toLocaleDateString() : ''} · ${item.active ? 'Active' : 'Inactive'}`
+                      : name === 'admissions'
+                        ? [Array.isArray(item.courses) ? item.courses.join(', ') : item.course, item.shift, item.mode, item.phone].filter(Boolean).join(' · ') || item.email
+                        : name === 'inbox'
+                          ? [item.service || item.subject || item.course, item.email, item.phone].filter(Boolean).join(' · ') || item.message || 'Contact inquiry'
+                          : name === 'events'
+                            ? [item.date || item.startDate, item.time, item.location].filter(Boolean).join(' · ')
+                            : item.id || item.email || item.course || `Record ${idx + 1}`}
+                  </p>
                 </div>
-                <p className="mt-1 truncate text-xs font-medium text-slate-600">
-                  {name === 'subscribers'
-                    ? `Subscribed ${item.subscribedAt ? new Date(item.subscribedAt).toLocaleDateString() : ''} · ${item.active ? 'Active' : 'Inactive'}`
-                    : name === 'admissions'
-                      ? [
-                          Array.isArray(item.courses) ? item.courses.join(', ') : item.course,
-                          item.shift,
-                          item.mode,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ') || item.phone || item.email
-                      : name === 'eventParticipants'
-                        ? `${item.eventTitle} · ${item.participantCount} participant${item.participantCount === 1 ? '' : 's'} · ${item.email}`
-                      : item.id || item.email || item.course || `Record ${idx + 1}`}
-                </p>
+                <div className="flex flex-wrap gap-2">
+                  {isSubmission && (
+                    <>
+                      {name === 'inbox' && <button type="button" onClick={() => setViewItem(item)} className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold">View</button>}
+                      {name === 'admissions' && <>
+                        <button type="button" onClick={() => setPdfItem(item)} className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3]">View Receipt & PDF</button>
+                        <StatusDropdown value={item.status || 'pending'} disabled={busy} onChange={(nextStatus) => updateAdmissionStatus(item, idx, nextStatus)} />
+                      </>}
+                    </>
+                  )}
+                  {name === 'events' && (
+                    <button type="button" onClick={() => setExpandedEventId((current) => current === String(item.id) ? '' : String(item.id))} className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${expandedEventId === String(item.id) ? 'border-[#2449A3] bg-[#2449A3] text-white' : 'border-blue-200 bg-blue-50 text-[#2449A3] hover:bg-blue-100'}`}>
+                      {expandedEventId === String(item.id) ? 'Hide participants' : `Participants (${(content?.eventParticipants || []).filter((participant) => String(participant.eventId) === String(item.id)).length})`}
+                    </button>
+                  )}
+                  {name === 'events' && ['past', 'completed'].includes(getEventStatusFromDates(item)) && <EventMomentsButton eventItem={item} content={content} refresh={refresh} />}
+                  {name !== 'admissions' && <button onClick={() => edit(idx)} className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]">Edit</button>}
+                  <button onClick={() => setDeleteTarget({ idx, label: getLabel(item) })} disabled={busy} className="rounded-full border border-rose-500/25 bg-rose-500/10 px-3.5 py-1.5 text-xs font-bold text-[var(--kw-coral)] transition hover:bg-rose-500/20">Delete</button>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {isSubmission && (
-                  <>
-                    {['inbox', 'eventParticipants'].includes(name) && (
-                      <button
-                        type="button"
-                        onClick={() => setViewItem(item)}
-                        className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
-                      >
-                        View details
-                      </button>
-                    )}
-                    {name === 'admissions' && <button
-                      type="button"
-                      onClick={() => setPdfItem(item)}
-                      className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3.5 py-1.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-500/20"
-                    >View Receipt & PDF</button>}
-                    {name === 'admissions' && (
-                      <StatusDropdown
-                        value={item.status || 'pending'}
-                        disabled={busy}
-                        onChange={(nextStatus) => updateAdmissionStatus(item, idx, nextStatus)}
-                      />
-                    )}
-                    {name === 'eventParticipants' && (
-                      <select
-                        aria-label={`Decision for ${item.name}`}
-                        value={item.status || 'pending'}
-                        disabled={busy}
-                        onChange={(event) => updateEventParticipantStatus(item, idx, event.target.value.replace(/-resend$/, ''))}
-                        className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold outline-none focus:border-[#2449A3] disabled:opacity-60"
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="accepted">Accept</option>
-                        <option value="rejected">Reject</option>
-                        {item.status === 'accepted' && <option value="accepted-resend">Resend acceptance email</option>}
-                        {item.status === 'rejected' && <option value="rejected-resend">Resend rejection email</option>}
-                      </select>
-                    )}
-                  </>
-                )}
-                {name === 'events' && ['past', 'completed'].includes(getEventStatusFromDates(item)) && (
-                  <EventMomentsButton eventItem={item} content={content} refresh={refresh} />
-                )}
-                {!['admissions', 'eventParticipants'].includes(name) && (
-                  <button
-                    onClick={() => edit(idx)}
-                    className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-1.5 text-xs font-bold transition hover:scale-[1.02]"
-                  >
-                    Edit
-                  </button>
-                )}
-                <button
-                  onClick={() => setDeleteTarget({ idx, label: getLabel(item) })}
-                  disabled={busy}
-                  className="rounded-full border border-rose-500/25 bg-rose-500/10 px-3.5 py-1.5 text-xs font-bold text-[var(--kw-coral)] transition hover:bg-rose-500/20"
-                >
-                  Delete
-                </button>
-              </div>
+              {name === 'events' && expandedEventId === String(item.id) && (
+                <EventParticipantPanel eventItem={item} participants={content?.eventParticipants || []} busy={busy} onStatusChange={updateEventParticipantStatus} />
+              )}
             </div>
           ))}
           {!items.length && <p className="py-8 text-center text-sm opacity-65">Nothing found here yet.</p>}
@@ -2018,59 +1926,12 @@ function CollectionEditor({
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              {name === 'eventParticipants' && index === null ? (
-                <div className="space-y-4">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">Upcoming event
-                    <select
-                      required
-                      value={draft?.eventId || ''}
-                      onChange={(event) => {
-                        const selectedEvent = (content?.events || []).find((item) => String(item.id) === event.target.value);
-                        setDraft((current) => ({
-                          ...current,
-                          eventId: selectedEvent?.id || '',
-                          eventTitle: selectedEvent?.title || '',
-                          eventDate: selectedEvent?.date || selectedEvent?.startDate || '',
-                          eventTime: selectedEvent?.time || '',
-                        }));
-                      }}
-                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium normal-case tracking-normal outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
-                    >
-                      {(content?.events || []).filter((event) => getEventStatusFromDates(event) === 'upcoming').map((event) => (
-                        <option key={event.id} value={event.id}>{event.title}{event.date ? ` · ${event.date}` : ''}</option>
-                      ))}
-                    </select>
-                    <span className="mt-1 block font-normal normal-case tracking-normal text-slate-500">The event reference is filled automatically from this selection.</span>
-                  </label>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {['name', 'email', 'phone', 'participantCount', 'message'].map((key) => (
-                      <label key={key} className={`block text-xs font-bold uppercase tracking-wider text-slate-700 ${key === 'message' ? 'sm:col-span-2' : ''}`}>
-                        {key === 'participantCount' ? 'Participant count' : humanize(key)}
-                        {key === 'message' ? (
-                          <textarea value={draft?.message || ''} maxLength={3000} onChange={(event) => setDraft((current) => ({ ...current, message: event.target.value }))} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100" />
-                        ) : (
-                          <input
-                            type={key === 'email' ? 'email' : key === 'participantCount' ? 'number' : 'text'}
-                            required={['name', 'email', 'participantCount'].includes(key)}
-                            min={key === 'participantCount' ? 1 : undefined}
-                            max={key === 'participantCount' ? 100 : undefined}
-                            value={draft?.[key] ?? (key === 'participantCount' ? 1 : '')}
-                            onChange={(event) => setDraft((current) => ({ ...current, [key]: key === 'participantCount' ? Number(event.target.value) : event.target.value }))}
-                            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
-                          />
-                        )}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <DraftFields
+              <DraftFields
                   value={draft}
                   path={[name]}
                   onChange={(next) => setDraft(next)}
                   hiddenKeys={name === 'services' || name === 'courses' ? ['href', 'to'] : name === 'events' ? ['id', 'href', 'imageAlt', 'action'] : name === 'subscribers' ? ['id'] : []}
                 />
-              )}
             </div>
             <div className="flex shrink-0 items-center justify-end gap-4 border-t border-slate-200/80 bg-slate-50/70 px-6 py-4">
               {error ? (
@@ -2533,7 +2394,6 @@ export function AdminDashboard() {
           { id: 'about', label: 'About Us Page' },
           { id: 'admissionPage', label: 'Admission Page' },
           { id: 'admissions', label: 'Incoming Applicants' },
-          { id: 'eventParticipants', label: 'Events Participants' },
           { id: 'inbox', label: 'Contact Page' },
           { id: 'subscribers', label: 'Subscribed Users' },
         ],

@@ -37,6 +37,50 @@ function useScrambleText(text, active) {
   return display;
 }
 
+const EVENT_DAY_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function formatEventDay(date, fallback) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return fallback;
+  return EVENT_DAY_FORMATTER.format(new Date(`${date}T00:00:00Z`));
+}
+
+function getEventDays(startDate, endDate) {
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  const end = Date.parse(`${endDate}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return 1;
+  return Math.floor((end - start) / 86400000) + 1;
+}
+
+function EventSchedule({ event, formatDate }) {
+  const startDate = event.startDate || '';
+  const endDate = event.endDate || startDate;
+  const startFallback = formatDate(event);
+  const endFallback = event.endDate
+    ? formatDate({ ...event, startDate: event.endDate, endDate: event.endDate, date: event.endDate })
+    : startFallback;
+  const schedule = [
+    { label: 'Start day', value: formatEventDay(startDate, startFallback) },
+    { label: 'End day', value: formatEventDay(endDate, endFallback) },
+    { label: 'Total days', value: String(getEventDays(startDate || endDate, endDate)) },
+  ];
+
+  return (
+    <div aria-label="Event schedule" className="group/schedule mt-3 grid grid-cols-3 gap-2 rounded-2xl border border-slate-200/80 bg-slate-50 px-3 py-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#22409A] hover:bg-[#22409A] hover:shadow-[0_14px_30px_-18px_rgba(15,35,91,0.65)] sm:px-4">
+      {schedule.map(({ label, value }) => (
+        <div key={label} className="min-w-0 border-r border-slate-200 pr-2 last:border-0 last:pr-0 transition-colors duration-300 group-hover/schedule:border-white/25">
+          <span className="block text-[9px] font-bold uppercase tracking-[0.1em] text-slate-500 transition-colors duration-300 group-hover/schedule:text-blue-100">{label}</span>
+          <span className="mt-1 block truncate text-[11px] font-bold text-slate-800 transition-colors duration-300 group-hover/schedule:text-white">{value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function EventIndex({
   active,
   events,
@@ -182,6 +226,7 @@ export default function EventIndex({
                   {formatDate(event)}
                 </span>
               </div>
+              <EventSchedule event={event} formatDate={formatDate} />
               <div className="mt-1 flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-medium text-slate-500">
                   {event.location || 'Lalitpur · Kitwosd'}
