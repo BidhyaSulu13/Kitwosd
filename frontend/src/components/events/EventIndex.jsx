@@ -98,8 +98,8 @@ export default function EventIndex({
   onHoverCard,
   onLeaveCard,
 }) {
-  const scrambledLead = useScrambleText('A Curated Index of ', active);
-  const scrambledSub = useScrambleText('Workshops & Community Sprints', active);
+  const scrambledLead = useScrambleText('Workshops & Sprints ', active);
+  const scrambledSub = useScrambleText('A curated index of hands-on builds and community sessions.', active);
 
   return (
     <section className="mx-auto max-w-[1320px] px-4 pb-20 pt-12 sm:px-8 lg:px-10">
@@ -108,9 +108,9 @@ export default function EventIndex({
           {scrambledLead}
           <span className="font-serif font-normal italic text-[#22409A]">{scrambledSub}</span>
         </h1>
-        <p className="mt-3 text-sm text-slate-600">
+        {/* <p className="mt-3 text-sm text-slate-600">
           Hands-on engineering workshops, design critiques, and live cohorts in Lalitpur &amp; online.
-        </p>
+        </p> */}
       </div>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-xs">
