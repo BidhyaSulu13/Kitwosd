@@ -63,7 +63,6 @@ function Hero({ onSelectSection }) {
   const wheelAccRef = useRef(0);
   const wheelResetTimerRef = useRef(null);
   const inertiaUntilRef = useRef(0);
-  const touchStartYRef = useRef(null);
 
   const trackAnim = useCallback((el, keyframes, options) => {
     if (!el || typeof el.animate !== 'function') return null;
@@ -755,49 +754,13 @@ function Hero({ onSelectSection }) {
       }
     };
 
-    const onTouchStart = (e) => {
-      if (isBlockedByOverlay() || window.scrollY > 24) {
-        touchStartYRef.current = null;
-        return;
-      }
-      const touch = e.touches[0];
-      if (!touch || !isInHeroScrollZone(touch.clientX, touch.clientY)) {
-        touchStartYRef.current = null;
-        return;
-      }
-      touchStartYRef.current = touch.clientY;
-    };
-
-    const onTouchMove = (e) => {
-      if (touchStartYRef.current === null || isBlockedByOverlay() || window.scrollY > 24) return;
-      const dy = touchStartYRef.current - (e.touches[0]?.clientY ?? touchStartYRef.current);
-
-      if (lockedRef.current) {
-        e.preventDefault();
-        return;
-      }
-      if (stateRef.current === 'h1' && dy > 18) {
-        e.preventDefault();
-        touchStartYRef.current = null;
-        goS2();
-      } else if (stateRef.current === 's2' && dy < -18) {
-        e.preventDefault();
-        touchStartYRef.current = null;
-        goH1();
-      }
-    };
-
     stage.addEventListener('wheel', onWheel, { passive: false });
     stage.addEventListener('keydown', onKeyDown);
-    stage.addEventListener('touchstart', onTouchStart, { passive: true });
-    stage.addEventListener('touchmove', onTouchMove, { passive: false });
 
     return () => {
       clearTimeout(wheelResetTimerRef.current);
       stage.removeEventListener('wheel', onWheel);
       stage.removeEventListener('keydown', onKeyDown);
-      stage.removeEventListener('touchstart', onTouchStart);
-      stage.removeEventListener('touchmove', onTouchMove);
     };
   }, [goH1, goS2]);
 
@@ -1113,16 +1076,26 @@ function Hero({ onSelectSection }) {
 
         <div
           ref={wordRef}
-          className="absolute inset-x-0 bottom-[126px] z-10 flex items-center justify-center sm:bottom-[92px] lg:bottom-[4.5%]"
+          className="absolute inset-x-0 bottom-[126px] z-10 flex flex-col items-center justify-center gap-2 sm:bottom-[92px] lg:bottom-[4.5%]"
         >
-          <img
-            ref={logoMarkRef}
-            src={SITE_INFO.logo}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            className="h-[68px] w-[68px] rounded-full object-contain shadow-[0_14px_34px_-8px_rgba(34,64,154,0.45)] ring-[3px] ring-white/95 sm:h-[88px] sm:w-[88px] lg:h-[clamp(98px,calc(154*var(--u)),168px)] lg:w-[clamp(98px,calc(154*var(--u)),168px)]"
-          />
+          <button
+            type="button"
+            onClick={() => (phase === 's2' ? goH1() : goS2())}
+            aria-label={phase === 's2' ? 'Close showcase' : 'Open showcase'}
+            className="pointer-events-auto flex flex-col items-center gap-1.5 rounded-full outline-none transition-transform active:scale-95"
+          >
+            <img
+              ref={logoMarkRef}
+              src={SITE_INFO.logo}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              className="h-[68px] w-[68px] rounded-full object-contain shadow-[0_14px_34px_-8px_rgba(34,64,154,0.45)] ring-[3px] ring-white/95 sm:h-[88px] sm:w-[88px] lg:h-[clamp(98px,calc(154*var(--u)),168px)] lg:w-[clamp(98px,calc(154*var(--u)),168px)]"
+            />
+            <span className="rounded-full border border-[#22409A]/20 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#22409A] shadow-xs backdrop-blur-sm lg:hidden">
+              {phase === 's2' ? 'Tap to close ↑' : 'Tap to open ↓'}
+            </span>
+          </button>
         </div>
       </div>
 

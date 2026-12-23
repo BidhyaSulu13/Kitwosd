@@ -10,8 +10,6 @@ import {
   useContentSnapshot,
 } from '../../admin/contentStore';
 
-const CREDENTIALS = { email: 'kitwosditcenter@gmail.com', password: 'kitwosd@12345itcenter' };
-
 const isCourseEnquiryItem = (item) =>
   Boolean(item?.course) ||
   item?.type === 'enquiry' ||
@@ -484,8 +482,8 @@ function NavIcon({ id }) {
 }
 
 export function AdminLoginPage() {
-  const [email, setEmail] = useState(CREDENTIALS.email);
-  const [password, setPassword] = useState(CREDENTIALS.password);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [sessionEndedNotice] = useState(() =>
@@ -996,6 +994,43 @@ function ClientThemeGrading({ value, path, onChange, presets }) {
   );
 }
 
+function ImageUploadButton({ onUploaded, className = 'shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50' }) {
+  const [uploading, setUploading] = useState(false);
+
+  return (
+    <label className={`inline-flex items-center gap-1.5 ${className} ${uploading ? 'pointer-events-none opacity-75' : ''}`}>
+      {uploading && (
+        <svg className="h-3.5 w-3.5 animate-spin text-[#2449A3]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3.5" />
+          <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3.5a4.5 4.5 0 0 0-4.5 4.5H4Z" />
+        </svg>
+      )}
+      <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+      <input
+        type="file"
+        disabled={uploading}
+        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (!file) return;
+          setUploading(true);
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              onUploaded(reader.result);
+            }
+          };
+          reader.onloadend = () => setUploading(false);
+          reader.onerror = () => setUploading(false);
+          reader.readAsDataURL(file);
+        }}
+      />
+    </label>
+  );
+}
+
 function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
   if (Array.isArray(value)) {
     return (
@@ -1107,6 +1142,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
     const isSubscriber = path[0] === 'subscribers';
     const isInbox = path[0] === 'inbox';
     const isClient = path[0] === 'clients';
+    const isTeam = path[0] === 'team';
     const CLIENT_THEME_PRESETS = [
       { label: 'Blue', bg: '#DCE8FA', glow: '#7BA8F0', ink: '#0F3A8A' },
       { label: 'Emerald', bg: '#DCF5EA', glow: '#52C79A', ink: '#0A5C3E' },
@@ -1137,6 +1173,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
           .filter(([key]) => {
             if (hiddenKeys.includes(key) || key === 'storyCards') return false;
             if (isClient && ['bg', 'glow', 'ink', 'logoScale', 'logoBlend'].includes(key)) return false;
+            if (isTeam && key === 'socials') return false;
             if (path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')) return false;
             if (key.endsWith('Alt') && Object.prototype.hasOwnProperty.call(value, key.slice(0, -3))) return false;
             return true;
@@ -1178,25 +1215,9 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
                     onChange={(event) => onChange(setAtPath(value, [key], event.target.value), path)}
                     className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
                   />
-                  <label className="shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50">
-                    Upload
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                      className="hidden"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0];
-                        if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          if (typeof reader.result === 'string') {
-                            onChange(setAtPath(value, [key], reader.result), path);
-                          }
-                        };
-                        reader.readAsDataURL(file);
-                      }}
-                    />
-                  </label>
+                  <ImageUploadButton
+                    onUploaded={(dataUrl) => onChange(setAtPath(value, [key], dataUrl), path)}
+                  />
                 </div>
                 <input
                   type="text"
@@ -1358,6 +1379,34 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
             presets={CLIENT_THEME_PRESETS}
           />
         )}
+        {isTeam && (
+          <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Social &amp; Profile Links</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">Optional — filled links appear as icons in the bottom-right corner of this member&apos;s card.</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {[
+                { key: 'github', label: 'GitHub URL', placeholder: 'https://github.com/username' },
+                { key: 'linkedin', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/in/username' },
+                { key: 'website', label: 'Portfolio / Website URL', placeholder: 'https://example.com' },
+                { key: 'instagram', label: 'Instagram URL', placeholder: 'https://instagram.com/username' },
+              ].map((field) => (
+                <label key={field.key} className="block text-xs font-semibold text-slate-700">
+                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">{field.label}</span>
+                  <input
+                    type="url"
+                    value={value.socials?.[field.key] || ''}
+                    placeholder={field.placeholder}
+                    onChange={(event) => {
+                      const nextSocials = { ...(value.socials || {}), [field.key]: event.target.value };
+                      onChange(setAtPath(value, ['socials'], nextSocials), path);
+                    }}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-normal outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -1383,25 +1432,7 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
           onChange={(event) => onChange(event.target.value, path)}
           className="min-w-0 flex-1 rounded-xl border-[1.5px] border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100"
         />
-        <label className="shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50">
-          Upload
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = () => {
-                if (typeof reader.result === 'string') {
-                  onChange(reader.result, path);
-                }
-              };
-              reader.readAsDataURL(file);
-            }}
-          />
-        </label>
+        <ImageUploadButton onUploaded={(dataUrl) => onChange(dataUrl, path)} />
       </div>
     );
   }
@@ -1477,7 +1508,7 @@ function EventMomentsButton({ eventItem, content, refresh }) {
                       onChange={(nextVal) => setCategory(nextVal)}
                     />
                   </div>
-                  <label className="text-xs font-semibold sm:col-span-2">Image URL or upload<div className="mt-1.5 flex gap-2"><input required value={image} onChange={(event) => setImage(event.target.value)} placeholder="https://..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/><label className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-bold text-[#2449A3]">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setImage(reader.result); }; reader.readAsDataURL(file); }}/></label></div></label>
+                  <label className="text-xs font-semibold sm:col-span-2">Image URL or upload<div className="mt-1.5 flex gap-2"><input required value={image} onChange={(event) => setImage(event.target.value)} placeholder="https://..." className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/><ImageUploadButton onUploaded={setImage} className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-bold text-[#2449A3] hover:bg-blue-50" /></div></label>
                   <label className="text-xs font-semibold sm:col-span-2">Image description<input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} placeholder="Learners sharing ideas" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"/></label>
                   <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={() => setAdding(false)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold">Cancel</button><button disabled={busy} className="rounded-full bg-[#2449A3] px-4 py-2 text-xs font-bold text-white disabled:opacity-60">{busy ? 'Saving...' : 'Save moment'}</button></div>
                 </form>
@@ -1623,11 +1654,16 @@ function StatusDropdown({ value = 'pending', disabled, onChange }) {
 }
 
 function EventParticipantModal({ participants, eventItem, busy, onStatusChange, onClose }) {
+  const [filter, setFilter] = useState('all');
   const requests = (participants || []).filter((participant) => String(participant.eventId) === String(eventItem.id));
   const totalParticipants = requests.reduce((total, participant) => total + Number(participant.participantCount || 1), 0);
   const pendingCount = requests.filter((item) => !item.status || item.status === 'pending').length;
   const acceptedCount = requests.filter((item) => item.status === 'accepted').length;
   const rejectedCount = requests.filter((item) => item.status === 'rejected').length;
+  const filteredRequests =
+    filter === 'all'
+      ? requests
+      : requests.filter((item) => (item.status || 'pending') === filter);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -1675,7 +1711,7 @@ function EventParticipantModal({ participants, eventItem, busy, onStatusChange, 
         role="dialog"
         aria-modal="true"
         aria-label={`Participants for ${eventItem.title}`}
-        className="flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] text-[#1e2430] shadow-2xl"
+        className="flex min-h-[62vh] max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-[#F8FAFC] text-[#1e2430] shadow-2xl"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-4">
           <div className="min-w-0">
@@ -1704,16 +1740,28 @@ function EventParticipantModal({ participants, eventItem, busy, onStatusChange, 
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 bg-slate-50 px-6 py-2.5 text-[11px] font-bold">
-          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">{pendingCount} pending</span>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">{acceptedCount} accepted</span>
-          <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-800">{rejectedCount} rejected</span>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 bg-slate-50 px-6 py-3 text-[11px] font-bold">
+          {[
+            { id: 'all', label: `All (${requests.length})`, activeClass: 'bg-[#22409A] text-white ring-2 ring-[#22409A]/25', idleClass: 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300' },
+            { id: 'pending', label: `${pendingCount} pending`, activeClass: 'bg-amber-600 text-white ring-2 ring-amber-200', idleClass: 'bg-amber-100 text-amber-800 hover:bg-amber-200/80' },
+            { id: 'accepted', label: `${acceptedCount} accepted`, activeClass: 'bg-emerald-600 text-white ring-2 ring-emerald-200', idleClass: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/80' },
+            { id: 'rejected', label: `${rejectedCount} rejected`, activeClass: 'bg-rose-600 text-white ring-2 ring-rose-200', idleClass: 'bg-rose-100 text-rose-800 hover:bg-rose-200/80' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`rounded-full px-3 py-1 transition ${filter === tab.id ? tab.activeClass : tab.idleClass}`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          {requests.length ? (
-            <div className="space-y-2.5">
-          {requests.map((participant) => (
+        <div className="min-h-0 flex-1 overflow-y-auto p-6">
+          {filteredRequests.length ? (
+            <div className="space-y-3">
+          {filteredRequests.map((participant) => (
             <div key={participant.id} className="flex flex-col gap-3 rounded-xl border border-blue-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-slate-900">{participant.name}</p>
@@ -1727,21 +1775,25 @@ function EventParticipantModal({ participants, eventItem, busy, onStatusChange, 
                   <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-slate-700">{participant.message}</p>
                 )}
               </div>
-              <label className="flex shrink-0 items-center gap-2 text-xs font-bold text-slate-700">
-                <select
-                  aria-label={`Decision for ${participant.name}`}
+              <div className="flex shrink-0 items-center gap-2">
+                <PrettySelect
+                  ariaLabel={`Decision for ${participant.name}`}
                   value={participant.status || 'pending'}
                   disabled={busy}
-                  onChange={(event) => onStatusChange(participant, event.target.value.replace(/-resend$/, ''))}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#2449A3] focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
-                >
-                  <option value="pending">Pending</option>
-                  <option value="accepted">Accept</option>
-                  <option value="rejected">Reject</option>
-                  {participant.status === 'accepted' && <option value="accepted-resend">Resend acceptance email</option>}
-                  {participant.status === 'rejected' && <option value="rejected-resend">Resend rejection email</option>}
-                </select>
-              </label>
+                  options={[
+                    { value: 'pending', label: 'Pending' },
+                    { value: 'accepted', label: 'Accept' },
+                    { value: 'rejected', label: 'Reject' },
+                    ...(participant.status === 'accepted'
+                      ? [{ value: 'accepted-resend', label: 'Resend acceptance email' }]
+                      : []),
+                    ...(participant.status === 'rejected'
+                      ? [{ value: 'rejected-resend', label: 'Resend rejection email' }]
+                      : []),
+                  ]}
+                  onChange={(nextVal) => onStatusChange(participant, nextVal.replace(/-resend$/, ''))}
+                />
+              </div>
             </div>
           ))}
         </div>

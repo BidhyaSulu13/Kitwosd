@@ -16,7 +16,7 @@ import { requireAdmin } from './middleware/requireAdmin.js';
 
 const PORT = Number(process.env.PORT || 4000);
 const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
-const MAX_BODY_BYTES = 12 * 1024 * 1024;
+const MAX_BODY_BYTES = 70 * 1024 * 1024;
 const secureCookies = process.env.NODE_ENV === 'production';
 
 function send(response, result) {
@@ -42,7 +42,7 @@ function readBody(request) {
       if (!tooLarge) chunks.push(chunk);
     });
     request.on('end', () => {
-      if (tooLarge) return reject(Object.assign(new Error('Request body is too large. Image uploads must be 8 MB or smaller.'), { status: 413 }));
+      if (tooLarge) return reject(Object.assign(new Error('Request body is too large. Image uploads must be 50 MB or smaller.'), { status: 413 }));
       if (!chunks.length) return resolve({});
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));

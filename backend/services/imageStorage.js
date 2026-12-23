@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const BACKEND_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const UPLOADS_DIR = path.resolve(BACKEND_DIR, '../uploads');
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
 const IMAGE_TYPES = new Map([
   ['image/png', 'png'],
   ['image/jpeg', 'jpg'],
@@ -24,7 +24,7 @@ async function saveDataImage(value) {
 
   const image = Buffer.from(encoded, 'base64');
   if (!image.length || image.length > MAX_IMAGE_BYTES) {
-    throw Object.assign(new Error('Each uploaded image must be 8 MB or smaller.'), { status: 413 });
+    throw Object.assign(new Error('Each uploaded file must be 50 MB or smaller.'), { status: 413 });
   }
 
   await mkdir(UPLOADS_DIR, { recursive: true });

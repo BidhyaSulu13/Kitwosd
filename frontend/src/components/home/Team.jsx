@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ABOUT_SUMMARIES, TEAM_MEMBERS } from '../../data/kitwosd';
+import { useContentSnapshot } from '../../admin/contentStore';
 import { EASE_OUT, prefersReducedMotion, useEmbersReveal } from '../../utils/embers';
 import { SectionHeader } from '../SharedUI';
 
@@ -110,6 +111,7 @@ const FLOOR_SHADOW_STYLE = {
 const CARD_BASE_STYLE = {
   left: '50%',
   top: '43%',
+  opacity: 0,
   backfaceVisibility: 'hidden',
   willChange: 'transform, filter, opacity',
 };
@@ -118,6 +120,8 @@ const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 
 // Team section with a continuous draggable portrait carousel and auto-advance.
 export default function Team() {
+  const content = useContentSnapshot();
+  const teamCount = Array.isArray(content.team) && content.team.length ? content.team.length : TEAM_MEMBERS.length;
   const sectionRef = useEmbersReveal();
   const stageRef = useRef(null);
   const floorShadowRef = useRef(null);
@@ -350,6 +354,13 @@ export default function Team() {
     },
     [startMove]
   );
+
+  // Synchronously size and position all cards before paint whenever team members load or change
+  useLayoutEffect(() => {
+    cardRefs.current.length = teamCount;
+    measureStage();
+    renderFrame();
+  }, [teamCount, measureStage, renderFrame]);
 
   // Set up resize, tab visibility, and reduced-motion listeners
   useEffect(() => {
@@ -745,6 +756,69 @@ export default function Team() {
                   ))}
                 </motion.div>
               </AnimatePresence>
+              {activeMember?.socials && Object.values(activeMember.socials).some((u) => typeof u === 'string' && u.trim()) && (
+                <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                  {activeMember.socials.github?.trim() && (
+                    <a
+                      href={activeMember.socials.github.trim()}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${activeMember.name} on GitHub`}
+                      title="GitHub"
+                      className="grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[#0F172A] transition hover:border-[#22409A] hover:bg-[#22409A] hover:text-white"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.35 9.35 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
+                      </svg>
+                    </a>
+                  )}
+                  {activeMember.socials.linkedin?.trim() && (
+                    <a
+                      href={activeMember.socials.linkedin.trim()}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${activeMember.name} on LinkedIn`}
+                      title="LinkedIn"
+                      className="grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[#0F172A] transition hover:border-[#0A66C2] hover:bg-[#0A66C2] hover:text-white"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                      </svg>
+                    </a>
+                  )}
+                  {activeMember.socials.website?.trim() && (
+                    <a
+                      href={activeMember.socials.website.trim()}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${activeMember.name}'s website`}
+                      title="Website"
+                      className="grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[#0F172A] transition hover:border-[#22409A] hover:bg-[#22409A] hover:text-white"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18" />
+                      </svg>
+                    </a>
+                  )}
+                  {activeMember.socials.instagram?.trim() && (
+                    <a
+                      href={activeMember.socials.instagram.trim()}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${activeMember.name} on Instagram`}
+                      title="Instagram"
+                      className="grid h-7 w-7 place-items-center rounded-full border border-slate-200 bg-slate-50 text-[#0F172A] transition hover:border-[#E1306C] hover:bg-[#E1306C] hover:text-white"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </section>
 
