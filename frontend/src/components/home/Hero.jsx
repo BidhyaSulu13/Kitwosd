@@ -14,12 +14,13 @@ const HERO_CAPTIONS = [
 
 const HERO_BRAND_LETTERS = ['K', 'I', 'T', 'W', 'O', 'S', 'D'];
 const HERO_CAPTION_WINGS = [HERO_CAPTIONS.slice(0, 2), HERO_CAPTIONS.slice(2, 4)];
+let hasPlayedHeroIntro = false;
 
 // Two-state hero section: State 1 shows the intro video ribbon and welcome headline; scrolling down opens State 2 with the studio overview.
 function Hero({ onSelectSection }) {
   // 'pre' | 'h1' | 'transitioning' | 's2'
-  const [phase, setPhase] = useState('pre');
-  const [heroSettled, setHeroSettled] = useState(() => prefersReducedMotion());
+  const [phase, setPhase] = useState(() => (hasPlayedHeroIntro || prefersReducedMotion() ? 'h1' : 'pre'));
+  const [heroSettled, setHeroSettled] = useState(() => hasPlayedHeroIntro || prefersReducedMotion());
 
   const stageRef = useRef(null);
   const plateH1Ref = useRef(null);
@@ -429,11 +430,15 @@ function Hero({ onSelectSection }) {
       return (k + (target - timeAtC[k]) / spanT) / CURVE_STEPS;
     };
 
+    const skipIntro = reduced || hasPlayedHeroIntro;
+
     const startIntro = () => {
       if (started) return;
       started = true;
+      hasPlayedHeroIntro = true;
       setPhase('h1');
-      if (reduced) {
+      if (skipIntro) {
+        setHeroSettled(true);
         ribbonTargetRef.current = 1;
         ribbonExitRef.current = 1;
         if (welcomeRef.current) {
@@ -506,7 +511,7 @@ function Hero({ onSelectSection }) {
       lastNow = now;
       let settled = false;
 
-      if (started && !reduced && inView && !document.hidden && stateRef.current === 'h1') {
+      if (started && !skipIntro && inView && !document.hidden && stateRef.current === 'h1') {
         cycleSec = Math.min(TOTAL_INTRO_SEC, cycleSec + dt);
         const ribbonT = Math.min(1, cycleSec / FORWARD_SEC);
         ribbonTargetRef.current =
@@ -653,7 +658,7 @@ function Hero({ onSelectSection }) {
       rafId = settled ? null : requestAnimationFrame(tick);
     };
 
-    if (!reduced) {
+    if (!skipIntro) {
       rafId = requestAnimationFrame(tick);
     }
 
@@ -1231,8 +1236,26 @@ function Hero({ onSelectSection }) {
               >
                 <button
                   type="button"
-                  onClick={() => onSelectSection?.('team')}
-                  className="group relative block w-full overflow-hidden rounded-xl bg-white/75 px-3.5 py-2.5 text-left shadow-[0_8px_24px_-16px_rgba(15,23,42,0.2)] backdrop-blur-md transition-all hover:-translate-x-1 hover:bg-white/95"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const teamEl = document.getElementById('about');
+                    if (!teamEl) {
+                      onSelectSection?.('team');
+                      return;
+                    }
+                    const startY = window.scrollY;
+                    const duration = 680;
+                    const startTime = performance.now();
+                    const stepScroll = (now) => {
+                      const t = Math.min(1, (now - startTime) / duration);
+                      const ease = 1 - (1 - t) ** 3;
+                      const targetY = Math.max(0, teamEl.getBoundingClientRect().top + window.scrollY - 84);
+                      window.scrollTo({ top: startY + (targetY - startY) * ease, behavior: 'instant' });
+                      if (t < 1) requestAnimationFrame(stepScroll);
+                    };
+                    requestAnimationFrame(stepScroll);
+                  }}
+                  className="group relative block w-full overflow-hidden rounded-xl bg-white/75 px-3.5 py-2.5 text-left shadow-[0_8px_24px_-16px_rgba(15,23,42,0.2)] backdrop-blur-md transition-colors hover:bg-white/95"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-baseline gap-2.5">

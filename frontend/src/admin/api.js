@@ -1,15 +1,20 @@
 const API_BASE = '/api';
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
-    credentials: 'include',
-    cache: 'no-store',
-    ...options,
-    headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...options.headers,
-    },
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      credentials: 'include',
+      cache: 'no-store',
+      ...options,
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new Error('Could not reach the server. Please check your connection and try again.');
+  }
   const data = await response.json().catch(() => ({}));
   if (
     response.status === 401 &&
@@ -19,7 +24,7 @@ async function request(path, options = {}) {
   ) {
     window.dispatchEvent(new CustomEvent('kitwosd:session-expired'));
   }
-  if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+  if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
   return data;
 }
 

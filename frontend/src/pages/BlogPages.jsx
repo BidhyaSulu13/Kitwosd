@@ -1,7 +1,25 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ARTICLES } from '../data/kitwosd';
+import { useContentSnapshot } from '../admin/contentStore';
 import BlogExperience from '../components/blog/BlogList';
 import { ArrowRight } from '../components/SharedUI';
+
+function upsertMeta(selector, attrName, attrValue, content) {
+  let el = document.head.querySelector(selector);
+  const created = !el;
+  const previous = el?.getAttribute('content') ?? null;
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+  return () => {
+    if (created) el.remove();
+    else if (previous !== null) el.setAttribute('content', previous);
+  };
+}
 
 export function BlogPage() {
   return <BlogExperience />;
@@ -9,7 +27,34 @@ export function BlogPage() {
 
 export function BlogArticlePage() {
   const { articleId } = useParams();
-  const article = ARTICLES.find((item) => item.id === articleId);
+  const content = useContentSnapshot();
+  const list = Array.isArray(content.blog) && content.blog.length ? content.blog : ARTICLES;
+  const article = list.find((item) => item.id === articleId);
+
+  useEffect(() => {
+    if (!article) return undefined;
+    const prevTitle = document.title;
+    const imageUrl = article.image
+      ? new URL(article.image, window.location.origin).href
+      : `${window.location.origin}/logo.png`;
+
+    document.title = `${article.title} — Kitwosd`;
+    const cleanups = [
+      upsertMeta('meta[property="og:type"]', 'property', 'og:type', 'article'),
+      upsertMeta('meta[property="og:title"]', 'property', 'og:title', article.title),
+      upsertMeta('meta[property="og:description"]', 'property', 'og:description', article.excerpt || ''),
+      upsertMeta('meta[property="og:image"]', 'property', 'og:image', imageUrl),
+      upsertMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image'),
+      upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', article.title),
+      upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', article.excerpt || ''),
+      upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl),
+    ];
+
+    return () => {
+      document.title = prevTitle;
+      cleanups.forEach((fn) => fn());
+    };
+  }, [article]);
 
   if (!article) {
     return (
@@ -100,13 +145,6 @@ export function BlogArticlePage() {
             >
               <ArrowRight className="h-4 w-4 rotate-180" />
               More articles
-            </Link>
-            <Link
-              to="/contact"
-              className="font-display inline-flex items-center gap-2 rounded-xl bg-[#23469B] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(35,70,155,0.65)] transition hover:-translate-y-0.5 hover:bg-[#1B397F]"
-            >
-              Talk with our team
-              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

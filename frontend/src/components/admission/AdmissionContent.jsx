@@ -472,7 +472,7 @@ export default function AdmissionPage() {
     const nextErrors = {};
 
     if (!name.trim()) {
-      nextErrors.name = 'Name is required.';
+      nextErrors.name = 'Please enter your full name.';
     }
     const cleanPhone = phone.trim();
     const phoneDigits = cleanPhone.replace(/\D/g, '');
@@ -484,16 +484,16 @@ export default function AdmissionPage() {
       /^\+?[\d\s\-()]+$/.test(cleanPhone) && /^(98[012456]|97[0456])\d{7}$/.test(nepalLocalDigits);
 
     if (!cleanPhone) {
-      nextErrors.phone = 'WhatsApp number is required.';
+      nextErrors.phone = 'Please enter your WhatsApp number.';
     } else if (!isValidPhone) {
-      nextErrors.phone = 'Please enter a valid NTC or Ncell WhatsApp number (e.g. +977 98XXXXXXXX).';
+      nextErrors.phone = 'Please enter a valid 10-digit Nepal WhatsApp number (NTC or Ncell, e.g. 98XXXXXXXX).';
     }
 
     const cleanEmail = email.trim();
     if (!cleanEmail) {
-      nextErrors.email = 'Email address is required.';
+      nextErrors.email = 'Please enter your email address.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      nextErrors.email = 'Please enter a valid email address.';
+      nextErrors.email = 'That doesn’t look like a valid email address. Please check and try again.';
     }
 
     const resolvedCourse =

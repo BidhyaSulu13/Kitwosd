@@ -42,12 +42,12 @@ function readBody(request) {
       if (!tooLarge) chunks.push(chunk);
     });
     request.on('end', () => {
-      if (tooLarge) return reject(Object.assign(new Error('Request body is too large. Image uploads must be 50 MB or smaller.'), { status: 413 }));
+      if (tooLarge) return reject(Object.assign(new Error('That file is too large. Please upload a file under 50 MB.'), { status: 413 }));
       if (!chunks.length) return resolve({});
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
       } catch {
-        reject(Object.assign(new Error('Request body must be valid JSON.'), { status: 400 }));
+        reject(Object.assign(new Error('Something went wrong with your request. Please refresh and try again.'), { status: 400 }));
       }
     });
     request.on('error', reject);
@@ -111,7 +111,7 @@ const server = createServer(async (request, response) => {
       }
       const upstream = await fetch(parsed.toString(), { signal: AbortSignal.timeout(8000) });
       if (!upstream.ok) {
-        send(response, { status: 502, body: { error: 'Could not fetch upstream image.' } });
+        send(response, { status: 502, body: { error: 'Could not load that image. Try uploading it directly instead.' } });
         return;
       }
       const contentType = upstream.headers.get('content-type') || 'image/png';
@@ -124,7 +124,7 @@ const server = createServer(async (request, response) => {
       });
       response.end(buffer);
     } catch {
-      send(response, { status: 502, body: { error: 'Could not proxy image.' } });
+      send(response, { status: 502, body: { error: 'Could not load that image. Try uploading it directly instead.' } });
     }
     return;
   }
@@ -148,9 +148,9 @@ const server = createServer(async (request, response) => {
       || await handleAdmissionRoute(request, url, body)
       || await handleNewsletterRoute(request, url, body)
       || await handleContentRoute(request, url, body);
-    send(response, result || { status: 404, body: { error: 'API route was not found.' } });
+    send(response, result || { status: 404, body: { error: 'We could not find what you were looking for.' } });
   } catch (error) {
-    send(response, { status: error.status || 500, body: { error: error.status ? error.message : 'The server could not complete the request.' } });
+    send(response, { status: error.status || 500, body: { error: error.status ? error.message : 'Something went wrong on our end. Please try again in a moment.' } });
     if (!error.status) console.error(error);
   }
 });

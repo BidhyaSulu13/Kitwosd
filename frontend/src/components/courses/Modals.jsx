@@ -378,7 +378,10 @@ export function CourseInquiryModal({ course, onClose }) {
       }
       setSubmitted(true);
     } catch (err) {
-      setError(err.message || 'Could not send enquiry.');
+      const msg = /failed to fetch|network/i.test(err?.message || '')
+        ? 'Could not reach the server. Please check your internet connection and try again.'
+        : err?.message || 'Could not send your enquiry. Please try again.';
+      setError(msg);
     } finally {
       setBusy(false);
     }

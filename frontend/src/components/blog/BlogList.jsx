@@ -224,9 +224,8 @@ export default function BlogExperience() {
             key="journal-ring"
             initial={{ x: reducedMotion ? 0 : '-100%' }}
             animate={{ x: '0%' }}
-            transition={{ duration: reducedMotion ? 0.01 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-            style={{ willChange: 'transform' }}
             transition={{ duration: reducedMotion ? 0.01 : 0.85, ease: EASE }}
+            style={{ willChange: 'transform' }}
             className="relative flex min-h-[calc(100svh-var(--header-h))] items-center overflow-hidden px-5 pb-3 pt-10 sm:px-8 sm:pb-8 sm:pt-16 lg:px-12 [@media(max-height:520px)]:pb-1 [@media(max-height:520px)]:pt-2"
           >
             <div
@@ -497,7 +496,8 @@ export default function BlogExperience() {
               {archiveArticles.map((article) => (
                 <article
                   key={article.id}
-                  className="group overflow-hidden rounded-2xl border border-[#E4EAF2] bg-[#F8FAFC] transition duration-300 hover:-translate-y-1 hover:border-[#C8D6EC] hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.35)]"
+                  onClick={(event) => openArticle(article, event.currentTarget)}
+                  className="group cursor-pointer overflow-hidden rounded-2xl border border-[#E4EAF2] bg-[#F8FAFC] transition duration-300 hover:-translate-y-1 hover:border-[#C8D6EC] hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.35)]"
                 >
                   <div className="h-44 overflow-hidden bg-[#E4EAF2]">
                     <img
@@ -522,6 +522,7 @@ export default function BlogExperience() {
                       to={`/blog/${article.id}`}
                       onClick={(event) => {
                         event.preventDefault();
+                        event.stopPropagation();
                         openArticle(article, event.currentTarget);
                       }}
                       className="font-display mt-5 inline-flex items-center gap-2 rounded-md text-xs font-semibold text-[#23469B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D91D9]"

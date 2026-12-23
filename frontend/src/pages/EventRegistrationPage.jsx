@@ -40,7 +40,10 @@ export default function EventRegistrationModal({ event, onClose }) {
       if (!response.ok) throw new Error(result.error || 'Unable to send your request.');
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      const msg = /failed to fetch|network/i.test(err?.message || '')
+        ? 'Could not reach the server. Please check your internet connection and try again.'
+        : err?.message || 'Unable to send your request. Please try again.';
+      setError(msg);
     } finally {
       setBusy(false);
     }

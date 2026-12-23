@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ARTICLES } from '../../data/kitwosd';
 import { useEmbersReveal } from '../../utils/embers';
@@ -427,7 +427,6 @@ function PolaroidLineCarousel({
 export default function Articles() {
   const navigate = useNavigate();
   const sectionRef = useEmbersReveal();
-  const [activeIndex, setActiveIndex] = useState(0);
 
   const slides = useMemo(
     () =>
@@ -461,11 +460,7 @@ export default function Articles() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              const target = ARTICLES[activeIndex] || ARTICLES[0];
-              if (target?.id) navigate(`/blog/${target.id}`);
-              else navigate('/blog');
-            }}
+            onClick={() => navigate('/blog')}
             className="inline-flex w-fit self-start shrink-0 items-center gap-2 rounded-xl bg-[#2449A3] px-5 py-2.5 font-display text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(36,73,163,0.45)] transition hover:bg-[#1b3d8e] sm:self-auto"
           >
             <span>Read article</span>
@@ -481,7 +476,6 @@ export default function Articles() {
             background="#F4F7FC"
             ink="#0F172A"
             string="#94A3B8"
-            onChange={setActiveIndex}
             ariaLabel="Latest news and articles"
           />
         </div>

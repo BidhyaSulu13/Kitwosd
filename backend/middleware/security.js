@@ -82,7 +82,7 @@ export function verifyRequestOrigin(request, allowedOrigin) {
   if (origin && origin !== allowedOrigin) {
     return {
       status: 403,
-      body: { error: 'Origin not allowed.' },
+      body: { error: 'This request was blocked for security reasons. Please refresh the page and try again.' },
     };
   }
   return null;

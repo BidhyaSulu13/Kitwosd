@@ -121,7 +121,7 @@ const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 // Team section with a continuous draggable portrait carousel and auto-advance.
 export default function Team() {
   const content = useContentSnapshot();
-  const teamCount = Array.isArray(content.team) && content.team.length ? content.team.length : TEAM_MEMBERS.length;
+  const members = Array.isArray(content.team) && content.team.length ? content.team : TEAM_MEMBERS;
   const sectionRef = useEmbersReveal();
   const stageRef = useRef(null);
   const floorShadowRef = useRef(null);
@@ -357,10 +357,10 @@ export default function Team() {
 
   // Synchronously size and position all cards before paint whenever team members load or change
   useLayoutEffect(() => {
-    cardRefs.current.length = teamCount;
+    cardRefs.current.length = members.length;
     measureStage();
     renderFrame();
-  }, [teamCount, measureStage, renderFrame]);
+  }, [members, measureStage, renderFrame]);
 
   // Set up resize, tab visibility, and reduced-motion listeners
   useEffect(() => {
@@ -552,7 +552,7 @@ export default function Team() {
     }, 0);
   };
 
-  const activeMember = TEAM_MEMBERS[activeIndex] || TEAM_MEMBERS[0];
+  const activeMember = members[activeIndex] || members[0];
 
   return (
     <section
@@ -596,7 +596,7 @@ export default function Team() {
 
           {/* Team member cards */}
           <div className="absolute inset-0 z-[2]">
-            {TEAM_MEMBERS.map((member, idx) => (
+            {members.map((member, idx) => (
               <div
                 key={member.id}
                 ref={(el) => {
@@ -681,7 +681,7 @@ export default function Team() {
               </div>
 
               <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose team member">
-                {TEAM_MEMBERS.map((m, idx) => {
+                {members.map((m, idx) => {
                   const selected = idx === activeIndex;
                   return (
                     <motion.button

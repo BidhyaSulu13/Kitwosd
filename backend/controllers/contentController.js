@@ -16,17 +16,17 @@ export async function getPublicContent() {
 }
 
 export async function getCollection(request, collection) {
-  if (['inbox', 'admissions', 'subscribers', 'eventParticipants'].includes(collection) && !requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
+  if (['inbox', 'admissions', 'subscribers', 'eventParticipants'].includes(collection) && !requireAdmin(request)) return { status: 401, body: { error: 'Please sign in as an administrator to continue.' } };
   const content = await readCollection(collection);
   return content === undefined
-    ? { status: 404, body: { error: 'Content collection was not found.' } }
+    ? { status: 404, body: { error: 'This section could not be found.' } }
     : { status: 200, body: content };
 }
 
 export async function replaceCollection(request, collection, body) {
-  if (!requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
-  if (await readCollection(collection) === undefined) return { status: 404, body: { error: 'Content collection was not found.' } };
-  if (body === null || typeof body !== 'object') return { status: 400, body: { error: 'A JSON object or list is required.' } };
+  if (!requireAdmin(request)) return { status: 401, body: { error: 'Please sign in as an administrator to continue.' } };
+  if (await readCollection(collection) === undefined) return { status: 404, body: { error: 'This section could not be found.' } };
+  if (body === null || typeof body !== 'object') return { status: 400, body: { error: 'Please fill in the form details and try again.' } };
   let payload = body;
   if (collection === 'subscribers' && Array.isArray(body)) {
     const current = await readCollection(collection);
@@ -41,15 +41,15 @@ export async function replaceCollection(request, collection, body) {
 }
 
 export async function createItem(request, collection, body) {
-  if (!requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
+  if (!requireAdmin(request)) return { status: 401, body: { error: 'Please sign in as an administrator to continue.' } };
   const items = await readCollection(collection);
-  if (!Array.isArray(items)) return { status: 400, body: { error: 'This collection does not support item creation.' } };
-  if (collection === 'homeRibbon' && items.length >= 12) return { status: 400, body: { error: 'Homepage showcase is capped at 12 items.' } };
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, body: { error: 'A JSON content item is required.' } };
+  if (!Array.isArray(items)) return { status: 400, body: { error: 'New items cannot be added to this section.' } };
+  if (collection === 'homeRibbon' && items.length >= 12) return { status: 400, body: { error: 'Homepage showcase can hold at most 12 items.' } };
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, body: { error: 'Please fill in the item details and try again.' } };
   const itemToCreate = body.id
     ? body
     : { id: `${collection}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, ...body };
-  if (items.some((item) => String(item.id) === String(itemToCreate.id))) return { status: 409, body: { error: 'An item with this id already exists.' } };
+  if (items.some((item) => String(item.id) === String(itemToCreate.id))) return { status: 409, body: { error: 'An item with that ID already exists. Please use a different ID.' } };
   const next = [...items, itemToCreate];
   const savedItems = await saveCollection(collection, next);
   const savedItem = savedItems.find((item) => String(item.id) === String(itemToCreate.id));
@@ -60,12 +60,12 @@ export async function createItem(request, collection, body) {
 }
 
 export async function updateItem(request, collection, itemId, body) {
-  if (!requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
+  if (!requireAdmin(request)) return { status: 401, body: { error: 'Please sign in as an administrator to continue.' } };
   const items = await readCollection(collection);
-  if (!Array.isArray(items)) return { status: 400, body: { error: 'This collection does not support item editing.' } };
+  if (!Array.isArray(items)) return { status: 400, body: { error: 'Items in this section cannot be edited individually.' } };
   const index = items.findIndex((item) => String(item.id) === slug(itemId));
-  if (index < 0) return { status: 404, body: { error: 'Content item was not found.' } };
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, body: { error: 'A JSON content item is required.' } };
+  if (index < 0) return { status: 404, body: { error: 'That item could not be found — it may have already been removed.' } };
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, body: { error: 'Please fill in the item details and try again.' } };
   const itemToSave = collection === 'eventParticipants'
     ? { ...items[index], status: ['pending', 'accepted', 'rejected'].includes(body.status) ? body.status : items[index].status }
     : collection === 'subscribers'
@@ -114,11 +114,11 @@ export async function createEventParticipant(body) {
 }
 
 export async function deleteItem(request, collection, itemId) {
-  if (!requireAdmin(request)) return { status: 401, body: { error: 'Administrator login required.' } };
+  if (!requireAdmin(request)) return { status: 401, body: { error: 'Please sign in as an administrator to continue.' } };
   const items = await readCollection(collection);
-  if (!Array.isArray(items)) return { status: 400, body: { error: 'This collection does not support item deletion.' } };
+  if (!Array.isArray(items)) return { status: 400, body: { error: 'Items in this section cannot be deleted.' } };
   const next = items.filter((item) => String(item.id) !== slug(itemId));
-  if (next.length === items.length) return { status: 404, body: { error: 'Content item was not found.' } };
+  if (next.length === items.length) return { status: 404, body: { error: 'That item could not be found — it may have already been removed.' } };
   await saveCollection(collection, next);
   return { status: 200, body: { deleted: true } };
 }
