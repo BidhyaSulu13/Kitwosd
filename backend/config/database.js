@@ -1,6 +1,12 @@
 
 import mysql from 'mysql2/promise';
 
+try {
+  process.loadEnvFile?.();
+} catch {
+  // .env is optional when environment variables are provided by cPanel/host
+}
+
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT || 3306),

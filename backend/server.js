@@ -1,4 +1,11 @@
-import { createServer } from 'node:http';
+import express from 'express';
+import cors from 'cors';
+
+try {
+  process.loadEnvFile?.();
+} catch {
+  // .env is optional when environment variables are provided by cPanel/host
+}
 import { handleAuthRoute } from './routes/authRoutes.js';
 import { handleContactRoute } from './routes/contactRoutes.js';
 import { handleAdmissionRoute } from './routes/admissionRoutes.js';
@@ -9,156 +16,174 @@ import {
   enforceRateLimits,
   verifyRequestOrigin,
 } from './middleware/security.js';
+import { requireAdmin } from './middleware/requireAdmin.js';
 import { initializeContentStore } from './services/contentStore.js';
 import { startEventReminderScheduler } from './services/newsletterService.js';
 import { readUploadedImage, uploadedImageType } from './services/imageStorage.js';
-import { requireAdmin } from './middleware/requireAdmin.js';
 
 const PORT = Number(process.env.PORT || 4000);
-const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
-const MAX_BODY_BYTES = 70 * 1024 * 1024;
 const secureCookies = process.env.NODE_ENV === 'production';
 
-function send(response, result) {
-  response.writeHead(result.status || 200, {
-    ...SECURITY_HEADERS,
-    ...result.headers,
-  });
-  response.end(typeof result.body === 'string' ? result.body : JSON.stringify(result.body ?? {}));
+const envOrigins = String(process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((item) => item.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = [
+  'https://kitwosd.com',
+  'https://www.kitwosd.com',
+  ...envOrigins,
+];
+
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+// CORS configuration
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
+// Security headers on all responses
+app.use((req, res, next) => {
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    res.setHeader(key, value);
+  }
+  next();
+});
+
+app.use(express.json({ limit: '70mb' }));
+
+// JSON body parse / payload-too-large error handler
+app.use((err, _req, res, next) => {
+  if (!err) return next();
+  if (err.type === 'entity.too.large' || err.status === 413) {
+    return res.status(413).json({ error: 'That file is too large. Please upload a file under 50 MB.' });
+  }
+  if (err instanceof SyntaxError && err.status === 400) {
+    return res.status(400).json({ error: 'Something went wrong with your request. Please refresh and try again.' });
+  }
+  return next(err);
+});
+
+function sendResult(res, result) {
+  const status = result.status || 200;
+  if (result.headers) {
+    for (const [key, value] of Object.entries(result.headers)) {
+      res.setHeader(key, value);
+    }
+  }
+  if (typeof result.body === 'string') {
+    res.status(status).send(result.body);
+  } else {
+    res.status(status).json(result.body ?? {});
+  }
 }
 
-function readBody(request) {
-  return new Promise((resolve, reject) => {
-    let size = 0;
-    const chunks = [];
-    let tooLarge = false;
-    request.on('data', (chunk) => {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        tooLarge = true;
-        chunks.length = 0;
-        return;
-      }
-      if (!tooLarge) chunks.push(chunk);
-    });
-    request.on('end', () => {
-      if (tooLarge) return reject(Object.assign(new Error('That file is too large. Please upload a file under 50 MB.'), { status: 413 }));
-      if (!chunks.length) return resolve({});
-      try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
-      } catch {
-        reject(Object.assign(new Error('Something went wrong with your request. Please refresh and try again.'), { status: 400 }));
-      }
-    });
-    request.on('error', reject);
-  });
-}
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({ ok: true, service: 'kitwosd-backend' });
+});
 
-const server = createServer(async (request, response) => {
-  const origin = request.headers.origin;
-  if (origin === allowedOrigin) {
-    response.setHeader('Access-Control-Allow-Origin', origin);
-    response.setHeader('Access-Control-Allow-Credentials', 'true');
-    response.setHeader('Vary', 'Origin');
-  }
-  response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (request.method === 'OPTIONS') {
-    response.writeHead(204);
-    response.end();
-    return;
-  }
-
-  const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
-  const uploadedImagePath = url.pathname.match(/^\/api\/uploads\/([^/]+)$/);
-  if (request.method === 'GET' && uploadedImagePath) {
-    try {
-      const image = await readUploadedImage(uploadedImagePath[1]);
-      if (!image) {
-        send(response, { status: 404, body: { error: 'Image not found.' } });
-        return;
-      }
-      response.writeHead(200, {
-        ...SECURITY_HEADERS,
-        'X-Frame-Options': 'SAMEORIGIN',
-        'Content-Security-Policy': "frame-ancestors 'self'",
-        'Content-Type': uploadedImageType(uploadedImagePath[1]),
-        'Content-Length': String(image.length),
-        'Cache-Control': 'public, max-age=31536000, immutable',
-      });
-      response.end(image);
-    } catch (error) {
-      send(response, { status: 500, body: { error: 'Could not read the uploaded image.' } });
-      console.error(error);
-    }
-    return;
-  }
-  if (url.pathname === '/api/health') {
-    send(response, { status: 200, body: { ok: true, service: 'kitwosd-backend' } });
-    return;
-  }
-  if (request.method === 'GET' && url.pathname === '/api/image-proxy') {
-    if (!requireAdmin(request)) {
-      send(response, { status: 401, body: { error: 'Administrator login required.' } });
-      return;
-    }
-    const target = url.searchParams.get('url') || '';
-    try {
-      const parsed = new URL(target);
-      if (!['http:', 'https:'].includes(parsed.protocol)) {
-        send(response, { status: 400, body: { error: 'Invalid image URL.' } });
-        return;
-      }
-      const upstream = await fetch(parsed.toString(), { signal: AbortSignal.timeout(8000) });
-      if (!upstream.ok) {
-        send(response, { status: 502, body: { error: 'Could not load that image. Try uploading it directly instead.' } });
-        return;
-      }
-      const contentType = upstream.headers.get('content-type') || 'image/png';
-      const buffer = Buffer.from(await upstream.arrayBuffer());
-      response.writeHead(200, {
-        ...SECURITY_HEADERS,
-        'Content-Type': contentType,
-        'Content-Length': String(buffer.length),
-        'Cache-Control': 'private, max-age=300',
-      });
-      response.end(buffer);
-    } catch {
-      send(response, { status: 502, body: { error: 'Could not load that image. Try uploading it directly instead.' } });
-    }
-    return;
-  }
-
+app.get('/api/uploads/:filename', async (req, res) => {
   try {
-    const originCheck = verifyRequestOrigin(request, allowedOrigin);
-    if (originCheck) {
-      send(response, originCheck);
-      return;
+    const fileBuffer = await readUploadedImage(req.params.filename);
+    if (!fileBuffer) {
+      return res.status(404).json({ error: 'File not found.' });
     }
-
-    const rateLimitResult = enforceRateLimits(request, url);
-    if (rateLimitResult) {
-      send(response, rateLimitResult);
-      return;
-    }
-
-    const body = ['POST', 'PUT', 'PATCH'].includes(request.method) ? await readBody(request) : {};
-    const result = await handleAuthRoute(request, url, body, secureCookies)
-      || await handleContactRoute(request, url, body)
-      || await handleAdmissionRoute(request, url, body)
-      || await handleNewsletterRoute(request, url, body)
-      || await handleContentRoute(request, url, body);
-    send(response, result || { status: 404, body: { error: 'We could not find what you were looking for.' } });
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+    res.setHeader('Content-Type', uploadedImageType(req.params.filename));
+    res.setHeader('Content-Length', String(fileBuffer.length));
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.status(200).end(fileBuffer);
   } catch (error) {
-    send(response, { status: error.status || 500, body: { error: error.status ? error.message : 'Something went wrong on our end. Please try again in a moment.' } });
-    if (!error.status) console.error(error);
+    console.error(error);
+    return res.status(500).json({ error: 'Could not read the uploaded file.' });
   }
 });
 
-const contentStore = await initializeContentStore();
-startEventReminderScheduler();
-server.listen(PORT, () => {
-  console.log(`Kitwosd API listening on http://localhost:${PORT}`);
-  console.log(`Content store: MySQL (${contentStore.databaseName})`);
-  console.log(`Admin login: ${process.env.ADMIN_EMAIL || 'kitwosditcenter@gmail.com'}`);
+app.get('/api/image-proxy', async (req, res) => {
+  if (!requireAdmin(req)) {
+    return res.status(401).json({ error: 'Please sign in as an administrator to continue.' });
+  }
+  const target = String(req.query.url || '');
+  try {
+    const parsed = new URL(target);
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      return res.status(400).json({ error: 'Invalid image URL.' });
+    }
+    const upstream = await fetch(parsed.toString(), { signal: AbortSignal.timeout(8000) });
+    if (!upstream.ok) {
+      return res.status(502).json({ error: 'Could not load that image. Try uploading it directly instead.' });
+    }
+    const contentType = upstream.headers.get('content-type') || 'image/png';
+    const buffer = Buffer.from(await upstream.arrayBuffer());
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Length', String(buffer.length));
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    return res.status(200).end(buffer);
+  } catch {
+    return res.status(502).json({ error: 'Could not load that image. Try uploading it directly instead.' });
+  }
 });
+
+// Existing API routes (auth, contact, admissions, newsletter, content)
+app.use('/api', async (req, res) => {
+  try {
+    const url = new URL(req.originalUrl, `http://${req.headers.host || 'localhost'}`);
+    const origin = String(req.headers.origin || '').replace(/\/+$/, '');
+    const activeOrigin = allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
+
+    const originCheck = verifyRequestOrigin(req, activeOrigin);
+    if (originCheck) return sendResult(res, originCheck);
+
+    const rateLimitResult = enforceRateLimits(req, url);
+    if (rateLimitResult) return sendResult(res, rateLimitResult);
+
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const result =
+      (await handleAuthRoute(req, url, body, secureCookies)) ||
+      (await handleContactRoute(req, url, body)) ||
+      (await handleAdmissionRoute(req, url, body)) ||
+      (await handleNewsletterRoute(req, url, body)) ||
+      (await handleContentRoute(req, url, body));
+
+    return sendResult(res, result || { status: 404, body: { error: 'We could not find what you were looking for.' } });
+  } catch (error) {
+    if (!error.status) console.error(error);
+    return res.status(error.status || 500).json({
+      error: error.status ? error.message : 'Something went wrong on our end. Please try again in a moment.',
+    });
+  }
+});
+
+let server = null;
+
+async function startServer() {
+  const contentStore = await initializeContentStore();
+  startEventReminderScheduler();
+
+  server = app.listen(PORT, () => {
+    console.log(`Kitwosd API listening on http://localhost:${PORT}`);
+    console.log(`Content store: MySQL (${contentStore.databaseName})`);
+    console.log(`Allowed origins: ${allowedOrigins.join(', ')}`);
+  });
+}
+
+startServer().catch((error) => {
+  console.error('Failed to start Kitwosd API:', error);
+  process.exit(1);
+});
+
+const shutdown = () => {
+  if (server) {
+    server.close(() => process.exit(0));
+  } else {
+    process.exit(0);
+  }
+};
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

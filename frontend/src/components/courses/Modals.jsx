@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight } from '../SharedUI';
 import { useDialogBehavior } from '../../utils/hooks';
+import { API_BASE } from '../../admin/api';
 
 async function downloadSyllabusPdf(course, weeks) {
   const clean = (value) => String(value)
@@ -359,7 +360,7 @@ export function CourseInquiryModal({ course, onClose }) {
     const formattedPhone = phone.startsWith('+977') ? phone : `+977 ${phone.replace(/^977/, '')}`;
 
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch(`${API_BASE}/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

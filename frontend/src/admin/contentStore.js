@@ -18,7 +18,7 @@ import { COURSE_DETAILS } from '../data/courseDetails';
 import { EVENTS, EVENT_GALLERIES, EVENT_PHOTOS } from '../data/events';
 import { RIBBON_CARDS } from '../data/homepage';
 import { ADMISSION_CONTENT } from '../data/admission';
-import { api } from './api';
+import { api, API_BASE, API_ORIGIN } from './api';
 
 const initial = {
   settings: SITE_INFO,
@@ -50,6 +50,15 @@ let loading = false;
 let loadError = '';
 const listeners = new Set();
 const clone = (value) => JSON.parse(JSON.stringify(value));
+const resolveUploadUrls = (value) => {
+  if (!API_ORIGIN) return value;
+  if (typeof value === 'string') {
+    return value.startsWith('/api/uploads/') ? `${API_ORIGIN}${value}` : value;
+  }
+  if (Array.isArray(value)) return value.map(resolveUploadUrls);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, resolveUploadUrls(entry)]));
+};
 const withoutEyebrows = (value) => {
   if (Array.isArray(value)) return value.map(withoutEyebrows);
   if (!value || typeof value !== 'object') return value;
@@ -115,7 +124,7 @@ export async function loadPublicContent() {
   loadError = '';
   emit();
   try {
-    const serverContent = await api.getContent();
+    const serverContent = resolveUploadUrls(await api.getContent());
     snapshot = { ...initial, ...serverContent, aboutPage: withoutEyebrows(serverContent.aboutPage || serverContent.about?.page || initial.aboutPage) };
     applyContent(snapshot);
   } catch (error) {
@@ -127,7 +136,9 @@ export async function loadPublicContent() {
 }
 
 export async function loadAdminContent() {
-  const [content, inbox, admissions, subscribers, eventParticipants] = await Promise.all([api.getContent(), api.getInbox(), api.getAdmissions(), api.getSubscribers(), api.getEventParticipants()]);
+  const [rawContent, inbox, rawAdmissions, subscribers, eventParticipants] = await Promise.all([api.getContent(), api.getInbox(), api.getAdmissions(), api.getSubscribers(), api.getEventParticipants()]);
+  const content = resolveUploadUrls(rawContent);
+  const admissions = resolveUploadUrls(rawAdmissions);
   snapshot = { ...initial, ...content, aboutPage: withoutEyebrows(content.aboutPage || content.about?.page || initial.aboutPage), inbox, admissions, subscribers, eventParticipants };
   applyContent(snapshot);
   emit();
@@ -162,7 +173,7 @@ export async function removeArrayItem(name, index) {
 
 export async function addContactInquiry(inquiry) {
   // The contact endpoint validates and stores this as an inbox record.
-  return fetch('/api/contact', {
+  return fetch(`${API_BASE}/contact`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
@@ -174,7 +185,7 @@ export async function addContactInquiry(inquiry) {
 }
 
 export async function addAdmissionApplication(application) {
-  const response = await fetch('/api/admissions', {
+  const response = await fetch(`${API_BASE}/admissions`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },

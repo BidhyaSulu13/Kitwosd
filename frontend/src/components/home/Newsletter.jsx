@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { useGSAP } from '@gsap/react';
 import { MailCheck, RotateCw } from 'lucide-react';
+import { API_BASE } from '../../admin/api';
 import { useEmbersReveal } from '../../utils/embers';
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin);
@@ -13,7 +14,7 @@ const COLORS = ['#38BDF8', '#7DD3FC', '#BAE6FD', '#60A5FA', '#ffffff'];
 const GRADIENT = 'linear-gradient(110deg,#ffffff 0%,#e0f2fe 45%,#bae6fd 70%,#ffffff 100%)';
 
 async function subscribeEmail(email) {
-  const response = await fetch('/api/newsletter/subscribe', {
+  const response = await fetch(`${API_BASE}/newsletter/subscribe`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email }),

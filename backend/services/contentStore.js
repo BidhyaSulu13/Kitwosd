@@ -191,6 +191,42 @@ export async function initializeContentStore() {
   const databaseName = rows[0]?.databaseName;
   if (!databaseName) throw new Error('MySQL connection did not select a database. Check DB_NAME.');
 
+  await pool.query(`CREATE TABLE IF NOT EXISTS site_content (
+    collection_key VARCHAR(64) NOT NULL PRIMARY KEY,
+    content LONGTEXT NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+
+  await pool.query(`CREATE TABLE IF NOT EXISTS inbox (
+    id VARCHAR(96) NOT NULL PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    email VARCHAR(320) NOT NULL,
+    phone VARCHAR(64) NULL,
+    service VARCHAR(160) NULL,
+    message TEXT NOT NULL,
+    attachment_name VARCHAR(255) NULL,
+    created_at DATETIME NOT NULL,
+    status VARCHAR(24) NOT NULL DEFAULT 'new',
+    INDEX idx_inbox_created_at (created_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+
+  await pool.query(`CREATE TABLE IF NOT EXISTS admissions (
+    id VARCHAR(96) NOT NULL PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    phone VARCHAR(64) NOT NULL,
+    email VARCHAR(320) NULL,
+    courses TEXT NOT NULL,
+    shift VARCHAR(64) NOT NULL,
+    mode VARCHAR(64) NOT NULL,
+    receipt_format VARCHAR(64) NULL,
+    receipt_file_name VARCHAR(255) NULL,
+    receipt_file_size INT UNSIGNED NOT NULL DEFAULT 0,
+    receipt_image TEXT NULL,
+    submitted_at DATETIME NOT NULL,
+    status VARCHAR(24) NOT NULL DEFAULT 'pending',
+    INDEX idx_admissions_submitted_at (submitted_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+
   try {
     await pool.query('ALTER TABLE admissions ADD COLUMN receipt_image TEXT NULL AFTER receipt_file_size');
   } catch (error) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate, Link, useNavigate } from 'react-router-dom';
-import { api } from '../../admin/api';
+import { api, API_BASE } from '../../admin/api';
 import {
   loadAdminContent,
   saveArrayItem,
@@ -116,7 +116,7 @@ function extractBrandPaletteFromLogo(src, allowProxy = true) {
     };
     img.onerror = () => {
       if (allowProxy && /^https?:\/\//i.test(src)) {
-        extractBrandPaletteFromLogo(`/api/image-proxy?url=${encodeURIComponent(src)}`, false)
+        extractBrandPaletteFromLogo(`${API_BASE}/image-proxy?url=${encodeURIComponent(src)}`, false)
           .then(resolve)
           .catch(reject);
       } else {

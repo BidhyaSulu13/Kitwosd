@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
+import { API_BASE } from '../admin/api';
 
 export default function EventRegistrationModal({ event, onClose }) {
   const closeRef = useRef(null);
@@ -31,7 +32,7 @@ export default function EventRegistrationModal({ event, onClose }) {
     }
     setBusy(true);
     try {
-      const response = await fetch('/api/event-participants', {
+      const response = await fetch(`${API_BASE}/event-participants`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, phone: `+977${form.phone}`, eventId: event.id }),

@@ -1,0 +1,2609 @@
+{
+  "settings": {
+    "brand": "Kitwosd",
+    "logo": "/logo.png",
+    "address": "Kitwosd IT Support Center, near NMB Bank, Lalitpur 44700",
+    "addressHover": "Open Kitwosd Location in Google Maps",
+    "mapUrl": "https://maps.google.com/?q=Kitwosd+IT+Support+Center+Lalitpur",
+    "email": "info@kitwosd.com",
+    "phoneDisplay": "+977 9801095004",
+    "phoneHref": "tel:+9779801095004"
+  },
+  "navigation": [
+    {
+      "id": "home",
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "id": "services",
+      "label": "Services",
+      "href": "/services",
+      "panel": {
+        "heading": "Services we provide",
+        "summary": "Websites, mobile apps, digital marketing, practical IT training, and technology guidance for businesses and learners.",
+        "items": [
+          {
+            "id": "web-development",
+            "label": "Web Development",
+            "desc": "Need a site for your business? We build responsive websites, online stores, and content-managed platforms.",
+            "overview": "Tell us what your website needs to do, and we’ll help plan and build it—from a new business site or redesign to an online store or content-managed platform. We take care of the structure, design, development, launch, and ongoing improvements, with layouts that work comfortably on phones, tablets, and desktop screens.",
+            "highlights": [
+              "New business websites",
+              "Website redesigns",
+              "Online shops and CMS"
+            ],
+            "whyChooseIntro": "Planning, design, development, and launch support come together in one clear process, shaped around how your customers will use the site.",
+            "aboutHeading": "A website that fits how your business works",
+            "specLabel": "What we build",
+            "specValue": "Custom & Responsive Web",
+            "tags": [
+              "Custom Websites",
+              "Responsive UI",
+              "MERN & Django",
+              "E-Commerce"
+            ],
+            "detailTags": [
+              "Custom website design",
+              "Responsive web",
+              "E-commerce",
+              "WordPress & CMS",
+              "Website maintenance",
+              "Performance & SEO"
+            ],
+            "note": "We’ll work with you on the details, from organizing information to keeping every page clear and easy to use.",
+            "offerings": [
+              {
+                "title": "Custom website development",
+                "description": "A site shaped around your brand, audience, and the actions you want customers to take."
+              },
+              {
+                "title": "Responsive web design",
+                "description": "Layouts and interactions designed to work comfortably on phones, tablets, and desktop screens."
+              },
+              {
+                "title": "E-commerce websites",
+                "description": "Product pages, shopping flows, and checkout experiences for businesses selling online."
+              },
+              {
+                "title": "Content management systems",
+                "description": "Set up a CMS such as WordPress, Joomla, or Drupal so routine content updates are easier to manage."
+              },
+              {
+                "title": "Website maintenance",
+                "description": "Updates, fixes, and improvements to help keep your site useful after launch."
+              },
+              {
+                "title": "Website migration",
+                "description": "Move a site to a new host or platform with a careful transition for its content and links."
+              },
+              {
+                "title": "Performance and search optimization",
+                "description": "Improve loading, mobile usability, and technical foundations that support search visibility."
+              }
+            ],
+            "whyChooseUs": [
+              {
+                "title": "Start with your goals",
+                "description": "We learn about your customers and what the site needs to do before planning its pages and features."
+              },
+              {
+                "title": "Built for everyday use",
+                "description": "Clear page layouts and practical content tools make it easier for visitors to find information and for your team to keep it current."
+              },
+              {
+                "title": "Support beyond launch",
+                "description": "When the site is live, we can help with maintenance, updates, and the next improvements your business needs."
+              }
+            ],
+            "gallery": [
+              "https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg",
+              "https://kitwosd.com/storage/Gallery/serviceimage/AfYWBNgqbRZWVp9BFw3TilQ84NEi5sd7iXIYOMZ3.jpg"
+            ],
+            "image": "https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg",
+            "href": "/services/web-development"
+          },
+          {
+            "id": "digital-marketing",
+            "label": "Digital Marketing",
+            "desc": "We help the right people find your business through search, ads, social media, and useful content.",
+            "overview": "We help your customers find you online. Depending on your goals, we can work on SEO, paid ads, social media, content, and email, then use clear reporting to see what’s working and where to focus next.",
+            "highlights": [
+              "Brand awareness",
+              "Relevant website traffic",
+              "Lead generation"
+            ],
+            "whyChooseIntro": "We create a focused way to plan campaigns around your audience, review what is working, and make informed adjustments as results come in.",
+            "aboutHeading": "Help the right people find your business",
+            "specLabel": "Channels",
+            "specValue": "SEO & Paid Search",
+            "tags": [
+              "SEO",
+              "Google Ads",
+              "Social Media",
+              "Lead Generation"
+            ],
+            "detailTags": [
+              "SEO",
+              "Paid search",
+              "Social media",
+              "Content marketing",
+              "Email marketing",
+              "Influencer campaigns",
+              "Online reputation",
+              "Analytics"
+            ],
+            "note": "We can start with one channel or bring several together, then review the campaign results with you.",
+            "offerings": [
+              {
+                "title": "Search engine optimization",
+                "description": "Improve site content and technical details so people can find relevant pages through search."
+              },
+              {
+                "title": "Paid search campaigns",
+                "description": "Plan and manage targeted ads, including campaigns on platforms such as Google Ads."
+              },
+              {
+                "title": "Social media marketing",
+                "description": "Create a consistent presence and campaigns for the social platforms your audience uses."
+              },
+              {
+                "title": "Content marketing",
+                "description": "Plan useful articles, posts, and other content that answers customer questions and supports your brand."
+              },
+              {
+                "title": "Email marketing",
+                "description": "Prepare targeted email campaigns to share updates, follow up with leads, and keep in touch with customers."
+              },
+              {
+                "title": "Influencer partnerships",
+                "description": "Find relevant creators and plan collaborations that fit your business and audience."
+              },
+              {
+                "title": "Online reputation management",
+                "description": "Keep track of reviews and brand mentions, and respond in a timely and thoughtful way."
+              },
+              {
+                "title": "Analytics and reporting",
+                "description": "Review campaign activity and key measures to understand what is working and what to adjust."
+              }
+            ],
+            "whyChooseUs": [
+              {
+                "title": "A plan that fits your goals",
+                "description": "We focus on the channels that make sense for your audience, priorities, and available budget."
+              },
+              {
+                "title": "Clear updates",
+                "description": "You can see what work is underway and how campaigns are performing through regular reporting."
+              },
+              {
+                "title": "Room to improve",
+                "description": "We use campaign results to guide the next changes instead of relying on guesswork."
+              }
+            ],
+            "gallery": [
+              "https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg",
+              "https://kitwosd.com/storage/Gallery/serviceimage/Veia1uJSuDHCWHwIUtZosew97kiDkCkb4BUEocu6.jpg",
+              "https://kitwosd.com/storage/Gallery/serviceimage/cFbYvU4KeTkeLY4D8SmgX64sMIw0e5xSc68BJ2AZ.jpg"
+            ],
+            "image": "https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg",
+            "href": "/services/digital-marketing"
+          },
+          {
+            "id": "app-development",
+            "label": "App Development",
+            "desc": "From first idea to launch, we build practical mobile apps for Android and iOS.",
+            "overview": "Have an app idea or an existing app to improve? We’ll help plan, design, and build a mobile experience for iOS, Android, or both with a cross-platform approach. We can also help after launch with maintenance, improvements, and app-store visibility.",
+            "highlights": [
+              "New app ideas",
+              "iOS and Android",
+              "Existing app updates"
+            ],
+            "whyChooseIntro": "Product planning, mobile design, platform choices, testing, and future updates stay connected from the first idea through release.",
+            "aboutHeading": "Turn your app idea into a useful product",
+            "specLabel": "Platforms",
+            "specValue": "Android & iOS Apps",
+            "tags": [
+              "Flutter",
+              "Android",
+              "iOS",
+              "REST APIs"
+            ],
+            "detailTags": [
+              "Custom mobile apps",
+              "iOS",
+              "Android",
+              "Flutter",
+              "React Native",
+              "Mobile UI/UX",
+              "App maintenance",
+              "App store optimization"
+            ],
+            "note": "We’ll help you choose an approach that fits your users, platforms, and project goals.",
+            "offerings": [
+              {
+                "title": "Custom mobile applications",
+                "description": "Shape the features and experience around the problem your app is meant to solve."
+              },
+              {
+                "title": "iOS app development",
+                "description": "Build and prepare an app for people using Apple mobile devices."
+              },
+              {
+                "title": "Android app development",
+                "description": "Create an Android experience designed for usability across supported devices."
+              },
+              {
+                "title": "Cross-platform development",
+                "description": "Use tools such as Flutter or React Native to support iOS and Android from a shared project."
+              },
+              {
+                "title": "Mobile UI/UX design",
+                "description": "Plan screens and interactions so the app feels clear and natural to use."
+              },
+              {
+                "title": "App maintenance and support",
+                "description": "Keep the app updated, address issues, and make improvements as needs change."
+              },
+              {
+                "title": "App store optimization",
+                "description": "Improve app listings and relevant search details to help people understand and find your app."
+              }
+            ],
+            "whyChooseUs": [
+              {
+                "title": "Plan around real users",
+                "description": "We begin with the app’s purpose and audience, then shape features around how people will use it."
+              },
+              {
+                "title": "Choose a practical approach",
+                "description": "We help compare iOS, Android, and cross-platform options for the product you want to build."
+              },
+              {
+                "title": "Keep improving after release",
+                "description": "Support can continue after launch with maintenance and updates as your app and audience grow."
+              }
+            ],
+            "gallery": [
+              "https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg",
+              "https://kitwosd.com/storage/Gallery/serviceimage/NvZskKYTtIEBwWTAd7wf3PaoppTfulL49PrlzFSg.jpg",
+              "https://kitwosd.com/storage/Gallery/serviceimage/MKY2e0YiyWNetOPa0WFhBqyLlyy87qCvtf2Zufyc.jpg"
+            ],
+            "image": "https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg",
+            "href": "/services/app-development"
+          },
+          {
+            "id": "it-training",
+            "label": "IT Training",
+            "desc": "Build practical digital skills through guided courses, hands-on exercises, and projects you can use to show what you have learned.",
+            "overview": "Edu-kit offers structured training for people who want to start in technology or strengthen skills they already have. Learn by working through practical topics and projects, with guidance on choosing a course, building a portfolio, and planning your next steps. Explore the current courses to compare subjects and details.",
+            "highlights": [
+              "Practical, instructor-guided learning",
+              "Development, design, and marketing courses",
+              "Project and career preparation"
+            ],
+            "whyChooseIntro": "A useful course should connect clear foundations with practice. Edu-kit combines guided learning, project work, and next-step support so learners can build skills at a steady pace.",
+            "aboutHeading": "Learn practical skills, one step at a time",
+            "specLabel": "What you can learn",
+            "specValue": "Practical IT Skills",
+            "tags": [
+              "Web Development",
+              "Python & Django",
+              "Flutter",
+              "Design & Marketing"
+            ],
+            "detailTags": [
+              "Web development",
+              "MERN stack",
+              "Python & Django",
+              "Flutter",
+              "Graphic design",
+              "Digital marketing",
+              "Portfolio guidance"
+            ],
+            "note": "Course topics and durations vary. Browse the course pages for current details, prerequisites, and syllabus information.",
+            "offerings": [
+              {
+                "title": "Web development",
+                "description": "Build frontend skills with HTML, CSS, JavaScript, Bootstrap, and React, or explore full-stack development."
+              },
+              {
+                "title": "Python and Django",
+                "description": "Learn how Python and Django work together to create database-backed websites and applications."
+              },
+              {
+                "title": "MERN stack development",
+                "description": "Practice building full-stack applications using MongoDB, Express, React, and Node.js."
+              },
+              {
+                "title": "Flutter app development",
+                "description": "Learn Dart and Flutter fundamentals for creating mobile applications for Android and iOS."
+              },
+              {
+                "title": "Graphic design",
+                "description": "Develop visual design skills using industry tools and work toward portfolio-ready projects."
+              },
+              {
+                "title": "Digital marketing",
+                "description": "Explore search, content, social media, and campaign measurement through practical course work."
+              },
+              {
+                "title": "Career preparation",
+                "description": "Get guidance on presenting your skills, preparing a resume, and getting ready for interviews."
+              }
+            ],
+            "whyChooseUs": [
+              {
+                "title": "Learn through practice",
+                "description": "Work with real tools and exercises as you learn, so concepts become skills you can apply in projects."
+              },
+              {
+                "title": "Choose a course that fits",
+                "description": "Compare course topics and prerequisites, then ask for guidance if you are unsure where to begin."
+              },
+              {
+                "title": "Plan what comes next",
+                "description": "Use project and career preparation support to identify the next skills or portfolio work to focus on."
+              }
+            ],
+            "gallery": [
+              "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+              "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+              "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            ],
+            "image": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+            "href": "/services/it-training"
+          },
+          {
+            "id": "it-consultation",
+            "label": "IT Consultation",
+            "desc": "Get clear guidance on technology choices, business IT needs, training options, or your next step into an IT career.",
+            "overview": "Start with a conversation about the challenge or decision in front of you. Businesses can discuss their current systems, digital goals, team needs, and which Kitwosd services may fit. Individuals can talk through IT career paths, course choices, and the skills to focus on next. We’ll help you compare options and leave with practical next steps, without pushing a one-size-fits-all solution.",
+            "highlights": [
+              "Technology and business needs",
+              "IT career and course guidance",
+              "Practical recommendations and next steps"
+            ],
+            "whyChooseIntro": "Good advice starts with listening. We take time to understand your goals and constraints, explain options in plain language, and help you decide what makes sense for your situation.",
+            "aboutHeading": "Make your next IT decision with more clarity",
+            "specLabel": "What we discuss",
+            "specValue": "IT Guidance & Planning",
+            "tags": [
+              "Business IT",
+              "Career Guidance",
+              "Course Selection",
+              "Digital Planning"
+            ],
+            "detailTags": [
+              "Technology planning",
+              "Business IT needs",
+              "Service selection",
+              "IT career paths",
+              "Course guidance",
+              "Team training",
+              "Practical next steps"
+            ],
+            "note": "Consultation is guidance to help you evaluate options. Any implementation, training, or other service is discussed separately and based on your needs.",
+            "offerings": [
+              {
+                "title": "Understand your IT needs",
+                "description": "Talk through your current tools, recurring challenges, and what you want technology to help you accomplish."
+              },
+              {
+                "title": "Choose a suitable digital service",
+                "description": "Discuss whether a website, mobile app, digital marketing, IT support, or a combination best fits your organization."
+              },
+              {
+                "title": "Plan technology and project priorities",
+                "description": "Compare approaches, practical constraints, and possible next steps before committing time or budget."
+              },
+              {
+                "title": "Discuss team and training needs",
+                "description": "Identify useful skills for your team and explore relevant training options for your goals."
+              },
+              {
+                "title": "Explore IT career directions",
+                "description": "Discuss roles, skills, and learning paths that may fit your interests and current experience."
+              },
+              {
+                "title": "Find the right course to start",
+                "description": "Review course subjects and prerequisites to help choose a realistic place to begin learning."
+              },
+              {
+                "title": "Get to know Kitwosd",
+                "description": "Ask about our company, the work we do, and how our services are delivered before deciding whether to work with us."
+              }
+            ],
+            "whyChooseUs": [
+              {
+                "title": "A conversation around your situation",
+                "description": "We ask about your goals, current setup, and limitations first, so recommendations relate to the real problem."
+              },
+              {
+                "title": "Clear options, not unnecessary jargon",
+                "description": "We explain trade-offs in accessible language and help you compare choices without assuming you need a particular product."
+              },
+              {
+                "title": "Useful next steps for companies and learners",
+                "description": "Leave with a clearer idea of what to explore next, whether that is a project discussion, a training plan, or an IT learning path."
+              }
+            ],
+            "gallery": [
+              "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+              "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200",
+              "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600"
+            ],
+            "image": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "href": "/services/it-consultation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "courses",
+      "label": "Courses",
+      "href": "/courses",
+      "panel": {
+        "heading": "Edu-kit IT Training",
+        "summary": "Practical developer and design courses in Lalitpur with career and interview support.",
+        "items": [
+          {
+            "id": "mern-stack",
+            "label": "MERN Stack Development",
+            "duration": "3 months",
+            "desc": "Build full-stack web apps using JavaScript across MongoDB, Express.js, React.js, and Node.js.",
+            "specLabel": "What you will learn",
+            "specValue": "Full-Stack JavaScript",
+            "tags": [
+              "MongoDB",
+              "Express.js",
+              "React.js",
+              "Node.js"
+            ],
+            "note": "Master database design, backend APIs, and modern frontends using one language so you can build and deploy real-world apps.",
+            "image": "https://kitwosd.com/storage/Gallery/course/6ogAa7RXocj81CZZsgipPym26XbYT3Oki6acUoMg.jpg",
+            "href": "/courses/mern-stack"
+          },
+          {
+            "id": "python-django",
+            "label": "Web Development With Python & Django",
+            "duration": "2 months",
+            "desc": "Create scalable web applications with Django models, views, templates, authentication, and deployment.",
+            "specLabel": "What you will learn",
+            "specValue": "Backend & Full-Stack",
+            "tags": [
+              "Python",
+              "Django",
+              "Authentication",
+              "Deployment"
+            ],
+            "note": "Go from setting up Python to managing databases, integrating frontend templates, and shipping production Django apps.",
+            "image": "https://kitwosd.com/storage/Gallery/course/JBxuMe4HTO2CmDFnnVvcPifbKOwVcXAnuGZI4L5B.png",
+            "href": "/courses/python-django"
+          },
+          {
+            "id": "web-frontend",
+            "label": "Web Development Frontend",
+            "duration": "2 months",
+            "desc": "Learn HTML, CSS, JavaScript, Bootstrap, and React to build responsive sites and web apps.",
+            "specLabel": "What you will learn",
+            "specValue": "Frontend Engineering",
+            "tags": [
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "Bootstrap",
+              "React"
+            ],
+            "note": "Start from core web fundamentals and finish with fully functional, responsive single-page applications ready to publish online.",
+            "image": "https://kitwosd.com/storage/Gallery/course/vQvibFNRpjMLhbUt66lTQsOA5tfgZuYAzjXukXCW.png",
+            "href": "/courses/web-frontend"
+          },
+          {
+            "id": "flutter-training",
+            "label": "Flutter Framework Training",
+            "duration": "3 months",
+            "desc": "Build cross-platform Android and iOS interfaces from a single Dart codebase with Google Flutter.",
+            "specLabel": "What you will learn",
+            "specValue": "Mobile Development",
+            "tags": [
+              "Dart",
+              "Flutter SDK",
+              "Android",
+              "iOS"
+            ],
+            "note": "Learn how to create smooth, reusable mobile interfaces and integrate Flutter cleanly into real mobile workflows.",
+            "image": "https://kitwosd.com/storage/Gallery/course/gZjplXf4hH28mWNZ8YrsJxZFRg4KUKT3DVtzE4Yn.png",
+            "href": "/courses/flutter-training"
+          },
+          {
+            "id": "graphics-design",
+            "label": "Graphics Design",
+            "duration": "2 months",
+            "desc": "Master Adobe Photoshop, Illustrator, InDesign, and Figma for branding, print layouts, and UI.",
+            "specLabel": "What you will learn",
+            "specValue": "Visual & Brand Design",
+            "tags": [
+              "Photoshop",
+              "Illustrator",
+              "InDesign",
+              "Figma"
+            ],
+            "note": "Build a strong foundation in color, typography, brand identity, and print/digital design from concept to finished portfolio pieces.",
+            "image": "https://kitwosd.com/storage/Gallery/course/dkthJwqIAMaqzCu2TFz4PyFWGZeR2tyffbmdG1bT.png",
+            "href": "/courses/graphics-design"
+          },
+          {
+            "id": "digital-marketing-course",
+            "label": "Digital Marketing",
+            "duration": "2 months",
+            "desc": "Hands-on training covering SEO, SEM, content marketing, social media, and e-commerce campaigns.",
+            "specLabel": "What you will learn",
+            "specValue": "Online Marketing",
+            "tags": [
+              "SEO",
+              "SEM",
+              "Social Media",
+              "Content & Analytics"
+            ],
+            "note": "Practice data-driven marketing strategies built for real campaigns and measurable business growth.",
+            "image": "https://kitwosd.com/storage/Gallery/course/o7zBsolPhH5iBefGhRn5emj3hTwPmSgKyK68wEMK.png",
+            "href": "/courses/digital-marketing-course"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blog",
+      "label": "Blog",
+      "href": "/blog"
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "href": "/contact"
+    },
+    {
+      "id": "about",
+      "label": "About us",
+      "href": "/about"
+    },
+    {
+      "id": "events",
+      "label": "Events",
+      "href": "/events"
+    }
+  ],
+  "services": [
+    {
+      "id": "web-development",
+      "label": "Web Development",
+      "desc": "Need a site for your business? We build responsive websites, online stores, and content-managed platforms.",
+      "overview": "Tell us what your website needs to do, and we’ll help plan and build it—from a new business site or redesign to an online store or content-managed platform. We take care of the structure, design, development, launch, and ongoing improvements, with layouts that work comfortably on phones, tablets, and desktop screens.",
+      "highlights": [
+        "New business websites",
+        "Website redesigns",
+        "Online shops and CMS"
+      ],
+      "whyChooseIntro": "Planning, design, development, and launch support come together in one clear process, shaped around how your customers will use the site.",
+      "aboutHeading": "A website that fits how your business works",
+      "specLabel": "What we build",
+      "specValue": "Custom & Responsive Web",
+      "tags": [
+        "Custom Websites",
+        "Responsive UI",
+        "MERN & Django",
+        "E-Commerce"
+      ],
+      "detailTags": [
+        "Custom website design",
+        "Responsive web",
+        "E-commerce",
+        "WordPress & CMS",
+        "Website maintenance",
+        "Performance & SEO"
+      ],
+      "note": "We’ll work with you on the details, from organizing information to keeping every page clear and easy to use.",
+      "offerings": [
+        {
+          "title": "Custom website development",
+          "description": "A site shaped around your brand, audience, and the actions you want customers to take."
+        },
+        {
+          "title": "Responsive web design",
+          "description": "Layouts and interactions designed to work comfortably on phones, tablets, and desktop screens."
+        },
+        {
+          "title": "E-commerce websites",
+          "description": "Product pages, shopping flows, and checkout experiences for businesses selling online."
+        },
+        {
+          "title": "Content management systems",
+          "description": "Set up a CMS such as WordPress, Joomla, or Drupal so routine content updates are easier to manage."
+        },
+        {
+          "title": "Website maintenance",
+          "description": "Updates, fixes, and improvements to help keep your site useful after launch."
+        },
+        {
+          "title": "Website migration",
+          "description": "Move a site to a new host or platform with a careful transition for its content and links."
+        },
+        {
+          "title": "Performance and search optimization",
+          "description": "Improve loading, mobile usability, and technical foundations that support search visibility."
+        }
+      ],
+      "whyChooseUs": [
+        {
+          "title": "Start with your goals",
+          "description": "We learn about your customers and what the site needs to do before planning its pages and features."
+        },
+        {
+          "title": "Built for everyday use",
+          "description": "Clear page layouts and practical content tools make it easier for visitors to find information and for your team to keep it current."
+        },
+        {
+          "title": "Support beyond launch",
+          "description": "When the site is live, we can help with maintenance, updates, and the next improvements your business needs."
+        }
+      ],
+      "gallery": [
+        "https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg",
+        "https://kitwosd.com/storage/Gallery/serviceimage/AfYWBNgqbRZWVp9BFw3TilQ84NEi5sd7iXIYOMZ3.jpg"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/serviceimage/bfeDHh6AEQaDFp96zWV7ilnXF2ggxbnj3JaHG6mG.jpg",
+      "href": "/services/web-development"
+    },
+    {
+      "id": "digital-marketing",
+      "label": "Digital Marketing",
+      "desc": "We help the right people find your business through search, ads, social media, and useful content.",
+      "overview": "We help your customers find you online. Depending on your goals, we can work on SEO, paid ads, social media, content, and email, then use clear reporting to see what’s working and where to focus next.",
+      "highlights": [
+        "Brand awareness",
+        "Relevant website traffic",
+        "Lead generation"
+      ],
+      "whyChooseIntro": "We create a focused way to plan campaigns around your audience, review what is working, and make informed adjustments as results come in.",
+      "aboutHeading": "Help the right people find your business",
+      "specLabel": "Channels",
+      "specValue": "SEO & Paid Search",
+      "tags": [
+        "SEO",
+        "Google Ads",
+        "Social Media",
+        "Lead Generation"
+      ],
+      "detailTags": [
+        "SEO",
+        "Paid search",
+        "Social media",
+        "Content marketing",
+        "Email marketing",
+        "Influencer campaigns",
+        "Online reputation",
+        "Analytics"
+      ],
+      "note": "We can start with one channel or bring several together, then review the campaign results with you.",
+      "offerings": [
+        {
+          "title": "Search engine optimization",
+          "description": "Improve site content and technical details so people can find relevant pages through search."
+        },
+        {
+          "title": "Paid search campaigns",
+          "description": "Plan and manage targeted ads, including campaigns on platforms such as Google Ads."
+        },
+        {
+          "title": "Social media marketing",
+          "description": "Create a consistent presence and campaigns for the social platforms your audience uses."
+        },
+        {
+          "title": "Content marketing",
+          "description": "Plan useful articles, posts, and other content that answers customer questions and supports your brand."
+        },
+        {
+          "title": "Email marketing",
+          "description": "Prepare targeted email campaigns to share updates, follow up with leads, and keep in touch with customers."
+        },
+        {
+          "title": "Influencer partnerships",
+          "description": "Find relevant creators and plan collaborations that fit your business and audience."
+        },
+        {
+          "title": "Online reputation management",
+          "description": "Keep track of reviews and brand mentions, and respond in a timely and thoughtful way."
+        },
+        {
+          "title": "Analytics and reporting",
+          "description": "Review campaign activity and key measures to understand what is working and what to adjust."
+        }
+      ],
+      "whyChooseUs": [
+        {
+          "title": "A plan that fits your goals",
+          "description": "We focus on the channels that make sense for your audience, priorities, and available budget."
+        },
+        {
+          "title": "Clear updates",
+          "description": "You can see what work is underway and how campaigns are performing through regular reporting."
+        },
+        {
+          "title": "Room to improve",
+          "description": "We use campaign results to guide the next changes instead of relying on guesswork."
+        }
+      ],
+      "gallery": [
+        "https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg",
+        "https://kitwosd.com/storage/Gallery/serviceimage/Veia1uJSuDHCWHwIUtZosew97kiDkCkb4BUEocu6.jpg",
+        "https://kitwosd.com/storage/Gallery/serviceimage/cFbYvU4KeTkeLY4D8SmgX64sMIw0e5xSc68BJ2AZ.jpg"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/serviceimage/bVaJskvgfvqXwUzhLnFo6T6xuGEPF7eBrJkiLi5I.jpg",
+      "href": "/services/digital-marketing"
+    },
+    {
+      "id": "app-development",
+      "label": "App Development",
+      "desc": "From first idea to launch, we build practical mobile apps for Android and iOS.",
+      "overview": "Have an app idea or an existing app to improve? We’ll help plan, design, and build a mobile experience for iOS, Android, or both with a cross-platform approach. We can also help after launch with maintenance, improvements, and app-store visibility.",
+      "highlights": [
+        "New app ideas",
+        "iOS and Android",
+        "Existing app updates"
+      ],
+      "whyChooseIntro": "Product planning, mobile design, platform choices, testing, and future updates stay connected from the first idea through release.",
+      "aboutHeading": "Turn your app idea into a useful product",
+      "specLabel": "Platforms",
+      "specValue": "Android & iOS Apps",
+      "tags": [
+        "Flutter",
+        "Android",
+        "iOS",
+        "REST APIs"
+      ],
+      "detailTags": [
+        "Custom mobile apps",
+        "iOS",
+        "Android",
+        "Flutter",
+        "React Native",
+        "Mobile UI/UX",
+        "App maintenance",
+        "App store optimization"
+      ],
+      "note": "We’ll help you choose an approach that fits your users, platforms, and project goals.",
+      "offerings": [
+        {
+          "title": "Custom mobile applications",
+          "description": "Shape the features and experience around the problem your app is meant to solve."
+        },
+        {
+          "title": "iOS app development",
+          "description": "Build and prepare an app for people using Apple mobile devices."
+        },
+        {
+          "title": "Android app development",
+          "description": "Create an Android experience designed for usability across supported devices."
+        },
+        {
+          "title": "Cross-platform development",
+          "description": "Use tools such as Flutter or React Native to support iOS and Android from a shared project."
+        },
+        {
+          "title": "Mobile UI/UX design",
+          "description": "Plan screens and interactions so the app feels clear and natural to use."
+        },
+        {
+          "title": "App maintenance and support",
+          "description": "Keep the app updated, address issues, and make improvements as needs change."
+        },
+        {
+          "title": "App store optimization",
+          "description": "Improve app listings and relevant search details to help people understand and find your app."
+        }
+      ],
+      "whyChooseUs": [
+        {
+          "title": "Plan around real users",
+          "description": "We begin with the app’s purpose and audience, then shape features around how people will use it."
+        },
+        {
+          "title": "Choose a practical approach",
+          "description": "We help compare iOS, Android, and cross-platform options for the product you want to build."
+        },
+        {
+          "title": "Keep improving after release",
+          "description": "Support can continue after launch with maintenance and updates as your app and audience grow."
+        }
+      ],
+      "gallery": [
+        "https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg",
+        "https://kitwosd.com/storage/Gallery/serviceimage/NvZskKYTtIEBwWTAd7wf3PaoppTfulL49PrlzFSg.jpg",
+        "https://kitwosd.com/storage/Gallery/serviceimage/MKY2e0YiyWNetOPa0WFhBqyLlyy87qCvtf2Zufyc.jpg"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/serviceimage/OjZUb7ZsUQmyjaweAoeo8AyONE3l4SBXdzsqIB7T.jpg",
+      "href": "/services/app-development"
+    },
+    {
+      "id": "it-training",
+      "label": "IT Training",
+      "desc": "Build practical digital skills through guided courses, hands-on exercises, and projects you can use to show what you have learned.",
+      "overview": "Edu-kit offers structured training for people who want to start in technology or strengthen skills they already have. Learn by working through practical topics and projects, with guidance on choosing a course, building a portfolio, and planning your next steps. Explore the current courses to compare subjects and details.",
+      "highlights": [
+        "Practical, instructor-guided learning",
+        "Development, design, and marketing courses",
+        "Project and career preparation"
+      ],
+      "whyChooseIntro": "A useful course should connect clear foundations with practice. Edu-kit combines guided learning, project work, and next-step support so learners can build skills at a steady pace.",
+      "aboutHeading": "Learn practical skills, one step at a time",
+      "specLabel": "What you can learn",
+      "specValue": "Practical IT Skills",
+      "tags": [
+        "Web Development",
+        "Python & Django",
+        "Flutter",
+        "Design & Marketing"
+      ],
+      "detailTags": [
+        "Web development",
+        "MERN stack",
+        "Python & Django",
+        "Flutter",
+        "Graphic design",
+        "Digital marketing",
+        "Portfolio guidance"
+      ],
+      "note": "Course topics and durations vary. Browse the course pages for current details, prerequisites, and syllabus information.",
+      "offerings": [
+        {
+          "title": "Web development",
+          "description": "Build frontend skills with HTML, CSS, JavaScript, Bootstrap, and React, or explore full-stack development."
+        },
+        {
+          "title": "Python and Django",
+          "description": "Learn how Python and Django work together to create database-backed websites and applications."
+        },
+        {
+          "title": "MERN stack development",
+          "description": "Practice building full-stack applications using MongoDB, Express, React, and Node.js."
+        },
+        {
+          "title": "Flutter app development",
+          "description": "Learn Dart and Flutter fundamentals for creating mobile applications for Android and iOS."
+        },
+        {
+          "title": "Graphic design",
+          "description": "Develop visual design skills using industry tools and work toward portfolio-ready projects."
+        },
+        {
+          "title": "Digital marketing",
+          "description": "Explore search, content, social media, and campaign measurement through practical course work."
+        },
+        {
+          "title": "Career preparation",
+          "description": "Get guidance on presenting your skills, preparing a resume, and getting ready for interviews."
+        }
+      ],
+      "whyChooseUs": [
+        {
+          "title": "Learn through practice",
+          "description": "Work with real tools and exercises as you learn, so concepts become skills you can apply in projects."
+        },
+        {
+          "title": "Choose a course that fits",
+          "description": "Compare course topics and prerequisites, then ask for guidance if you are unsure where to begin."
+        },
+        {
+          "title": "Plan what comes next",
+          "description": "Use project and career preparation support to identify the next skills or portfolio work to focus on."
+        }
+      ],
+      "gallery": [
+        "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+        "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      ],
+      "image": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "href": "/services/it-training"
+    },
+    {
+      "id": "it-consultation",
+      "label": "IT Consultation",
+      "desc": "Get clear guidance on technology choices, business IT needs, training options, or your next step into an IT career.",
+      "overview": "Start with a conversation about the challenge or decision in front of you. Businesses can discuss their current systems, digital goals, team needs, and which Kitwosd services may fit. Individuals can talk through IT career paths, course choices, and the skills to focus on next. We’ll help you compare options and leave with practical next steps, without pushing a one-size-fits-all solution.",
+      "highlights": [
+        "Technology and business needs",
+        "IT career and course guidance",
+        "Practical recommendations and next steps"
+      ],
+      "whyChooseIntro": "Good advice starts with listening. We take time to understand your goals and constraints, explain options in plain language, and help you decide what makes sense for your situation.",
+      "aboutHeading": "Make your next IT decision with more clarity",
+      "specLabel": "What we discuss",
+      "specValue": "IT Guidance & Planning",
+      "tags": [
+        "Business IT",
+        "Career Guidance",
+        "Course Selection",
+        "Digital Planning"
+      ],
+      "detailTags": [
+        "Technology planning",
+        "Business IT needs",
+        "Service selection",
+        "IT career paths",
+        "Course guidance",
+        "Team training",
+        "Practical next steps"
+      ],
+      "note": "Consultation is guidance to help you evaluate options. Any implementation, training, or other service is discussed separately and based on your needs.",
+      "offerings": [
+        {
+          "title": "Understand your IT needs",
+          "description": "Talk through your current tools, recurring challenges, and what you want technology to help you accomplish."
+        },
+        {
+          "title": "Choose a suitable digital service",
+          "description": "Discuss whether a website, mobile app, digital marketing, IT support, or a combination best fits your organization."
+        },
+        {
+          "title": "Plan technology and project priorities",
+          "description": "Compare approaches, practical constraints, and possible next steps before committing time or budget."
+        },
+        {
+          "title": "Discuss team and training needs",
+          "description": "Identify useful skills for your team and explore relevant training options for your goals."
+        },
+        {
+          "title": "Explore IT career directions",
+          "description": "Discuss roles, skills, and learning paths that may fit your interests and current experience."
+        },
+        {
+          "title": "Find the right course to start",
+          "description": "Review course subjects and prerequisites to help choose a realistic place to begin learning."
+        },
+        {
+          "title": "Get to know Kitwosd",
+          "description": "Ask about our company, the work we do, and how our services are delivered before deciding whether to work with us."
+        }
+      ],
+      "whyChooseUs": [
+        {
+          "title": "A conversation around your situation",
+          "description": "We ask about your goals, current setup, and limitations first, so recommendations relate to the real problem."
+        },
+        {
+          "title": "Clear options, not unnecessary jargon",
+          "description": "We explain trade-offs in accessible language and help you compare choices without assuming you need a particular product."
+        },
+        {
+          "title": "Useful next steps for companies and learners",
+          "description": "Leave with a clearer idea of what to explore next, whether that is a project discussion, a training plan, or an IT learning path."
+        }
+      ],
+      "gallery": [
+        "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+        "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600"
+      ],
+      "image": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "href": "/services/it-consultation"
+    }
+  ],
+  "courses": [
+    {
+      "id": "mern-stack",
+      "label": "MERN Stack Development",
+      "duration": "3 months",
+      "desc": "Build full-stack web apps using JavaScript across MongoDB, Express.js, React.js, and Node.js.",
+      "specLabel": "What you will learn",
+      "specValue": "Full-Stack JavaScript",
+      "tags": [
+        "MongoDB",
+        "Express.js",
+        "React.js",
+        "Node.js"
+      ],
+      "note": "Master database design, backend APIs, and modern frontends using one language so you can build and deploy real-world apps.",
+      "image": "https://kitwosd.com/storage/Gallery/course/6ogAa7RXocj81CZZsgipPym26XbYT3Oki6acUoMg.jpg",
+      "href": "/courses/mern-stack"
+    },
+    {
+      "id": "python-django",
+      "label": "Web Development With Python & Django",
+      "duration": "2 months",
+      "desc": "Create scalable web applications with Django models, views, templates, authentication, and deployment.",
+      "specLabel": "What you will learn",
+      "specValue": "Backend & Full-Stack",
+      "tags": [
+        "Python",
+        "Django",
+        "Authentication",
+        "Deployment"
+      ],
+      "note": "Go from setting up Python to managing databases, integrating frontend templates, and shipping production Django apps.",
+      "image": "https://kitwosd.com/storage/Gallery/course/JBxuMe4HTO2CmDFnnVvcPifbKOwVcXAnuGZI4L5B.png",
+      "href": "/courses/python-django"
+    },
+    {
+      "id": "web-frontend",
+      "label": "Web Development Frontend",
+      "duration": "2 months",
+      "desc": "Learn HTML, CSS, JavaScript, Bootstrap, and React to build responsive sites and web apps.",
+      "specLabel": "What you will learn",
+      "specValue": "Frontend Engineering",
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Bootstrap",
+        "React"
+      ],
+      "note": "Start from core web fundamentals and finish with fully functional, responsive single-page applications ready to publish online.",
+      "image": "https://kitwosd.com/storage/Gallery/course/vQvibFNRpjMLhbUt66lTQsOA5tfgZuYAzjXukXCW.png",
+      "href": "/courses/web-frontend"
+    },
+    {
+      "id": "flutter-training",
+      "label": "Flutter Framework Training",
+      "duration": "3 months",
+      "desc": "Build cross-platform Android and iOS interfaces from a single Dart codebase with Google Flutter.",
+      "specLabel": "What you will learn",
+      "specValue": "Mobile Development",
+      "tags": [
+        "Dart",
+        "Flutter SDK",
+        "Android",
+        "iOS"
+      ],
+      "note": "Learn how to create smooth, reusable mobile interfaces and integrate Flutter cleanly into real mobile workflows.",
+      "image": "https://kitwosd.com/storage/Gallery/course/gZjplXf4hH28mWNZ8YrsJxZFRg4KUKT3DVtzE4Yn.png",
+      "href": "/courses/flutter-training"
+    },
+    {
+      "id": "graphics-design",
+      "label": "Graphics Design",
+      "duration": "2 months",
+      "desc": "Master Adobe Photoshop, Illustrator, InDesign, and Figma for branding, print layouts, and UI.",
+      "specLabel": "What you will learn",
+      "specValue": "Visual & Brand Design",
+      "tags": [
+        "Photoshop",
+        "Illustrator",
+        "InDesign",
+        "Figma"
+      ],
+      "note": "Build a strong foundation in color, typography, brand identity, and print/digital design from concept to finished portfolio pieces.",
+      "image": "https://kitwosd.com/storage/Gallery/course/dkthJwqIAMaqzCu2TFz4PyFWGZeR2tyffbmdG1bT.png",
+      "href": "/courses/graphics-design"
+    },
+    {
+      "id": "digital-marketing-course",
+      "label": "Digital Marketing",
+      "duration": "2 months",
+      "desc": "Hands-on training covering SEO, SEM, content marketing, social media, and e-commerce campaigns.",
+      "specLabel": "What you will learn",
+      "specValue": "Online Marketing",
+      "tags": [
+        "SEO",
+        "SEM",
+        "Social Media",
+        "Content & Analytics"
+      ],
+      "note": "Practice data-driven marketing strategies built for real campaigns and measurable business growth.",
+      "image": "https://kitwosd.com/storage/Gallery/course/o7zBsolPhH5iBefGhRn5emj3hTwPmSgKyK68wEMK.png",
+      "href": "/courses/digital-marketing-course"
+    }
+  ],
+  "courseDetails": [
+    {
+      "id": "graphics-design",
+      "overview": "Build practical graphic-design skills with Photoshop, Illustrator, InDesign, and Figma. Work from design foundations through image editing, brand identity, print layouts, and interface prototypes, finishing with portfolio-ready work for digital and print.",
+      "benefits": [
+        {
+          "title": "Learn industry tools",
+          "description": "Use Photoshop, Illustrator, InDesign, and Figma for common design tasks."
+        },
+        {
+          "title": "Build design foundations",
+          "description": "Practice layout, color theory, typography, contrast, balance, and visual hierarchy."
+        },
+        {
+          "title": "Create real project work",
+          "description": "Design logos, social posts, brochures, flyers, and UI mockups as you learn."
+        },
+        {
+          "title": "Develop a portfolio",
+          "description": "Collect finished pieces that help you show your skills to clients and employers."
+        },
+        {
+          "title": "Prepare for creative roles",
+          "description": "Explore graphic, visual, UI, and social-media design career paths."
+        },
+        {
+          "title": "Build freelance confidence",
+          "description": "Learn how to take a design brief from the first idea through to finished artwork."
+        },
+        {
+          "title": "Design for print and screen",
+          "description": "Prepare work for digital platforms as well as print layouts and exports."
+        },
+        {
+          "title": "Get guided feedback",
+          "description": "Improve your work through mentoring and collaborative review."
+        },
+        {
+          "title": "Receive a completion certificate",
+          "description": "Get a certificate to include with your portfolio and resume."
+        }
+      ],
+      "careerIntro": "The course prepares learners for creative work across branding, marketing, user interfaces, and print.",
+      "careerOptions": [
+        {
+          "title": "Graphic designer",
+          "description": "Create visual material for brands, campaigns, and communication."
+        },
+        {
+          "title": "UI/UX designer",
+          "description": "Design usable interfaces and experiences with tools such as Figma."
+        },
+        {
+          "title": "Visual designer",
+          "description": "Shape the look and feel of digital products through layout, color, and type."
+        },
+        {
+          "title": "Logo and brand identity designer",
+          "description": "Develop logos and supporting brand assets and guidelines."
+        },
+        {
+          "title": "Social media designer",
+          "description": "Produce posts, stories, and campaign creatives for social channels."
+        },
+        {
+          "title": "Print media designer",
+          "description": "Prepare brochures, flyers, posters, cards, and packaging for print."
+        },
+        {
+          "title": "Freelance graphic designer",
+          "description": "Take on independent projects for clients and businesses."
+        },
+        {
+          "title": "Creative assistant or junior designer",
+          "description": "Support design teams in agencies, startups, and in-house departments."
+        },
+        {
+          "title": "Illustrator or digital artist",
+          "description": "Create vector artwork and illustrations for digital and print use."
+        }
+      ],
+      "syllabus": [
+        {
+          "title": "Introduction to graphic design",
+          "topics": [
+            "What graphic design is and where it is used",
+            "Core principles: contrast, balance, alignment, proximity, and repetition",
+            "Color theory and typography",
+            "Raster and vector graphics",
+            "Common file types: JPG, PNG, SVG, PDF, AI, and PSD"
+          ]
+        },
+        {
+          "title": "Photoshop: image editing and compositing",
+          "topics": [
+            "Workspace, layers, masks, and blending modes",
+            "Selections, retouching, image correction, and color adjustments",
+            "Filters, text effects, and image composition",
+            "Social media graphics, posters, and flyers",
+            "Exporting designs for web and print"
+          ]
+        },
+        {
+          "title": "Illustrator: vector art and branding",
+          "topics": [
+            "Vector tools, shapes, paths, and the Pen tool",
+            "Pathfinder and alignment tools",
+            "Logo design, brand elements, icons, and illustrations",
+            "Infographics, scalable artwork, palettes, and gradients",
+            "Exporting vector work for web and print"
+          ]
+        },
+        {
+          "title": "InDesign: layout and publishing",
+          "topics": [
+            "Document setup, margins, grids, and bleeds",
+            "Master pages, templates, typography, and text layout",
+            "Brochures, magazines, and reports",
+            "Working with Photoshop and Illustrator assets",
+            "PDF preparation for print"
+          ]
+        },
+        {
+          "title": "Figma: UI/UX design",
+          "topics": [
+            "Designing for web and mobile screens",
+            "Frames, components, assets, and prototypes",
+            "Interactive elements such as buttons and forms",
+            "Responsive layouts and team collaboration",
+            "Preparing and exporting assets for development"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-frontend",
+      "overview": "Learn frontend development step by step, starting with HTML and CSS and moving into JavaScript, responsive Bootstrap layouts, and React. By the end, you will have built responsive websites and a single-page application that is ready to deploy.",
+      "benefits": [
+        {
+          "title": "Learn by building",
+          "description": "Use practical exercises and projects to turn new concepts into working web applications."
+        },
+        {
+          "title": "Build job-ready skills",
+          "description": "Work with HTML, CSS, JavaScript, Bootstrap, and React."
+        },
+        {
+          "title": "Make responsive websites",
+          "description": "Create layouts that work well across phones, tablets, and desktop screens."
+        },
+        {
+          "title": "Use modern JavaScript and React",
+          "description": "Practice current JavaScript features and component-based frontend development."
+        },
+        {
+          "title": "Create portfolio projects",
+          "description": "Keep finished projects to demonstrate your skills to employers or clients."
+        },
+        {
+          "title": "Explore frontend careers",
+          "description": "Prepare for frontend, React, UI development, and related junior roles."
+        },
+        {
+          "title": "Practice version control",
+          "description": "Use Git and GitHub to track work and collaborate on projects."
+        },
+        {
+          "title": "Complete a guided capstone",
+          "description": "Bring the course skills together in a full responsive website project."
+        },
+        {
+          "title": "Receive a completion certificate",
+          "description": "Get a certificate to support your resume and portfolio."
+        }
+      ],
+      "careerIntro": "Frontend skills can lead to roles focused on building interfaces, implementing designs, or creating complete web experiences.",
+      "careerOptions": [
+        {
+          "title": "Frontend developer",
+          "description": "Build user interfaces for websites and web applications."
+        },
+        {
+          "title": "React developer",
+          "description": "Create interactive interfaces with the React library."
+        },
+        {
+          "title": "UI developer",
+          "description": "Turn design concepts into accessible, working web interfaces."
+        },
+        {
+          "title": "Web designer",
+          "description": "Plan and create functional layouts using web technologies."
+        },
+        {
+          "title": "JavaScript developer",
+          "description": "Build browser interactions, API integrations, and dynamic components."
+        },
+        {
+          "title": "Freelance web developer",
+          "description": "Deliver website projects independently for a range of clients."
+        },
+        {
+          "title": "WordPress frontend customizer",
+          "description": "Adapt themes and improve the frontend of WordPress sites."
+        },
+        {
+          "title": "Junior full-stack developer",
+          "description": "Use frontend experience as a foundation for learning backend development."
+        }
+      ],
+      "syllabus": [
+        {
+          "title": "Introduction to web development",
+          "topics": [
+            "Frontend and backend responsibilities",
+            "How browsers, servers, and HTTP work together",
+            "Development tools and setting up VS Code"
+          ]
+        },
+        {
+          "title": "HTML: page structure",
+          "topics": [
+            "HTML syntax, headings, paragraphs, lists, and links",
+            "Images, tables, forms, and input types",
+            "Semantic page regions and accessibility basics",
+            "Embedding audio and video"
+          ]
+        },
+        {
+          "title": "CSS: styling and responsive layouts",
+          "topics": [
+            "Selectors, colors, units, and typography",
+            "The box model, display, positioning, and z-index",
+            "Flexbox, Grid, and responsive media queries",
+            "Transitions, animations, pseudo-classes, and good practices"
+          ]
+        },
+        {
+          "title": "JavaScript: programming the web",
+          "topics": [
+            "Variables, data types, operators, conditions, and loops",
+            "Functions, scope, arrays, and objects",
+            "DOM selection, manipulation, and event handling",
+            "JSON, local storage, and browser debugging"
+          ]
+        },
+        {
+          "title": "React: frontend application development",
+          "topics": [
+            "React, single-page applications, JSX, and project setup with Node.js and Vite",
+            "Components, props, state, events, and conditional rendering",
+            "Lists, keys, hooks, and basic routing",
+            "Forms, introductory API integration, and project organization"
+          ]
+        },
+        {
+          "title": "Bootstrap: responsive design framework",
+          "topics": [
+            "Grid system, typography, and utility classes",
+            "Buttons, alerts, cards, modals, navigation, and forms",
+            "Customizing Bootstrap with your own styles"
+          ]
+        },
+        {
+          "title": "Capstone project",
+          "topics": [
+            "Build and prepare a fully responsive web application using the course technologies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "digital-marketing-course",
+      "overview": "Explore search, paid campaigns, social media, content, email, and e-commerce marketing through practical work. The course focuses on strategies that can be measured and adjusted as digital platforms and audience behavior change.",
+      "benefits": [
+        {
+          "title": "Learn an in-demand skill set",
+          "description": "Businesses across industries need people who can work with digital channels."
+        },
+        {
+          "title": "Explore different specialties",
+          "description": "Study SEO, paid search, social media, content, email, and analytics."
+        },
+        {
+          "title": "Understand global reach",
+          "description": "Learn how online channels can connect a business with audiences beyond its local market."
+        },
+        {
+          "title": "Use creativity in campaigns",
+          "description": "Develop content and campaign ideas that engage a defined audience."
+        },
+        {
+          "title": "Make data-informed decisions",
+          "description": "Use campaign data to understand performance and guide improvements."
+        },
+        {
+          "title": "Work flexibly",
+          "description": "Digital marketing skills can support in-house, remote, freelance, and business-owner work."
+        },
+        {
+          "title": "Keep learning",
+          "description": "Build a foundation for adapting to new platforms, tools, and marketing practices."
+        },
+        {
+          "title": "Support your own business",
+          "description": "Apply online marketing skills to promote your own products or services."
+        },
+        {
+          "title": "Strengthen your career options",
+          "description": "Prepare for specialist roles across campaigns, content, search, and analytics."
+        }
+      ],
+      "careerIntro": "The course covers a broad set of roles across campaign planning, content, search, social media, and online sales.",
+      "careerOptions": [
+        {
+          "title": "Digital marketing specialist or manager",
+          "description": "Plan and manage online campaigns across multiple channels."
+        },
+        {
+          "title": "Social media manager",
+          "description": "Grow a brand presence, publish content, and review social performance."
+        },
+        {
+          "title": "SEO specialist or manager",
+          "description": "Improve a website’s visibility through research and optimization."
+        },
+        {
+          "title": "Content marketing specialist",
+          "description": "Plan and distribute useful content for a target audience."
+        },
+        {
+          "title": "Email marketing specialist",
+          "description": "Build targeted email campaigns and measure their results."
+        },
+        {
+          "title": "Digital marketing analyst",
+          "description": "Analyze channel performance and recommend campaign improvements."
+        },
+        {
+          "title": "E-commerce manager",
+          "description": "Coordinate online sales, promotions, and conversion improvements."
+        }
+      ],
+      "syllabus": [
+        {
+          "title": "Digital marketing foundations",
+          "topics": [
+            "Introduction to digital marketing",
+            "Marketing planning and strategy",
+            "Benefits and common challenges"
+          ]
+        },
+        {
+          "title": "Domain and hosting",
+          "topics": [
+            "Set up a domain and hosting for a web presence"
+          ]
+        },
+        {
+          "title": "Email marketing",
+          "topics": [
+            "Create and manage email campaigns with Mailchimp"
+          ]
+        },
+        {
+          "title": "Content writing",
+          "topics": [
+            "Blogs, articles, proposals, quotations, and agreements",
+            "Writing techniques and helpful content tools",
+            "Publishing with Blogger"
+          ]
+        },
+        {
+          "title": "Graphics for marketing",
+          "topics": [
+            "Create campaign designs with Canva and Figma"
+          ]
+        },
+        {
+          "title": "Social media and paid marketing",
+          "topics": [
+            "Plan marketing for Facebook, Instagram, YouTube, LinkedIn, and Twitter",
+            "Introduction to search engine marketing (SEM)"
+          ]
+        },
+        {
+          "title": "Search engine optimization",
+          "topics": [
+            "On-page, off-page, and technical SEO"
+          ]
+        },
+        {
+          "title": "Google marketing tools",
+          "topics": [
+            "Google Analytics",
+            "Google Search Console",
+            "Google Keyword Planner"
+          ]
+        },
+        {
+          "title": "WordPress customization",
+          "topics": [
+            "Customize a WordPress theme for a marketing-ready website"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flutter-training",
+      "overview": "Learn Flutter and Dart to create interfaces and applications for both iOS and Android. The course covers setup, widgets, layouts, state, navigation, APIs, persistence, testing, and publishing, with attention to reusing code across platforms.",
+      "benefits": [
+        {
+          "title": "Build for iOS and Android",
+          "description": "Develop mobile applications for both major platforms using Flutter and Dart."
+        },
+        {
+          "title": "Practice the full app workflow",
+          "description": "Move from requirements and interface design through implementation and testing."
+        },
+        {
+          "title": "Learn with experienced instructors",
+          "description": "Get guidance from instructors with relevant development experience."
+        },
+        {
+          "title": "Use an industry-focused curriculum",
+          "description": "Study a current framework and practices used in cross-platform mobile development."
+        },
+        {
+          "title": "Explore work opportunities",
+          "description": "The original course page notes internship and full-time recruitment opportunities."
+        },
+        {
+          "title": "Learn with practical resources",
+          "description": "Use course resources and projects to reinforce each topic."
+        },
+        {
+          "title": "Receive an updated, affordable course",
+          "description": "Study a course designed to remain relevant while keeping training accessible."
+        }
+      ],
+      "careerIntro": "Flutter skills can support roles in mobile development, interface design, consulting, testing, and independent product work.",
+      "careerOptions": [
+        {
+          "title": "Mobile app developer",
+          "description": "Build, test, and deploy cross-platform mobile applications."
+        },
+        {
+          "title": "Flutter UI/UX designer",
+          "description": "Create clear and engaging experiences for Flutter applications."
+        },
+        {
+          "title": "Flutter consultant",
+          "description": "Advise teams on Flutter technology choices and development practices."
+        },
+        {
+          "title": "Flutter freelancer",
+          "description": "Deliver mobile app work for clients on a project basis."
+        },
+        {
+          "title": "Mobile app architect",
+          "description": "Plan the structure and technical direction of larger mobile products."
+        },
+        {
+          "title": "Flutter instructor",
+          "description": "Teach Flutter through courses, workshops, or learning materials."
+        },
+        {
+          "title": "Flutter team lead",
+          "description": "Guide a development team and help maintain code quality and delivery."
+        },
+        {
+          "title": "Mobile app entrepreneur",
+          "description": "Build a mobile product or offer app development services."
+        },
+        {
+          "title": "Mobile app tester",
+          "description": "Check applications for defects and verify they meet quality expectations."
+        }
+      ],
+      "syllabus": [
+        {
+          "title": "Flutter introduction and setup",
+          "topics": [
+            "Flutter features and the development environment",
+            "Create a first Flutter application"
+          ]
+        },
+        {
+          "title": "Flutter widgets",
+          "topics": [
+            "Understand and compose widgets",
+            "Create custom widgets",
+            "Use Material Design and Cupertino widgets"
+          ]
+        },
+        {
+          "title": "Layouts and responsive interfaces",
+          "topics": [
+            "Flutter layout concepts",
+            "Rows, columns, and containers",
+            "Responsive layouts for different screen sizes"
+          ]
+        },
+        {
+          "title": "State management",
+          "topics": [
+            "Manage application state",
+            "Use setState and inherited widgets",
+            "Introduction to Provider and BLoC patterns"
+          ]
+        },
+        {
+          "title": "Navigation and routing",
+          "topics": [
+            "Navigation stacks and named routes",
+            "Pass data between screens"
+          ]
+        },
+        {
+          "title": "Flutter UI design",
+          "topics": [
+            "Design interfaces, themes, and custom typography",
+            "Add animations and gesture interactions"
+          ]
+        },
+        {
+          "title": "Networking and data persistence",
+          "topics": [
+            "Make HTTP requests and use REST APIs",
+            "Store application data locally with SQLite"
+          ]
+        },
+        {
+          "title": "Packages, plugins, and platform features",
+          "topics": [
+            "Use Flutter packages and plugins",
+            "Integrate native device features",
+            "Introduction to platform channels"
+          ]
+        },
+        {
+          "title": "Testing, debugging, and performance",
+          "topics": [
+            "Test Flutter applications",
+            "Debug common issues",
+            "Profile and improve performance"
+          ]
+        },
+        {
+          "title": "Deployment",
+          "topics": [
+            "Build and deploy applications",
+            "Prepare releases for Google Play and the Apple App Store",
+            "Introduction to continuous integration and delivery"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python-django",
+      "overview": "Learn to build web applications with Python and Django, from setting up a project to working with models, views, templates, forms, authentication, and APIs. You will connect frontend technologies, manage data, and complete a project that can be prepared for deployment.",
+      "prerequisites": [
+        "Basic knowledge of Python",
+        "An understanding of HTML, CSS, and JavaScript"
+      ],
+      "benefits": [
+        {
+          "title": "Learn an in-demand language",
+          "description": "Python is used by teams around the world for web development and a range of other technical work."
+        },
+        {
+          "title": "Build complete web applications",
+          "description": "Practice Django features for data, page rendering, authentication, and APIs."
+        },
+        {
+          "title": "Apply your skills to local projects",
+          "description": "Build practical applications and see how Python can be used to solve problems relevant to businesses in Nepal."
+        },
+        {
+          "title": "Work with real project workflows",
+          "description": "Set up projects, connect frontend technologies, and prepare applications for deployment."
+        },
+        {
+          "title": "Get guidance and resources",
+          "description": "Learn with experienced Python instructors and access supporting training resources."
+        },
+        {
+          "title": "Join a developer community",
+          "description": "Learn alongside other Python developers and continue sharing knowledge after training."
+        },
+        {
+          "title": "Explore career opportunities",
+          "description": "Python and Django skills can lead to web, backend, and full-stack roles, with internship and job opportunities in the field."
+        },
+        {
+          "title": "Grow beyond web development",
+          "description": "Python can support a wide range of applications, including Big Data analytics, while helping you practice efficient code."
+        }
+      ],
+      "careerIntro": "Django experience can be applied to web products, backend systems, consulting, and independent projects.",
+      "careerOptions": [
+        {
+          "title": "Web developer",
+          "description": "Create and maintain Django-powered websites and applications."
+        },
+        {
+          "title": "Full-stack developer",
+          "description": "Work across frontend interfaces and Django backend systems."
+        },
+        {
+          "title": "Python developer",
+          "description": "Apply Python to web products, data work, automation, and other software."
+        },
+        {
+          "title": "Backend developer",
+          "description": "Build server-side features, database integrations, and APIs."
+        },
+        {
+          "title": "Django consultant",
+          "description": "Help teams make sound technical choices and apply Django practices."
+        },
+        {
+          "title": "Technical lead or architect",
+          "description": "Plan and oversee the architecture of larger web applications."
+        },
+        {
+          "title": "Freelancer",
+          "description": "Take on Django and Python projects for clients independently."
+        },
+        {
+          "title": "Entrepreneur",
+          "description": "Build and offer a web product or service of your own."
+        },
+        {
+          "title": "Educator or trainer",
+          "description": "Teach Python and Django to new developers."
+        }
+      ],
+      "syllabus": [
+        {
+          "title": "Django introduction",
+          "topics": [
+            "Understand the Django framework",
+            "Set up the development environment",
+            "Create a Django project and application"
+          ]
+        },
+        {
+          "title": "Django models and data",
+          "topics": [
+            "Define models",
+            "Manage database migrations",
+            "Query data with the Django ORM"
+          ]
+        },
+        {
+          "title": "Views and templates",
+          "topics": [
+            "Create views",
+            "Build pages with Django templates",
+            "Pass data from views to templates"
+          ]
+        },
+        {
+          "title": "Django forms",
+          "topics": [
+            "Build and process forms",
+            "Validate input and handle errors",
+            "Customize form behavior"
+          ]
+        },
+        {
+          "title": "Django admin",
+          "topics": [
+            "Use the built-in admin interface",
+            "Customize the interface",
+            "Create custom admin actions"
+          ]
+        },
+        {
+          "title": "Authentication and authorization",
+          "topics": [
+            "Implement user authentication",
+            "Manage permissions and groups",
+            "Connect third-party authentication services"
+          ]
+        },
+        {
+          "title": "Django REST framework",
+          "topics": [
+            "Understand Django REST framework",
+            "Build REST APIs",
+            "Consume APIs in Django applications"
+          ]
+        },
+        {
+          "title": "Final project",
+          "topics": [
+            "Develop a complete web application with Django",
+            "Present the finished project"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mern-stack",
+      "overview": "Learn to create full-stack web applications with MongoDB, Express.js, React, and Node.js. The course combines browser-side and server-side JavaScript, database design, APIs, and practical development tools, leading to a complete project.",
+      "benefits": [
+        {
+          "title": "Learn an in-demand stack",
+          "description": "MERN skills are sought after by teams building web products."
+        },
+        {
+          "title": "Build different kinds of applications",
+          "description": "Use the stack for projects ranging from simple web apps to larger products."
+        },
+        {
+          "title": "Work with open-source tools",
+          "description": "The stack is built around widely available open-source technologies."
+        },
+        {
+          "title": "Use JavaScript across the stack",
+          "description": "Apply one language to frontend and backend development."
+        },
+        {
+          "title": "Understand scalable application structure",
+          "description": "Learn how the database, server, APIs, and interface work together."
+        },
+        {
+          "title": "Reuse skills and code",
+          "description": "Build on JavaScript knowledge and reusable patterns across projects."
+        },
+        {
+          "title": "Develop iteratively",
+          "description": "Practice creating and refining application features in a short feedback loop."
+        },
+        {
+          "title": "Work with a broad developer community",
+          "description": "Use a popular ecosystem with many learning resources and libraries."
+        },
+        {
+          "title": "Build for common platforms",
+          "description": "Develop web applications that run in modern browsers across operating systems."
+        },
+        {
+          "title": "Keep learning with a changing ecosystem",
+          "description": "Build a foundation for following new tools and improvements in JavaScript development."
+        }
+      ],
+      "careerIntro": "MERN skills can apply across sectors such as e-commerce, finance, healthcare, and education. The course prepares learners for a range of web-development roles.",
+      "careerOptions": [
+        {
+          "title": "Full-stack developer",
+          "description": "Build features across the React frontend and Node/Express backend."
+        },
+        {
+          "title": "Web developer",
+          "description": "Create and maintain web applications using the MERN stack."
+        },
+        {
+          "title": "Software developer",
+          "description": "Apply JavaScript and web technologies to software products."
+        },
+        {
+          "title": "Frontend developer",
+          "description": "Build interactive browser experiences with React."
+        },
+        {
+          "title": "Backend developer",
+          "description": "Create server-side logic, APIs, and database integrations."
+        }
+      ],
+      "syllabus": [
+        {
+          "title": "JavaScript and the MERN ecosystem",
+          "topics": [
+            "Introduction to JavaScript and related technologies",
+            "Development tools, VS Code, and command-line basics",
+            "Git, branching, and merge workflows",
+            "Use Postman or Insomnia, MongoDB Compass, and Node.js"
+          ]
+        },
+        {
+          "title": "JavaScript fundamentals",
+          "topics": [
+            "Variables, scope, functions, operators, and conditionals",
+            "Arrays, objects, loops, and advanced array methods",
+            "DOM manipulation, events, local storage, and session storage"
+          ]
+        },
+        {
+          "title": "Object-oriented and asynchronous JavaScript",
+          "topics": [
+            "Classes and object-oriented patterns",
+            "Callbacks, promises, and asynchronous programming",
+            "JSON, Fetch, async/await, and error handling",
+            "The Node.js runtime environment"
+          ]
+        },
+        {
+          "title": "Node.js and command-line applications",
+          "topics": [
+            "Node.js, npm, and modules",
+            "Create an HTTP server",
+            "Work with core Node APIs and the event loop"
+          ]
+        },
+        {
+          "title": "Express.js",
+          "topics": [
+            "Express, application structure, and MVC concepts",
+            "Routing and HTTP methods: GET, POST, PUT, and DELETE",
+            "JWT-based authentication and error handling"
+          ]
+        },
+        {
+          "title": "MongoDB and data",
+          "topics": [
+            "Database fundamentals and NoSQL concepts",
+            "MongoDB collections and documents",
+            "Connect MongoDB to a Node.js server"
+          ]
+        },
+        {
+          "title": "REST APIs and application layers",
+          "topics": [
+            "API concepts and REST architecture",
+            "Build APIs with Express",
+            "Use MongoDB with Mongoose in an Express application"
+          ]
+        },
+        {
+          "title": "Web foundations and Bootstrap",
+          "topics": [
+            "HTML",
+            "CSS",
+            "Responsive layouts with Bootstrap"
+          ]
+        },
+        {
+          "title": "React and frontend application development",
+          "topics": [
+            "React, frontend tools, and project setup with Vite",
+            "JSX, components, folder structure, props, and state",
+            "Hooks, routing, nested and protected routes, and single-page apps",
+            "Redux architecture, state management, and middleware",
+            "Error handling and UI libraries such as Material UI and React-Bootstrap"
+          ]
+        },
+        {
+          "title": "Full-stack project",
+          "topics": [
+            "Complete a full-stack project that brings the course technologies together"
+          ]
+        }
+      ]
+    }
+  ],
+  "blog": [
+    {
+      "id": "why-every-business-needs-it",
+      "category": "Business & IT",
+      "date": "12 August 2026",
+      "title": "Why Every Business Needs an IT Company in Nepal",
+      "excerpt": "From startups and local retailers to growing enterprises, businesses across Nepal rely on websites, mobile apps, business software, and automation to work smarter and reach more customers.",
+      "keyIdeas": [
+        "Choose technology around real business needs.",
+        "Prioritize reliable operations, customer experience, and data protection.",
+        "Plan for support and growth beyond the initial launch."
+      ],
+      "highlights": "The right IT partner combines practical technology with clear, ongoing guidance.",
+      "focus": "Identify one process or customer experience that technology could improve first.",
+      "body": [
+        "Technology has become an essential part of modern business. From small startups and local retailers to large enterprises, businesses in Nepal are increasingly using websites, mobile applications, business software, cloud services, digital marketing, and automation to improve their operations and reach more customers.",
+        "As competition continues to grow, simply having a good product or service is no longer enough. Businesses need the right technology to operate efficiently, provide better customer experiences, protect their data, and scale cleanly.",
+        "Partnering with a dependable IT company in Nepal gives teams both the technical foundation and ongoing guidance to grow with confidence."
+      ],
+      "readTime": "4 min read",
+      "image": "https://kitwosd.com/storage/Gallery/blog/sBJsiiNDpbmrJoUs3Ba229FtvCqT6yLZoDcPtEun.png"
+    },
+    {
+      "id": "it-company-in-nepal",
+      "category": "Technology Partner",
+      "date": "07 July 2026",
+      "title": "IT Company in Nepal – Your Trusted Technology Partner",
+      "excerpt": "As Nepal embraces digital transformation, choosing a reliable technical partner helps organizations turn ideas into websites, apps, and sustainable digital products.",
+      "keyIdeas": [
+        "Start with outcomes, users, and constraints.",
+        "Look for clear communication and dependable delivery.",
+        "Include maintenance and support in the project plan."
+      ],
+      "highlights": "A good technology partnership stays connected from the first idea through future improvements.",
+      "focus": "Prepare your goals, budget range, timeline, and questions before evaluating partners.",
+      "body": [
+        "As Nepal continues its digital transformation, businesses of every size are embracing technology to improve efficiency, reach more customers, and increase profitability. Whether you're a startup, educational institution, healthcare provider, retail business, or enterprise, partnering with the right IT company in Nepal shapes your digital journey.",
+        "Kitwosd IT Support Center is dedicated to delivering innovative, reliable, and affordable technology solutions — helping organizations turn ideas into practical digital products across software development, web development, mobile apps, digital marketing, and IT consulting."
+      ],
+      "readTime": "3 min read",
+      "image": "https://kitwosd.com/storage/Gallery/blog/SLe1qpzAgpYDvsnHBLIvapUqjYYYWWtJdB7T39sA.png"
+    },
+    {
+      "id": "business-website-better-questions",
+      "category": "Digital Strategy",
+      "date": "09 December 2026",
+      "title": "A Better Business Website Starts With Better Questions",
+      "excerpt": "Before choosing colors or features, get clear on the people your website serves, what they need to do, and how you will know the site is working.",
+      "keyIdeas": [
+        "Define the audience and the main action each page should support.",
+        "Use customer questions to shape page structure and content.",
+        "Measure outcomes such as inquiries and completed bookings."
+      ],
+      "highlights": "A focused website journey is more useful than a long feature list without a clear purpose.",
+      "focus": "Write down the three most important things a visitor should understand or do.",
+      "body": [
+        "A business website is most useful when it answers real customer questions and makes the next step obvious. Start by writing down who the site is for, what those visitors need to learn, and which actions matter most—calling, booking, requesting a quote, or buying.",
+        "Use those answers to shape the page structure. A focused home page, clear service pages, useful proof such as case studies, and easy-to-find contact details are often a better starting point than a long list of features.",
+        "Plan for mobile from the beginning. Keep navigation simple, use readable type, compress large images, and make buttons comfortable to tap. Test the most important journey on a phone before launch.",
+        "After launch, review a few meaningful signals: successful inquiries, completed bookings, and the pages visitors use before contacting you. Improve the parts that cause hesitation instead of redesigning the whole site on guesswork."
+      ],
+      "readTime": "4 min read",
+      "image": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600"
+    },
+    {
+      "id": "small-steps-business-automation",
+      "category": "Automation",
+      "date": "09 December 2026",
+      "title": "Small Steps to Useful Business Automation",
+      "excerpt": "The best first automation is usually a repeated, rules-based task with a clear owner—not a large system that tries to change everything at once.",
+      "keyIdeas": [
+        "Choose a frequent, predictable process with a clear pain point.",
+        "Map the current steps before selecting a tool.",
+        "Keep a person responsible for exceptions and corrections."
+      ],
+      "highlights": "Small, measurable automations are easier to adopt and maintain than broad, rushed changes.",
+      "focus": "Pick one repetitive task and define a simple measure of time saved or errors reduced.",
+      "body": [
+        "Automation works best when it removes a specific source of friction. Look for work that happens often, follows predictable steps, and takes time away from customers or higher-value decisions.",
+        "Map the current process before selecting software. Note where information enters, who checks it, what can go wrong, and what the finished result should look like. This often reveals that a simpler form, shared workflow, or notification can solve the problem.",
+        "Choose one small process and agree on a measure of success, such as fewer repeated data entries or a shorter response time. Keep a person responsible for exceptions and make it easy to correct a mistake.",
+        "Once the workflow is reliable, document it and decide what to improve next. Gradual automation is easier to maintain, easier for a team to adopt, and less likely to lock a business into the wrong tool."
+      ],
+      "readTime": "4 min read",
+      "image": "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200"
+    },
+    {
+      "id": "mobile-apps-real-customer-needs",
+      "category": "Mobile Products",
+      "date": "09 December 2026",
+      "title": "Designing Mobile Apps Around Real Customer Needs",
+      "excerpt": "A useful app begins with one customer problem and a small set of dependable tasks. Start there, then let feedback guide what comes next.",
+      "keyIdeas": [
+        "Understand the customer problem before writing a feature list.",
+        "Test the shortest key journey with real users.",
+        "Prioritize speed, clarity, and useful feedback after each action."
+      ],
+      "highlights": "A dependable core experience builds more trust than rarely used extra features.",
+      "focus": "Sketch the main task from opening the app to reaching a successful result.",
+      "body": [
+        "It is tempting to begin an app project with a feature list. A stronger first step is to understand what customers currently find difficult and how they solve it today.",
+        "Describe the main user and the task they need to complete. Sketch the shortest path through the app, then test that flow with a few people before committing to a large build. Their questions and pauses can expose unclear labels or unnecessary steps.",
+        "Prioritize the essential experience: quick loading, readable screens, clear feedback after an action, and helpful empty or error states. These details build trust more reliably than adding features that are rarely used.",
+        "After release, collect feedback responsibly and review whether people can complete the key task. Use those observations to plan improvements in small, testable releases."
+      ],
+      "readTime": "4 min read",
+      "image": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600"
+    },
+    {
+      "id": "learning-tech-through-projects",
+      "category": "IT Education",
+      "date": "09 December 2026",
+      "title": "Why Real Projects Make IT Skills Stick",
+      "excerpt": "Practice turns lessons into decisions. Small, finished projects help learners connect concepts, build confidence, and explain what they can do.",
+      "keyIdeas": [
+        "Use manageable projects to connect concepts with practical decisions.",
+        "Make progress visible through testing, notes, and feedback.",
+        "Reflect on what changed and why."
+      ],
+      "highlights": "Finished, well-explained projects give learners concrete evidence of their skills.",
+      "focus": "Choose a small project that can be completed, tested, and presented in clear stages.",
+      "body": [
+        "Learning a programming language or design tool is only one part of building an IT skill. Learners also need to practice planning work, solving unfamiliar problems, and improving a result after feedback.",
+        "A manageable project gives those skills a purpose. A simple website, a small data dashboard, or a mobile screen prototype can bring together research, implementation, testing, and presentation without making the first milestone overwhelming.",
+        "Keep the work visible: use version control where appropriate, write down decisions, test the result, and ask someone else to try it. A short reflection on what changed and why is valuable evidence of learning.",
+        "Over time, a collection of finished projects helps learners identify their strengths and discuss their process with confidence. The goal is not a perfect portfolio; it is steady progress and the ability to keep learning."
+      ],
+      "readTime": "4 min read",
+      "image": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200"
+    },
+    {
+      "id": "protecting-small-business-data",
+      "category": "Cybersecurity",
+      "date": "08 December 2026",
+      "title": "Practical Ways to Protect Your Business Data",
+      "excerpt": "A few consistent habits—strong sign-ins, reliable backups, and clear access rules—can reduce common risks without slowing a team down.",
+      "keyIdeas": [
+        "Use unique passwords and multi-factor authentication.",
+        "Give each person only the access needed for their role.",
+        "Keep backups and test that they can be restored."
+      ],
+      "highlights": "A backup is only dependable when the team has tested its recovery process.",
+      "focus": "Review account access and schedule a small recovery test for important files.",
+      "body": [
+        "Protecting business data does not have to begin with a complex security program. Start by identifying the information your team relies on every day, who needs access to it, and what would happen if it were lost or exposed.",
+        "Use unique passwords with a password manager and turn on multi-factor authentication for email, cloud storage, and administrator accounts. Remove access promptly when roles change, and avoid sharing accounts between team members.",
+        "Keep at least one tested backup of important files and systems. A backup is only useful if your team knows how to restore it, so schedule a small recovery test and document who is responsible.",
+        "Finally, give staff a simple way to report suspicious messages or unexpected account activity. Clear, repeatable habits help a business respond early and improve over time."
+      ],
+      "readTime": "4 min read",
+      "image": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600"
+    },
+    {
+      "id": "choosing-the-right-cloud-tools",
+      "category": "Cloud Services",
+      "date": "06 December 2026",
+      "title": "Choosing Cloud Tools That Fit the Way You Work",
+      "excerpt": "The right cloud setup makes everyday work easier. Begin with how your team shares files, communicates, and manages access before comparing plans.",
+      "keyIdeas": [
+        "Map collaboration needs before comparing cloud products.",
+        "Compare permissions, recovery, device support, and total cost.",
+        "Pilot the new setup with a small group before migrating everything."
+      ],
+      "highlights": "A familiar, well-managed service can be more effective than a feature-heavy tool no one uses.",
+      "focus": "List the team workflows and access rules your cloud setup must support.",
+      "body": [
+        "Cloud tools are most valuable when they solve a real collaboration or continuity problem. Before choosing a platform, map how your team currently shares documents, communicates, and works when someone is away from the office.",
+        "Compare tools against those needs, including storage, permissions, device support, recovery options, and the total cost as your team grows. A familiar product with clear ownership may serve you better than a long list of unused features.",
+        "Plan the move in stages. Organize files, decide who can access each area, and test the workflow with a small group before migrating everything. Explain the new process and provide a contact for questions.",
+        "Review access and usage periodically. A cloud service should remain easy to manage, secure, and aligned with the way your business actually operates."
+      ],
+      "readTime": "4 min read",
+      "image": "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200"
+    },
+    {
+      "id": "website-launch-checklist",
+      "category": "Web Development",
+      "date": "03 December 2026",
+      "title": "A Simple Checklist for a Confident Website Launch",
+      "excerpt": "Before launch, test the real customer journey—from the first page view to the contact form—on phones, computers, and slower connections.",
+      "keyIdeas": [
+        "Check content, links, forms, and keyboard navigation.",
+        "Test the site on phones and slower connections.",
+        "Confirm HTTPS, page metadata, and a plan for post-launch feedback."
+      ],
+      "highlights": "Testing the complete customer journey catches issues that a visual review alone can miss.",
+      "focus": "Complete the main visitor journey on a phone, including submitting and confirming a form.",
+      "body": [
+        "A confident website launch comes from checking the experience visitors will actually use. Start with the main pages and make sure headings, contact details, service descriptions, and calls to action are accurate.",
+        "Try every important path on both a phone and a computer. Submit forms, test links, check keyboard navigation, and confirm that success and error messages are understandable.",
+        "Compress images, review page speed, and verify that the site remains readable on a slower connection. Set page titles and descriptions, connect analytics where appropriate, and ensure the domain uses HTTPS.",
+        "After launch, keep an eye on inquiries and visitor feedback. A short list of follow-up improvements helps the site stay useful as your business and customers change."
+      ],
+      "readTime": "3 min read",
+      "image": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600"
+    }
+  ],
+  "events": [
+    {
+      "id": "web-foundations",
+      "status": "upcoming",
+      "format": "Workshop",
+      "title": "Build Your First Web Portfolio",
+      "description": "A practical workshop to shape your first project into a polished, shareable portfolio.",
+      "date": "16 January 2027",
+      "startDate": "2027-01-16",
+      "endDate": "2027-01-16",
+      "time": "",
+      "location": "Lalitpur · In person",
+      "image": "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "imageAlt": "Learners working together around a laptop",
+      "action": "Register interest",
+      "href": "/contact"
+    },
+    {
+      "id": "creative-code-lab",
+      "status": "ongoing",
+      "format": "Workshop",
+      "title": "Digital Skills Studio",
+      "description": "An active, guided learning sprint covering useful digital tools and practical web skills.",
+      "date": "08–20 December 2026 · In progress",
+      "startDate": "2026-12-08",
+      "endDate": "2026-12-20",
+      "location": "Kitwosd · Lalitpur",
+      "image": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "imageAlt": "A group collaborating during a learning session",
+      "action": "Explore courses",
+      "href": "/courses"
+    },
+    {
+      "id": "digital-confidence",
+      "status": "completed",
+      "format": "Webinar",
+      "title": "Digital Confidence: Everyday Tools",
+      "description": "A sample webinar highlight about choosing useful digital tools and building confident habits.",
+      "date": "21 November 2026",
+      "location": "Online",
+      "image": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "imageAlt": "A team sharing ideas in a workshop setting",
+      "action": "See photo highlights",
+      "href": "#event-gallery"
+    },
+    {
+      "id": "designing-first-screen",
+      "status": "completed",
+      "format": "Workshop",
+      "title": "Designing for the First Screen",
+      "description": "A sample hands-on session about clear layouts, useful interfaces, and thoughtful design.",
+      "date": "26 September 2026",
+      "startDate": "2026-09-26",
+      "endDate": "2026-09-26",
+      "location": "Lalitpur · In person",
+      "image": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "imageAlt": "Colleagues discussing ideas around a table",
+      "action": "See photo highlights",
+      "href": "#event-gallery"
+    },
+    {
+      "id": "portfolio-sprint",
+      "status": "completed",
+      "format": "Workshop",
+      "title": "Portfolio Sprint",
+      "description": "A sample workshop highlight focused on shaping project work into a clear portfolio story.",
+      "date": "14 June 2026",
+      "startDate": "2026-06-14",
+      "endDate": "2026-06-14",
+      "location": "Kitwosd · Lalitpur",
+      "image": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "imageAlt": "Learners collaborating at a shared workspace",
+      "action": "See photo highlights",
+      "href": "#event-gallery"
+    }
+  ],
+  "eventPhotos": [
+    {
+      "id": "ideas-in-motion",
+      "title": "Ideas in motion",
+      "category": "Workshop moments",
+      "image": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "imageAlt": "A team exchanging ideas during a collaborative session"
+    },
+    {
+      "id": "learning-together",
+      "title": "Learning together",
+      "category": "Learning moments",
+      "image": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "imageAlt": "Learners sharing a workspace"
+    },
+    {
+      "id": "shared-perspective",
+      "title": "A shared perspective",
+      "category": "Community moments",
+      "image": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "imageAlt": "Colleagues discussing ideas around a table"
+    },
+    {
+      "id": "hands-on-learning",
+      "title": "Hands-on learning",
+      "category": "Workshop moments",
+      "image": "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "imageAlt": "Learners working through a practical activity"
+    }
+  ],
+  "eventGalleries": {
+    "designing-first-screen": [
+      "shared-perspective",
+      "hands-on-learning"
+    ],
+    "portfolio-sprint": [
+      "learning-together",
+      "ideas-in-motion"
+    ]
+  },
+  "projects": [
+    {
+      "id": "nepal-recycle",
+      "category": "Web & Mobile Application",
+      "title": "Nepal Recycle Mobile App & Web",
+      "summary": "A waste management and recycling platform featuring real-time GPS bin tracking, fill-level monitoring, and smart collection route optimization to help teams reduce fuel usage and streamline daily pickups.",
+      "stack": [
+        "Mobile App",
+        "Web Dashboard",
+        "GPS Bin Tracking",
+        "Route Optimization"
+      ],
+      "outcome": "Live at nepalrecyclebank.com",
+      "liveUrl": "https://nepalrecyclebank.com/",
+      "image": "https://kitwosd.com/storage/Gallery/projectimage/yHgLY7ksvRycDt1Xeg2vPtqkCn1nyxGUJDwKJxlP.jpg"
+    },
+    {
+      "id": "arya-travels",
+      "category": "Web Development",
+      "title": "Arya Travels",
+      "summary": "A custom travel and tour website built for fast international browsing, clear destination packages, and direct booking inquiries.",
+      "stack": [
+        "Web Development",
+        "Responsive UI",
+        "Travel Portal",
+        "SEO"
+      ],
+      "outcome": "Custom travel showcase & inquiry flow",
+      "liveUrl": null,
+      "image": "https://kitwosd.com/storage/Gallery/projectimage/BhY4THQQjsoPpx4FBOmRWQ72MJ5jfouWt81PV2ka.jpg"
+    }
+  ],
+  "clients": [
+    {
+      "id": "ready2task",
+      "name": "Ready2Task",
+      "url": "https://ready2task.com/",
+      "logo": "https://kitwosd.com/storage/Gallery/business/660145fb20888_1683873077Ready2Task(1).png"
+    },
+    {
+      "id": "naya-naya-khabar",
+      "name": "Naya Naya Khabar",
+      "url": "https://nayanayakhabar.com/",
+      "logo": "https://kitwosd.com/storage/Gallery/business/65f17941606f6_1683873147Ready2Task(2).png"
+    },
+    {
+      "id": "sasto-bazar-nepal",
+      "name": "Sasto Bazar Nepal",
+      "url": "https://sastobazarnepal.com/",
+      "logo": "https://kitwosd.com/storage/Gallery/business/65f1793846de5_1683872553Untitleddesign(5)%20(1).png"
+    },
+    {
+      "id": "toronto-edu-consulting",
+      "name": "Toronto Edu Consulting",
+      "url": "https://torontoeduconsulting.com.np/",
+      "logo": "https://kitwosd.com/storage/Gallery/business/65f1792e8140c_1683872449Untitleddesign(4).png"
+    },
+    {
+      "id": "jagadguru-nepal",
+      "name": "Jagadguru Nepal",
+      "url": "https://jagadgurunepal.org.np/",
+      "logo": "https://kitwosd.com/storage/Gallery/business/65f17925752c9_1683872362Untitleddesign(3).png"
+    },
+    {
+      "id": "pd-engineerings",
+      "name": "PD Engineerings",
+      "url": "https://pdengineerings.com/",
+      "logo": "https://kitwosd.com/storage/Gallery/business/65f1791c0fdec_1683871835Untitleddesign(1).png"
+    }
+  ],
+  "team": [
+    {
+      "id": "aashish",
+      "name": "Aashish Kumar Jha",
+      "role": "Executive Director",
+      "skills": [
+        "Leadership",
+        "Strategy",
+        "IT Consulting"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/members/B1VvHuj0oa9gFRfMr7KH2bbEoxTGAqxEk6mdASrW.jpg"
+    },
+    {
+      "id": "nita",
+      "name": "Nita Jha",
+      "role": "Managing Director",
+      "skills": [
+        "Operations",
+        "Edu-kit Hub",
+        "Client Success"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/members/iZQnMUJ4xBxlRx3czEw1ByCvPRGvaPwLkojdzfOX.jpg"
+    },
+    {
+      "id": "bibek",
+      "name": "Bibek Dhimal",
+      "role": "Project Manager",
+      "skills": [
+        "Delivery",
+        "Planning",
+        "Team Coordination"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/members/iJhHJaWyWE99bHpOYiYKLMfi9EGl0leza2cbWhf5.webp"
+    },
+    {
+      "id": "sachin",
+      "name": "Sachin Maharjan",
+      "role": "Django Developer",
+      "skills": [
+        "Python",
+        "Django",
+        "Backend APIs"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/members/l9zWmg7z01AXIExmPAm8tean5zs8Dmx5gH6K5yZK.webp"
+    },
+    {
+      "id": "biplav",
+      "name": "Biplav Sitaula",
+      "role": "MERN Developer",
+      "skills": [
+        "MongoDB",
+        "Express",
+        "React",
+        "Node.js"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/members/NgMMgAf74fmLbGMQcRTAmME4mgHdaLEj27MGc1zE.webp"
+    },
+    {
+      "id": "dev",
+      "name": "Dev Subedi",
+      "role": "Flutter Developer",
+      "skills": [
+        "Flutter",
+        "Dart",
+        "Android & iOS"
+      ],
+      "image": "https://kitwosd.com/storage/Gallery/members/tGsgpSESVW8Txqdo3P1cavyntCtCwNvAXNjM6C5c.webp"
+    }
+  ],
+  "about": {
+    "summaries": {
+      "company": "Kitwosd IT Support Center partners closely with businesses across Nepal to deliver custom websites, mobile apps, and digital marketing that solve real problems.",
+      "edukit": "Edu-kit: The Educational Hub offers hands-on IT courses alongside resume building, interview preparation, and job placement support to help students launch real careers in tech."
+    },
+    "reasons": [
+      {
+        "title": "Start with what matters",
+        "description": "We learn about your goals, audience, and day-to-day needs before shaping the work, so the solution fits your business instead of a generic package."
+      },
+      {
+        "title": "A process shaped to the service",
+        "description": "Websites, marketing campaigns, mobile apps, training, and IT decisions each call for a different approach. We shape the work around your goals and connect services when that is useful."
+      },
+      {
+        "title": "Support beyond launch",
+        "description": "We can stay involved after launch with maintenance, campaign reviews, training, or follow-up guidance as your needs change."
+      }
+    ],
+    "milestones": [
+      {
+        "id": "exp",
+        "target": 6,
+        "suffix": "+",
+        "label": "Years of experience"
+      },
+      {
+        "id": "solved",
+        "target": 156,
+        "suffix": "",
+        "label": "IT problems solved"
+      },
+      {
+        "id": "clients",
+        "target": 106,
+        "suffix": "",
+        "label": "Satisfied clients"
+      },
+      {
+        "id": "team",
+        "target": 33,
+        "suffix": "",
+        "label": "Pro team members"
+      }
+    ]
+  },
+  "aboutPage": {
+    "hero": {
+      "title": "Technology that empowers businesses. Education that builds futures.",
+      "description": "Kitwosd brings practical technology and practical learning together—helping organizations move forward while preparing people to grow in a digital world."
+    },
+    "story": {
+      "title": "One company. Two ways to move forward.",
+      "firstParagraph": "Kitwosd connects technology services with education. Our IT Support Center works alongside businesses to turn needs into useful digital solutions. Through Edu-kit, learners build practical IT skills and get guidance for the steps ahead.",
+      "secondParagraph": "We focus on solving real problems with thoughtful technology, clear collaboration, and learning that connects to practice. That shared purpose—helping people and organizations grow—is what brings our two divisions together.",
+      "image": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "imageAlt": "A team working together around a table",
+      "callout": "Practical technology. Learning with purpose."
+    },
+    "purpose": {
+      "title": "Purpose, direction, and the values behind our work.",
+      "description": "We bring the same intent to a client project, a learner's first portfolio, and the support that follows.",
+      "missionLabel": "Our mission",
+      "missionTitle": "Create meaningful opportunity.",
+      "missionDescription": "Deliver reliable technology solutions and practical education that create meaningful opportunities.",
+      "visionLabel": "Our vision",
+      "visionTitle": "Connect innovation with growth.",
+      "visionDescription": "Become a trusted organization connecting technological innovation with education and professional growth.",
+      "valuesLabel": "Our core values",
+      "valuesTitle": "How we work, together.",
+      "valuesDescription": "Innovation, integrity, collaboration, quality, and continuous learning guide how we build, teach, and work together.",
+      "values": [
+        {
+          "title": "Innovation",
+          "description": "Explore thoughtful ideas and useful technology."
+        },
+        {
+          "title": "Integrity",
+          "description": "Build trust through honest, clear communication."
+        },
+        {
+          "title": "Collaboration",
+          "description": "Work closely with clients, learners, and teams."
+        },
+        {
+          "title": "Quality",
+          "description": "Care about the details from planning to delivery."
+        },
+        {
+          "title": "Continuous learning",
+          "description": "Keep growing skills as technology evolves."
+        }
+      ]
+    },
+    "divisions": {
+      "title": "Technology and education, moving in the same direction.",
+      "description": "Each division has its own focus. Both are grounded in practical work, lasting support, and helping people make progress.",
+      "companyTitle": "Kitwosd IT Support Center",
+      "companyImage": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "companyImageAlt": "A collaborative technology workspace",
+      "companyTag": "Digital solutions",
+      "companyLink": "Explore our services",
+      "edukitTitle": "Edu-kit",
+      "edukitImage": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "edukitImageAlt": "Learners working together in a training session",
+      "edukitTag": "Learning by doing",
+      "edukitLink": "Explore courses",
+      "edukitFocus": [
+        "IT training",
+        "Practical skill development",
+        "Career preparation",
+        "Mentorship",
+        "Professional development",
+        "Job placement assistance"
+      ]
+    },
+    "contact": {
+      "title": "Let’s build something meaningful together.",
+      "description": "Tell us what you’re working toward, whether it’s a digital project or a new skill.",
+      "contactLink": "Contact us",
+      "servicesLink": "Explore services"
+    }
+  },
+  "media": {
+    "studioWide": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "tableCollab": "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "dualLaptops": "https://images.pexels.com/photos/4974912/pexels-photo-4974912.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "cohortLab": "https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=1200"
+  },
+  "homeRibbon": [
+    {
+      "name": "Custom Web Systems",
+      "badge": "Kitwosd · Web Studio",
+      "src": "/ribbon/kitwosd-web.jpg"
+    },
+    {
+      "name": "Mobile App Craft",
+      "badge": "iOS & Android Builds",
+      "src": "/ribbon/kitwosd-mobile.jpg"
+    },
+    {
+      "name": "Edu-kit Academy",
+      "badge": "Hands-On Mentorship",
+      "src": "/ribbon/kitwosd-edukit.jpg"
+    },
+    {
+      "name": "Digital Marketing",
+      "badge": "SEO & Growth Campaigns",
+      "src": "/ribbon/kitwosd-cloud.jpg"
+    },
+    {
+      "name": "Graphics & UI Design",
+      "badge": "Photoshop · Illustrator · Figma",
+      "src": "/ribbon/kitwosd-design.jpg"
+    },
+    {
+      "name": "Lalitpur Studio",
+      "badge": "Near NMB Bank · Lalitpur 44700",
+      "src": "/ribbon/kitwosd-studio.jpg"
+    },
+    {
+      "name": "Full-Stack Lab",
+      "badge": "React · Django · Node",
+      "src": "/ribbon/kitwosd-web.jpg"
+    },
+    {
+      "name": "Career Cohorts",
+      "badge": "Kitwosd · Edu-kit Hub",
+      "src": "/ribbon/kitwosd-edukit.jpg"
+    }
+  ],
+  "admission": {
+    "courses": [
+      "Digital Marketing",
+      "Full Stack MERN",
+      "Python/Django",
+      "Flutter",
+      "Web Development (Frontend)",
+      "Graphics Design",
+      "UI/UX"
+    ],
+    "shifts": [
+      "Morning",
+      "Afternoon",
+      "Evening"
+    ],
+    "modes": [
+      "Offline (In-person, Lalitpur)",
+      "Online"
+    ],
+    "terms": [
+      "You will get 100% paid internship after the course completion but the attendance must be above 85%.",
+      "The amount given during the admission is non refundable.",
+      "You must maintain the rules and regulation inside the office, if find violates you will be punished and fired accordingly."
+    ]
+  },
+  "admissions": [],
+  "subscribers": [],
+  "eventParticipants": [],
+  "inbox": []
+}
