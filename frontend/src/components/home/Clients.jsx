@@ -547,7 +547,7 @@ export default function Clients() {
           href={CLIENT_THEMES[0].url}
           target="_blank"
           rel="noreferrer"
-          className="font-display group absolute z-[6] flex items-center justify-center gap-2 overflow-hidden rounded-full border-2 font-semibold uppercase tracking-[0.14em] transition-colors duration-250 hover:bg-[var(--ink)] hover:text-[var(--bg)]"
+          className="font-display group absolute z-[6] flex items-center justify-center gap-2 overflow-hidden rounded-full border-2 font-semibold uppercase tracking-[0.14em] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
           style={{
             borderColor: 'var(--ink)',
             color: 'var(--ink)',

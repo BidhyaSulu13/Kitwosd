@@ -33,17 +33,59 @@ async function saveDataImage(value) {
   return `/api/uploads/${filename}`;
 }
 
-export async function persistUploadedImages(value) {
+const IMAGE_KEY_RE = /(image|img|cover|src|avatar|photo|banner|logo|thumbnail)/i;
+
+async function saveRemoteImage(urlString) {
+  let parsed;
+  try {
+    parsed = new URL(urlString);
+  } catch {
+    return urlString;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return urlString;
+  // Already hosted on our own domain — normalize to relative /api/uploads/ path
+  if (/^(?:www\.|backend\.)?kitwosd\.com$/i.test(parsed.hostname) || parsed.hostname === 'localhost') {
+    if (parsed.pathname.startsWith('/api/uploads/')) return parsed.pathname;
+    return urlString;
+  }
+  try {
+    const response = await fetch(parsed.toString(), {
+      signal: AbortSignal.timeout(10000),
+      headers: { Accept: 'image/*' },
+    });
+    if (!response.ok) return urlString;
+    const rawType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const extension = IMAGE_TYPES.get(rawType);
+    if (!extension || extension === 'pdf') return urlString;
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (!buffer.length || buffer.length > MAX_IMAGE_BYTES) return urlString;
+    await mkdir(UPLOADS_DIR, { recursive: true });
+    const filename = `${Date.now()}-${randomBytes(12).toString('hex')}.${extension}`;
+    await writeFile(path.join(UPLOADS_DIR, filename), buffer, { flag: 'wx', mode: 0o600 });
+    return `/api/uploads/${filename}`;
+  } catch {
+    return urlString;
+  }
+}
+
+export async function persistUploadedImages(value, keyHint = '') {
   if (typeof value === 'string') {
-    if (!value.startsWith('data:image/') && !value.startsWith('data:application/pdf')) return value;
-    return saveDataImage(value);
+    if (value.startsWith('data:image/') || value.startsWith('data:application/pdf')) {
+      return saveDataImage(value);
+    }
+    if (IMAGE_KEY_RE.test(keyHint) && /^https?:\/\//i.test(value.trim())) {
+      return saveRemoteImage(value.trim());
+    }
+    return value;
   }
   if (Array.isArray(value)) {
-    const entries = await Promise.all(value.map((entry) => persistUploadedImages(entry)));
+    const entries = await Promise.all(value.map((entry) => persistUploadedImages(entry, keyHint)));
     return entries;
   }
   if (value && typeof value === 'object') {
-    const entries = await Promise.all(Object.entries(value).map(async ([key, entry]) => [key, await persistUploadedImages(entry)]));
+    const entries = await Promise.all(
+      Object.entries(value).map(async ([key, entry]) => [key, await persistUploadedImages(entry, key)]),
+    );
     return Object.fromEntries(entries);
   }
   return value;

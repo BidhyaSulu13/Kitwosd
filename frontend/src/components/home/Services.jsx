@@ -406,18 +406,22 @@ function SqueezeCarousel({
         style={{ height: 'var(--sq-h)', touchAction: 'pan-y' }}
         onPointerDown={(e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
-          e.currentTarget.setPointerCapture?.(e.pointerId);
           setHover(-1);
           setPaused(true);
-          setIsDragging(true);
           swipeRef.current = { active: true, pointerId: e.pointerId, x: e.clientX, moved: false };
         }}
         onPointerMove={(e) => {
           const swipe = swipeRef.current;
           if (!swipe.active) return;
           const dx = e.clientX - swipe.x;
-          if (Math.abs(dx) > 6) swipe.moved = true;
-          setDragOffset(clamp(dx * 0.42, -120, 120));
+          if (!swipe.moved && Math.abs(dx) > 6) {
+            swipe.moved = true;
+            setIsDragging(true);
+            e.currentTarget.setPointerCapture?.(swipe.pointerId);
+          }
+          if (swipe.moved) {
+            setDragOffset(clamp(dx * 0.42, -120, 120));
+          }
         }}
         onPointerUp={(e) => finishDrag(e, false)}
         onPointerCancel={(e) => finishDrag(e, true)}

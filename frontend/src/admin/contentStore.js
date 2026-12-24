@@ -45,7 +45,38 @@ const initial = {
   eventParticipants: [],
 };
 
-let snapshot = initial;
+const CONTENT_CACHE_KEY = 'kitwosd:public-content:v1';
+
+function readCachedContent() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(CONTENT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const resolved = resolveUploadUrls(parsed);
+    return {
+      ...initial,
+      ...resolved,
+      aboutPage: withoutEyebrows(resolved.aboutPage || resolved.about?.page || initial.aboutPage),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedContent(content) {
+  if (typeof window === 'undefined' || !content) return;
+  try {
+    window.localStorage.setItem(CONTENT_CACHE_KEY, JSON.stringify(content));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+const cachedInitial = readCachedContent();
+let snapshot = cachedInitial || initial;
+if (cachedInitial) applyContent(cachedInitial);
 let loading = false;
 let loadError = '';
 const listeners = new Set();
@@ -125,6 +156,7 @@ export async function loadPublicContent() {
   emit();
   try {
     const serverContent = resolveUploadUrls(await api.getContent());
+    writeCachedContent(serverContent);
     snapshot = { ...initial, ...serverContent, aboutPage: withoutEyebrows(serverContent.aboutPage || serverContent.about?.page || initial.aboutPage) };
     applyContent(snapshot);
   } catch (error) {

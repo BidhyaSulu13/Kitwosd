@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ABOUT_SUMMARIES, TEAM_MEMBERS } from '../../data/kitwosd';
 import { useContentSnapshot } from '../../admin/contentStore';
@@ -121,7 +121,19 @@ const DOT_SPRING = { type: 'spring', stiffness: 320, damping: 28, mass: 0.75 };
 // Team section with a continuous draggable portrait carousel and auto-advance.
 export default function Team() {
   const content = useContentSnapshot();
-  const members = Array.isArray(content.team) && content.team.length ? content.team : TEAM_MEMBERS;
+  const members = useMemo(() => {
+    const raw = Array.isArray(content.team) && content.team.length ? content.team : TEAM_MEMBERS;
+    return raw
+      .map((member, index) => ({ member, index }))
+      .sort((a, b) => {
+        const orderA = Number(a.member?.displayOrder);
+        const orderB = Number(b.member?.displayOrder);
+        const rankA = Number.isFinite(orderA) && orderA > 0 ? orderA : Number.POSITIVE_INFINITY;
+        const rankB = Number.isFinite(orderB) && orderB > 0 ? orderB : Number.POSITIVE_INFINITY;
+        return rankA !== rankB ? rankA - rankB : a.index - b.index;
+      })
+      .map(({ member }) => member);
+  }, [content.team]);
   const sectionRef = useEmbersReveal();
   const stageRef = useRef(null);
   const floorShadowRef = useRef(null);
@@ -613,6 +625,7 @@ export default function Team() {
                     width="390"
                     height="424"
                     decoding="async"
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
                     draggable="false"
                     className="h-full w-full select-none object-cover object-top"
                   />

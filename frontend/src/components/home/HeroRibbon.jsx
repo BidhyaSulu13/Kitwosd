@@ -89,22 +89,82 @@ function buildRail() {
   return { length, pathP, pathT };
 }
 
-// Draw a cover-cropped card image with badge and label onto a 2D canvas texture.
+// Detect transparent logos and their average luminance so we pick a contrasting backdrop + contain framing.
+function analyzeCardImage(img) {
+  try {
+    const s = 32;
+    const probe = document.createElement('canvas');
+    probe.width = s;
+    probe.height = s;
+    const pctx = probe.getContext('2d');
+    if (!pctx) return { hasAlpha: false, isDarkContent: false };
+    pctx.drawImage(img, 0, 0, s, s);
+    const { data } = pctx.getImageData(0, 0, s, s);
+    let transparent = 0;
+    let opaque = 0;
+    let lumSum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a < 230) {
+        transparent += 1;
+      } else {
+        opaque += 1;
+        lumSum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+      }
+    }
+    const hasAlpha = transparent / (s * s) > 0.08;
+    const avgLum = opaque ? lumSum / opaque : 0.5;
+    return { hasAlpha, isDarkContent: avgLum < 0.78 };
+  } catch {
+    return { hasAlpha: false, isDarkContent: false };
+  }
+}
+
+// Draw a card image (auto-fitting transparent logos on a contrasting backdrop, cover-cropping photos) with badge and label.
 function paintCardCanvas(canvas, img, item) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  ctx.fillStyle = '#22409A';
-  ctx.fillRect(0, 0, TEX_W, TEX_H);
-
+  const { hasAlpha, isDarkContent } = analyzeCardImage(img);
   const iw = img.naturalWidth || TEX_W;
   const ih = img.naturalHeight || TEX_H;
-  const scale = Math.max(TEX_W / iw, TEX_H / ih);
-  const dw = iw * scale;
-  const dh = ih * scale;
-  const dx = (TEX_W - dw) * 0.5;
-  const dy = (TEX_H - dh) * (item.focusY ?? 0.5);
-  ctx.drawImage(img, dx, dy, dw, dh);
+
+  if (hasAlpha) {
+    // Crisp contrasting backdrop for transparent PNG/WebP logos
+    const bgGrad = ctx.createRadialGradient(TEX_W * 0.5, TEX_H * 0.42, 40, TEX_W * 0.5, TEX_H * 0.5, TEX_W * 0.72);
+    if (isDarkContent) {
+      bgGrad.addColorStop(0, '#FFFFFF');
+      bgGrad.addColorStop(1, '#E8EEF9');
+    } else {
+      bgGrad.addColorStop(0, '#2747A6');
+      bgGrad.addColorStop(1, '#122254');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, TEX_W, TEX_H);
+
+    // Contain with generous padding so transparent logos never clip
+    const padX = TEX_W * 0.12;
+    const padTop = TEX_H * 0.12;
+    const padBottom = TEX_H * 0.22;
+    const availW = TEX_W - padX * 2;
+    const availH = TEX_H - padTop - padBottom;
+    const scale = Math.min(availW / iw, availH / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (TEX_W - dw) * 0.5;
+    const dy = padTop + (availH - dh) * 0.5;
+    ctx.drawImage(img, dx, dy, dw, dh);
+  } else {
+    ctx.fillStyle = '#22409A';
+    ctx.fillRect(0, 0, TEX_W, TEX_H);
+
+    const scale = Math.max(TEX_W / iw, TEX_H / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (TEX_W - dw) * 0.5;
+    const dy = (TEX_H - dh) * (item.focusY ?? 0.5);
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
 
   const grad = ctx.createLinearGradient(0, TEX_H * 0.42, 0, TEX_H);
   grad.addColorStop(0, 'rgba(15, 23, 42, 0)');
@@ -113,23 +173,28 @@ function paintCardCanvas(canvas, img, item) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, TEX_H * 0.42, TEX_W, TEX_H * 0.58);
 
-  ctx.font = '700 20px "Plus Jakarta Sans", Inter, sans-serif';
-  const badgeText = item.badge.toUpperCase();
-  const badgeW = Math.ceil(ctx.measureText(badgeText).width) + 28;
-  const badgeX = 34;
-  const badgeY = TEX_H - 108;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-  ctx.beginPath();
-  ctx.roundRect(badgeX, badgeY, badgeW, 34, 8);
-  ctx.fill();
-  ctx.fillStyle = '#22409A';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(badgeText, badgeX + 14, badgeY + 18);
+  const badgeText = String(item.badge || '').trim().toUpperCase();
+  if (badgeText) {
+    ctx.font = '700 20px "Plus Jakarta Sans", Inter, sans-serif';
+    const badgeW = Math.ceil(ctx.measureText(badgeText).width) + 28;
+    const badgeX = 34;
+    const badgeY = TEX_H - 108;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+    ctx.beginPath();
+    ctx.roundRect(badgeX, badgeY, badgeW, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = '#22409A';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeText, badgeX + 14, badgeY + 18);
+  }
 
-  ctx.font = '800 38px "Plus Jakarta Sans", Inter, sans-serif';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(item.name, 34, TEX_H - 32);
+  const titleText = String(item.name || item.title || '').trim();
+  if (titleText) {
+    ctx.font = '800 38px "Plus Jakarta Sans", Inter, sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(titleText, 34, TEX_H - 32);
+  }
 }
 
 // Three.js 3D card ribbon that sweeps cards along a curved path and settles them into a grid based on targetRef (0..1) and exitRef (0..1).
@@ -222,7 +287,8 @@ export default function VideoRibbon({ targetRef, exitRef, active = true }) {
           img.src = item.fallbackSrc;
         }
       };
-      img.src = item.src;
+      const imageUrl = item.src || item.image || '';
+      if (imageUrl) img.src = imageUrl;
 
       return { i, item, tex, geo, mat, mesh, img, rect: null, hover: 0, tiltX: 0, tiltY: 0 };
     });

@@ -406,7 +406,6 @@ export default function AdmissionPage() {
   const [pdfUrl, setPdfUrl] = useState('');
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
-  const [qrOpen, setQrOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccessAnim, setShowSuccessAnim] = useState(false);
 
@@ -1200,50 +1199,6 @@ export default function AdmissionPage() {
                 </div>
               </div>
 
-              {/* Curtain: covers the QR card and sweeps open smoothly from right to left on tap */}
-              <motion.button
-                type="button"
-                aria-label="Tap to reveal QR code"
-                aria-hidden={qrOpen}
-                tabIndex={qrOpen ? -1 : 0}
-                onClick={() => setQrOpen(true)}
-                initial={false}
-                animate={{
-                  clipPath: qrOpen ? 'inset(0 100% 0 0)' : 'inset(0 0% 0 0)',
-                }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                style={{ pointerEvents: qrOpen ? 'none' : 'auto' }}
-                className="group absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-5 bg-[radial-gradient(ellipse_at_50%_38%,#2B4FB8_0%,#22409A_55%,#1B347F_100%)] px-8 text-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
-              >
-                <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)] ring-4 ring-white/15 transition-transform duration-300 group-hover:scale-105">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-white/25 [animation-duration:2.2s]" aria-hidden="true" />
-                  <img src={SITE_INFO.logo} alt="" className="relative h-[86px] w-[86px] rounded-full object-contain" />
-                </span>
-                <span>
-                  <span className="font-display block text-[11px] font-bold uppercase tracking-[0.2em] text-[#BFDBFE]">
-                    QR Code Payment
-                  </span>
-                  <span className="font-display mt-2 block text-2xl font-bold tracking-[-0.02em]">
-                    Tap to reveal
-                  </span>
-                  <span className="mt-2 block text-xs text-white/70">
-                    Scan to pay your admission fee before uploading receipt
-                  </span>
-                </span>
-              </motion.button>
-
-              {qrOpen && (
-                <button
-                  type="button"
-                  onClick={() => setQrOpen(false)}
-                  aria-label="Hide QR code"
-                  className="absolute right-3 top-3 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#64748B] transition hover:border-[#22409A] hover:text-[#22409A]"
-                >
-                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                    <path d="M4 4l8 8M12 4l-8 8" />
-                  </svg>
-                </button>
-              )}
             </div>
           </aside>
         </div>

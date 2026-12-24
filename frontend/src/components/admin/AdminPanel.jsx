@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate, Link, useNavigate } from 'react-router-dom';
-import { api, API_BASE } from '../../admin/api';
+import { api, API_BASE, API_ORIGIN } from '../../admin/api';
 import {
   loadAdminContent,
   saveArrayItem,
@@ -44,11 +44,66 @@ function rgbToHsl(r, g, b) {
   return [h, Math.round(s * 100), Math.round(l * 100)];
 }
 
+function buildDynamicPalettes(h, s, isDarkDominant) {
+  const baseBgS = Math.max(22, Math.min(54, s * 0.55));
+  const glowS = Math.max(46, Math.min(82, s));
+  const inkS = Math.max(44, Math.min(78, s));
+  const primary = {
+    label: 'Matched',
+    bg: hslToHex(h, isDarkDominant ? Math.max(18, baseBgS * 0.72) : baseBgS, isDarkDominant ? 86 : 92),
+    glow: hslToHex(h, glowS, isDarkDominant ? 54 : 64),
+    ink: hslToHex(h, inkS, isDarkDominant ? 18 : 24),
+  };
+  const soft = {
+    label: 'Soft',
+    bg: hslToHex(h, Math.max(16, baseBgS * 0.6), 95),
+    glow: hslToHex(h, Math.max(38, glowS * 0.8), 72),
+    ink: hslToHex(h, Math.max(36, inkS * 0.85), 26),
+  };
+  const vibrant = {
+    label: 'Vibrant',
+    bg: hslToHex(h, Math.min(68, baseBgS * 1.15), 88),
+    glow: hslToHex(h, Math.min(90, glowS + 10), 56),
+    ink: hslToHex(h, Math.min(85, inkS + 8), 20),
+  };
+  const shiftH = (h + 28) % 360;
+  const accent = {
+    label: 'Harmony',
+    bg: hslToHex(shiftH, Math.max(20, baseBgS * 0.8), 92),
+    glow: hslToHex(shiftH, Math.max(44, glowS * 0.9), 62),
+    ink: hslToHex(shiftH, Math.max(42, inkS * 0.9), 22),
+  };
+  return { ...primary, suggestions: [primary, soft, vibrant, accent] };
+}
+
+async function fetchProxiedBlobUrl(src) {
+  const res = await fetch(`${API_BASE}/image-proxy?url=${encodeURIComponent(src)}`, {
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error('Could not load logo for color sampling.');
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
+}
+
 function extractBrandPaletteFromLogo(src, allowProxy = true) {
   return new Promise((resolve, reject) => {
     if (!src) return reject(new Error('Upload or enter a logo URL first.'));
+    const normalizedSrc = src.startsWith('/api/uploads/') && API_ORIGIN ? `${API_ORIGIN}${src}` : src;
+    const isBlob = normalizedSrc.startsWith('blob:') || normalizedSrc.startsWith('data:');
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (!isBlob) img.crossOrigin = 'anonymous';
+    const tryProxyFallback = () => {
+      if (allowProxy && /^https?:\/\//i.test(normalizedSrc)) {
+        fetchProxiedBlobUrl(normalizedSrc)
+          .then((blobUrl) =>
+            extractBrandPaletteFromLogo(blobUrl, false).finally(() => URL.revokeObjectURL(blobUrl)),
+          )
+          .then(resolve)
+          .catch(reject);
+      } else {
+        reject(new Error('Could not sample colors from this logo — try uploading it directly.'));
+      }
+    };
     img.onload = () => {
       try {
         const size = 48;
@@ -101,29 +156,14 @@ function extractBrandPaletteFromLogo(src, allowProxy = true) {
           );
         }
         const [h, s] = rgbToHsl(best.r / best.w, best.g / best.w, best.b / best.w);
-        const bgS = Math.max(24, Math.min(54, s));
-        const glowS = Math.max(46, Math.min(82, s));
-        const inkS = Math.max(44, Math.min(78, s));
         // Dark-heavy logos with a brand accent (e.g. Lamborghini black + gold) get a richer smoked tint without going pitch black
-        resolve({
-          bg: hslToHex(h, isDarkDominant ? Math.max(18, bgS * 0.72) : bgS, isDarkDominant ? 86 : 92),
-          glow: hslToHex(h, glowS, isDarkDominant ? 54 : 64),
-          ink: hslToHex(h, inkS, isDarkDominant ? 18 : 24),
-        });
+        resolve(buildDynamicPalettes(h, s, isDarkDominant));
       } catch {
-        reject(new Error('This external logo blocks color sampling — upload the logo or pick a color below.'));
+        tryProxyFallback();
       }
     };
-    img.onerror = () => {
-      if (allowProxy && /^https?:\/\//i.test(src)) {
-        extractBrandPaletteFromLogo(`${API_BASE}/image-proxy?url=${encodeURIComponent(src)}`, false)
-          .then(resolve)
-          .catch(reject);
-      } else {
-        reject(new Error('Could not load logo for color sampling.'));
-      }
-    };
-    img.src = src;
+    img.onerror = tryProxyFallback;
+    img.src = normalizedSrc;
   });
 }
 
@@ -802,8 +842,9 @@ function normalizeEventTime(value) {
   return `${String(hour).padStart(2, '0')}:${match[2]} ${match[3].toUpperCase()}`;
 }
 
-function ClientThemeGrading({ value, path, onChange, presets }) {
+function ClientThemeGrading({ value, path, onChange }) {
   const [notice, setNotice] = useState(null);
+  const [dynamicPresets, setDynamicPresets] = useState([]);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -811,12 +852,29 @@ function ClientThemeGrading({ value, path, onChange, presets }) {
     return () => window.clearTimeout(t);
   }, [notice]);
 
+  useEffect(() => {
+    let active = true;
+    if (!value.logo) return undefined;
+    extractBrandPaletteFromLogo(value.logo)
+      .then((res) => {
+        if (active && Array.isArray(res?.suggestions)) {
+          setDynamicPresets(res.suggestions);
+        }
+      })
+      .catch(() => {
+        if (active) setDynamicPresets([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [value.logo]);
+
   return (
     <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Client Theme &amp; Color Grading</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">Auto-sample from the client logo or fine-tune background, glow, and text colors.</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">Auto-sample from the client logo or pick a dynamic recommendation below.</p>
         </div>
         <button
           type="button"
@@ -824,7 +882,8 @@ function ClientThemeGrading({ value, path, onChange, presets }) {
           onClick={async () => {
             try {
               const palette = await extractBrandPaletteFromLogo(value.logo);
-              onChange({ ...value, ...palette }, path);
+              if (Array.isArray(palette?.suggestions)) setDynamicPresets(palette.suggestions);
+              onChange({ ...value, bg: palette.bg, glow: palette.glow, ink: palette.ink }, path);
               setNotice({ tone: 'success', text: 'Matched theme colors from logo.' });
             } catch (err) {
               setNotice({ tone: 'error', text: err.message || 'Could not sample colors from logo.' });
@@ -858,20 +917,25 @@ function ClientThemeGrading({ value, path, onChange, presets }) {
           </div>,
           document.body
         )}
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {presets.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() => onChange({ ...value, bg: preset.bg, glow: preset.glow, ink: preset.ink }, path)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:shadow-2xs"
-            title={`Apply ${preset.label} palette`}
-          >
-            <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: preset.glow }} />
-            {preset.label}
-          </button>
-        ))}
-      </div>
+      {value.logo && dynamicPresets.length > 0 && (
+        <div className="mt-3">
+          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#22409A]">Recommended for this logo</p>
+          <div className="flex flex-wrap gap-1.5">
+            {dynamicPresets.map((preset) => (
+              <button
+                key={`dyn-${preset.label}`}
+                type="button"
+                onClick={() => onChange({ ...value, bg: preset.bg, glow: preset.glow, ink: preset.ink }, path)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#22409A]/25 bg-white px-2.5 py-1 text-[11px] font-bold text-[#22409A] shadow-2xs transition hover:border-[#22409A] hover:bg-blue-50/60"
+                title={`Apply ${preset.label} palette`}
+              >
+                <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: preset.glow }} />
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div
         className="relative mt-3.5 overflow-hidden rounded-xl border border-black/10 p-4 transition-colors"
@@ -994,6 +1058,56 @@ function ClientThemeGrading({ value, path, onChange, presets }) {
   );
 }
 
+function optimizeImageFile(file, maxDimension = 1600) {
+  return new Promise((resolve) => {
+    const readOriginal = () => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    };
+    if (!file || file.type === 'image/gif' || file.size < 180 * 1024) {
+      readOriginal();
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxDimension / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          readOriginal();
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const outputType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+        const optimized = canvas.toDataURL(outputType, 0.82);
+        URL.revokeObjectURL(objectUrl);
+        if (optimized && optimized.startsWith('data:image/') && optimized.length < file.size * 1.37) {
+          resolve(optimized);
+        } else {
+          readOriginal();
+        }
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        readOriginal();
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      readOriginal();
+    };
+    img.src = objectUrl;
+  });
+}
+
 function ImageUploadButton({ onUploaded, className = 'shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-[#2449A3] transition hover:bg-blue-50' }) {
   const [uploading, setUploading] = useState(false);
 
@@ -1005,26 +1119,23 @@ function ImageUploadButton({ onUploaded, className = 'shrink-0 cursor-pointer ro
           <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3.5a4.5 4.5 0 0 0-4.5 4.5H4Z" />
         </svg>
       )}
-      <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+      <span>{uploading ? 'Optimizing...' : 'Upload'}</span>
       <input
         type="file"
         disabled={uploading}
         accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
         className="hidden"
-        onChange={(event) => {
+        onChange={async (event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
           if (!file) return;
           setUploading(true);
-          const reader = new FileReader();
-          reader.onload = () => {
-            if (typeof reader.result === 'string') {
-              onUploaded(reader.result);
-            }
-          };
-          reader.onloadend = () => setUploading(false);
-          reader.onerror = () => setUploading(false);
-          reader.readAsDataURL(file);
+          try {
+            const dataUrl = await optimizeImageFile(file);
+            if (dataUrl) onUploaded(dataUrl);
+          } finally {
+            setUploading(false);
+          }
         }}
       />
     </label>
@@ -1169,11 +1280,55 @@ function DraftFields({ value, onChange, path = [], hiddenKeys = [] }) {
     };
     return (
       <div className="grid gap-4 md:grid-cols-2">
+        {isTeam && (
+          <div className="block text-sm font-medium">
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">Display Order</span>
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white p-1 focus-within:border-[#2449A3] focus-within:ring-2 focus-within:ring-blue-100">
+              <button
+                type="button"
+                aria-label="Move earlier"
+                onClick={() => {
+                  const curr = Number(value.displayOrder) || 2;
+                  onChange(setAtPath(value, ['displayOrder'], Math.max(1, curr - 1)), path);
+                }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-bold text-slate-700 transition hover:bg-slate-200"
+              >
+                −
+              </button>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={value.displayOrder ?? ''}
+                placeholder="Auto"
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  const nextOrder = raw === '' ? '' : Math.max(1, Math.floor(Number(raw) || 1));
+                  onChange(setAtPath(value, ['displayOrder'], nextOrder), path);
+                }}
+                className="w-full min-w-0 bg-transparent text-center text-sm font-bold text-slate-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <button
+                type="button"
+                aria-label="Move later"
+                onClick={() => {
+                  const curr = Number(value.displayOrder) || 0;
+                  onChange(setAtPath(value, ['displayOrder'], curr + 1), path);
+                }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-bold text-slate-700 transition hover:bg-slate-200"
+              >
+                +
+              </button>
+            </div>
+            <span className="mt-1 block text-[11px] font-normal text-slate-500">1 shows first on the homepage</span>
+          </div>
+        )}
         {Object.entries(value)
           .filter(([key]) => {
-            if (hiddenKeys.includes(key) || key === 'storyCards') return false;
+            if (key === 'id' || hiddenKeys.includes(key) || key === 'storyCards') return false;
+            if (path[0] === 'homeRibbon' && key === 'description') return false;
             if (isClient && ['bg', 'glow', 'ink', 'logoScale', 'logoBlend'].includes(key)) return false;
-            if (isTeam && key === 'socials') return false;
+            if (isTeam && ['socials', 'displayOrder'].includes(key)) return false;
             if (path[0] === 'aboutPage' && key.toLowerCase().includes('eyebrow')) return false;
             if (key.endsWith('Alt') && Object.prototype.hasOwnProperty.call(value, key.slice(0, -3))) return false;
             return true;
@@ -1825,6 +1980,8 @@ function CollectionEditor({
   const [viewItem, setViewItem] = useState(() => (name === 'inbox' && initialViewItem ? initialViewItem : null));
   const [pdfItem, setPdfItem] = useState(() => (name === 'admissions' && initialPdfItem ? initialPdfItem : null));
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIndices, setSelectedIndices] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -1870,6 +2027,15 @@ function CollectionEditor({
   );
 
   const visibleItems = useMemo(() => {
+    if (name === 'team') {
+      return [...items].sort((a, b) => {
+        const orderA = Number(a.item?.displayOrder);
+        const orderB = Number(b.item?.displayOrder);
+        const rankA = Number.isFinite(orderA) && orderA > 0 ? orderA : Number.POSITIVE_INFINITY;
+        const rankB = Number.isFinite(orderB) && orderB > 0 ? orderB : Number.POSITIVE_INFINITY;
+        return rankA !== rankB ? rankA - rankB : a.idx - b.idx;
+      });
+    }
     if (name === 'events') {
       return items.filter(({ item }) => {
         const status = getEventStatusFromDates(item);
@@ -2024,11 +2190,36 @@ function CollectionEditor({
     }
   };
 
+  const moveTeamMember = async (visiblePos, delta) => {
+    const targetPos = visiblePos + delta;
+    if (targetPos < 0 || targetPos >= visibleItems.length) return;
+    setBusy(true);
+    setError('');
+    try {
+      const ordered = visibleItems.map((entry) => ({ ...entry.item }));
+      const [moved] = ordered.splice(visiblePos, 1);
+      ordered.splice(targetPos, 0, moved);
+      const renumbered = ordered.map((member, i) => ({ ...member, displayOrder: i + 1 }));
+      await api.replaceCollection('team', renumbered);
+      await refresh();
+    } catch (e) {
+      setError(e.message || 'Could not reorder team members.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     setBusy(true);
     try {
-      if (!value?.[deleteTarget.idx]?.id) {
+      if (deleteTarget.bulk) {
+        const removeSet = new Set(deleteTarget.indices);
+        const nextList = (value || []).filter((_, i) => !removeSet.has(i));
+        await api.replaceCollection(name, nextList);
+        setSelectedIndices([]);
+        setSelectMode(false);
+      } else if (!value?.[deleteTarget.idx]?.id) {
         const nextList = [...(value || [])];
         nextList.splice(deleteTarget.idx, 1);
         await api.replaceCollection(name, nextList);
@@ -2042,6 +2233,18 @@ function CollectionEditor({
     } finally {
       setBusy(false);
     }
+  };
+
+  const validSelected = useMemo(
+    () => selectedIndices.filter((i) => visibleItems.some((v) => v.idx === i)),
+    [selectedIndices, visibleItems]
+  );
+  const allVisibleSelected = visibleItems.length > 0 && validSelected.length === visibleItems.length;
+  const toggleSelectIdx = (idx) => {
+    setSelectedIndices((prev) => (prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]));
+  };
+  const toggleSelectAll = () => {
+    setSelectedIndices(allVisibleSelected ? [] : visibleItems.map((v) => v.idx));
   };
 
   return (
@@ -2079,6 +2282,51 @@ function CollectionEditor({
                 }}
               />
             </div>
+          )}
+          {isArray && visibleItems.length > 0 && !selectMode && (
+            <button
+              type="button"
+              onClick={() => { setSelectMode(true); setSelectedIndices([]); }}
+              className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-[#2449A3]/40 hover:text-[#2449A3]"
+            >
+              Select
+            </button>
+          )}
+          {isArray && selectMode && (
+            <>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-[#2449A3]/40">
+                <input
+                  type="checkbox"
+                  checked={allVisibleSelected}
+                  onChange={toggleSelectAll}
+                  className="h-3.5 w-3.5 rounded border-slate-300 accent-[#2449A3]"
+                />
+                <span>{validSelected.length > 0 ? `${validSelected.length} selected` : 'Select all'}</span>
+              </label>
+              {validSelected.length > 0 && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    setDeleteTarget({
+                      bulk: true,
+                      indices: validSelected,
+                      label: `${validSelected.length} selected ${validSelected.length === 1 ? 'item' : 'items'}`,
+                    })
+                  }
+                  className="rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50"
+                >
+                  Delete selected ({validSelected.length})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => { setSelectMode(false); setSelectedIndices([]); }}
+                className="rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)] px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+              >
+                Done
+              </button>
+            </>
           )}
           {isArray && !['inbox', 'admissions', 'subscribers'].includes(name) && (
             <button
@@ -2174,20 +2422,40 @@ function CollectionEditor({
               No {eventStatusFilter} events.
             </div>
           )}
-          {visibleItems.map(({ item, idx }) => (
+          {visibleItems.map(({ item, idx }, visiblePos) => (
             <div
-              key={item.id || idx}
+              key={`${item.id ?? 'row'}-${idx}`}
               onClick={(event) => {
                 if (name !== 'events') return;
                 if (event.target.closest('button, a, input, select, textarea, label, [data-participant-panel]')) return;
                 setExpandedEventId((curr) => (curr === String(item.id) ? '' : String(item.id)));
               }}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--kw-line)] bg-[var(--kw-inner)] px-4 py-3 ${
-                name === 'events' ? 'cursor-pointer transition hover:border-[#2449A3]/35' : ''
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition ${
+                selectMode && validSelected.includes(idx)
+                  ? 'border-[#2449A3]/45 bg-blue-50/50'
+                  : 'border-[var(--kw-line)] bg-[var(--kw-inner)]'
+              } ${
+                name === 'events' ? 'cursor-pointer hover:border-[#2449A3]/35' : ''
               }`}
             >
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
+                {selectMode && (
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${name === 'subscribers' ? item.email : getLabel(item)}`}
+                    checked={validSelected.includes(idx)}
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={() => toggleSelectIdx(idx)}
+                    className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#2449A3]"
+                  />
+                )}
+                <div className="min-w-0">
                 <div className="flex items-center gap-2">
+                  {name === 'team' && (
+                    <span className="inline-flex h-5 min-w-[26px] shrink-0 items-center justify-center rounded-full bg-[#2449A3]/10 px-1.5 text-[11px] font-bold text-[#2449A3]">
+                      #{visiblePos + 1}
+                    </span>
+                  )}
                   <p className="truncate text-sm font-bold">{name === 'subscribers' ? item.email : getLabel(item)}</p>
                   {name === 'inbox' && (
                     <span
@@ -2226,10 +2494,37 @@ function CollectionEditor({
                           ]
                             .filter(Boolean)
                             .join(' · ') || item.message || 'Contact inquiry'
-                        : item.id || item.email || item.course || `Record ${idx + 1}`}
+                      : name === 'team'
+                        ? item.role || 'Team member'
+                        : item.category || item.tagline || item.format || item.date || item.email || item.course || `Record ${idx + 1}`}
                 </p>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {name === 'team' && !selectMode && (
+                  <div className="inline-flex items-center overflow-hidden rounded-full border border-[var(--kw-line)] bg-[var(--kw-raised)]">
+                    <button
+                      type="button"
+                      title="Move up"
+                      aria-label={`Move ${getLabel(item)} up`}
+                      disabled={busy || visiblePos === 0}
+                      onClick={() => moveTeamMember(visiblePos, -1)}
+                      className="px-2.5 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#2449A3] disabled:opacity-30"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      title="Move down"
+                      aria-label={`Move ${getLabel(item)} down`}
+                      disabled={busy || visiblePos === visibleItems.length - 1}
+                      onClick={() => moveTeamMember(visiblePos, 1)}
+                      className="border-l border-[var(--kw-line)] px-2.5 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#2449A3] disabled:opacity-30"
+                    >
+                      ↓
+                    </button>
+                  </div>
+                )}
                 {isSubmission && (
                   <>
                     {name !== 'admissions' && (
@@ -2964,7 +3259,7 @@ export function AdminDashboard() {
 
   const notifications = useMemo(() => {
     const toTime = (item) => {
-      const ts = Date.parse(item?.submittedAt || item?.createdAt || '');
+      const ts = Date.parse(item?.submittedAt || item?.createdAt || item?.subscribedAt || '');
       return Number.isFinite(ts) ? ts : 0;
     };
     const adm = (Array.isArray(content.admissions) ? content.admissions : []).map((item, idx) => ({
@@ -2994,8 +3289,17 @@ export function AdminDashboard() {
       time: toTime(item),
       type: 'inbox',
     }));
-    return [...evt, ...adm, ...msg].sort((a, b) => b.time - a.time);
-  }, [content.admissions, content.eventParticipants, content.inbox]);
+    const subs = (Array.isArray(content.subscribers) ? content.subscribers : []).map((item, idx) => ({
+      id: `sub-${item.id || item.email || idx}`,
+      target: 'subscribers',
+      name: item.email || 'New subscriber',
+      text: 'subscribed to the newsletter.',
+      meta: item.subscribedAt ? new Date(item.subscribedAt).toLocaleDateString() : 'Subscriber',
+      time: toTime(item),
+      type: 'subscriber',
+    }));
+    return [...evt, ...adm, ...msg, ...subs].sort((a, b) => b.time - a.time);
+  }, [content.admissions, content.eventParticipants, content.inbox, content.subscribers]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !readNotifs[n.id]).length,
@@ -3275,10 +3579,12 @@ export function AdminDashboard() {
                                 ? 'bg-[#2449A3]'
                                 : n.type === 'event'
                                   ? 'bg-violet-600'
-                                  : 'bg-emerald-600'
+                                  : n.type === 'subscriber'
+                                    ? 'bg-amber-600'
+                                    : 'bg-emerald-600'
                             }`}
                           >
-                            {n.type === 'admission' ? 'A' : n.type === 'event' ? 'E' : 'M'}
+                            {n.type === 'admission' ? 'A' : n.type === 'event' ? 'E' : n.type === 'subscriber' ? 'S' : 'M'}
                           </span>
                         </div>
                         <div className="min-w-0 flex-1">

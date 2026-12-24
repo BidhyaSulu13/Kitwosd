@@ -183,7 +183,9 @@ export default function EventIndex({
             <motion.article
               layout
               key={event.id}
-              ref={registerCard(event.id)}
+              ref={(el) => {
+                if (el) registerCard(event.id, {});
+              }}
               initial={{ opacity: 0, y: 34, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -193,7 +195,8 @@ export default function EventIndex({
                 ease: [0.16, 1, 0.3, 1],
               }}
               onClick={() => onSelectEvent(event)}
-              onPointerEnter={() => onHoverCard(event.id)}
+              onPointerEnter={(e) => onHoverCard(event.id, e, e.currentTarget)}
+              onPointerMove={(e) => onHoverCard(event.id, e, e.currentTarget)}
               onPointerLeave={() => onLeaveCard(event.id)}
               className="group cursor-pointer [@media(pointer:fine)]:cursor-none"
             >

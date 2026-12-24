@@ -612,7 +612,7 @@ export default function Newsletter({
                   </div>
                 )}
               </div>
-              <p className="mt-3 text-[11.5px] text-blue-100/70">No spam. Unsubscribe anytime.</p>
+              <p className="mt-3 text-[11.5px] text-blue-100/70">No spam — only real updates.</p>
             </div>
           </form>
           <canvas ref={cv} aria-hidden="true" className="pointer-events-none absolute z-10" style={{ left: -PAD, top: -PAD }} />
